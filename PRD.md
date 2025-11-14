@@ -1,44 +1,51 @@
 # AI Creative Studio - Product Requirements Document
 
-A powerful web-based creative studio for AI-powered image and video generation with consistent character creation capabilities for digital storytelling.
+A powerful web-based creative studio for AI-powered image and video generation with consistent character creation capabilities for digital storytelling. Integrates with Google Vertex AI (Imagen 3/4, Veo 2/3, Lyria, Chirp 3 HD), Gemini 2.5 Flash, and Grok for production-grade generative AI.
 
 **Experience Qualities**:
-1. **Professional** - Feels like a production-grade creative tool with organized workflows and clear visual hierarchy
+1. **Professional** - Feels like a production-grade creative tool with organized workflows, dark theme, and clear visual hierarchy
 2. **Intuitive** - Complex AI generation features are presented in an approachable, user-friendly manner with progressive disclosure
-3. **Inspiring** - Encourages creative exploration with beautiful previews and smooth interactions that make content creation delightful
+3. **Powerful** - Connected to real AI models for actual content generation with configurable settings and API integrations
 
-**Complexity Level**: Complex Application (advanced functionality with character management, multi-modal generation)
-  - Manages persistent character libraries, generation history, and project organization with sophisticated state management
+**Complexity Level**: Complex Application (advanced functionality with character management, multi-modal generation, AI integrations)
+  - Manages persistent character libraries, generation history, AI model configurations, and API connections with sophisticated state management
 
 ## Essential Features
 
-### Character Library Management
-- **Functionality**: Create, save, and manage consistent character profiles with reference images and descriptions
-- **Purpose**: Enable storytelling with consistent characters across multiple generated images and videos
-- **Trigger**: User clicks "New Character" or selects existing character from library
-- **Progression**: Click New Character → Upload reference image or generate base → Add name/description → Save to library → Character appears in sidebar → Select for generation
-- **Success criteria**: Characters persist between sessions, display thumbnails, and can be referenced in generation prompts
+### Character Library Management with Deselection
+- **Functionality**: Create, save, edit, delete, clone, and manage consistent character profiles with reference images and descriptions. Characters can be selected or deselected (click to toggle).
+- **Purpose**: Enable storytelling with consistent characters across multiple generated images and videos, with flexibility to work with or without characters
+- **Trigger**: User clicks "New Character" or clicks existing character from library (toggle selection)
+- **Progression**: Click New Character → Upload reference image or generate base → Add name/description → Save to library → Character appears in sidebar → Click to select/deselect for generation
+- **Success criteria**: Characters persist between sessions, display thumbnails, can be referenced in generation prompts, and can be deselected by clicking again
 
-### Image Generation with Character Consistency
-- **Functionality**: Generate images using text prompts while maintaining character consistency through reference images, with support for image-to-image transformations
-- **Purpose**: Create story scenes with recognizable characters in different scenarios and poses, or transform existing images with AI-guided modifications
-- **Trigger**: User selects character, enters scene prompt, optionally attaches source image, clicks generate
-- **Progression**: Select character from library → Optionally attach source image → Enter scene description → Choose style/settings → Adjust transformation strength (for img2img) → Generate → Preview result → Save to project or regenerate
-- **Success criteria**: Generated images reflect character features while adapting to new scenes and contexts; image-to-image transformations preserve appropriate details from source while applying prompt modifications
+### Image Generation with Multiple AI Models
+- **Functionality**: Generate images using text prompts with character consistency through reference images, support for image-to-image transformations, using Imagen 3, Imagen 4, Gemini 2.5 Flash, or Virtual Try-On
+- **Purpose**: Create story scenes with recognizable characters using production AI models from Google Vertex AI, Gemini, or Grok
+- **Trigger**: User selects character (optional), enters scene prompt, optionally attaches source image, clicks generate
+- **Progression**: Optionally select character → Optionally attach source image → Enter scene description → Choose style/settings → Adjust transformation strength (for img2img) → Generate with selected AI model → Preview result → Save or regenerate
+- **Success criteria**: Generated images reflect character features while adapting to new scenes; real AI models produce actual content; image-to-image transformations preserve appropriate details
 
-### Video Clip Generation
-- **Functionality**: Generate short video clips from static images or prompts with character consistency
-- **Purpose**: Add motion and life to storytelling moments for enhanced impact
-- **Trigger**: User uploads image or selects generated image, adds motion prompt
-- **Progression**: Select base image → Add motion description → Set duration/settings → Generate video → Preview playback → Download or save
-- **Success criteria**: Videos maintain visual consistency with source images and play smoothly
+### Video Clip Generation with Customizable Duration
+- **Functionality**: Generate short video clips from static images or prompts with character consistency using Veo 2 or Veo 3. Duration can be customized from 2-10 seconds.
+- **Purpose**: Add motion and life to storytelling moments for enhanced impact with control over clip length
+- **Trigger**: User enters motion prompt, adjusts duration slider, clicks generate
+- **Progression**: Enter motion description → Adjust duration slider (2-10s) → Optional base image → Set other parameters → Generate video with Veo 2/3 → Preview playback → Download or save
+- **Success criteria**: Videos generated at specified duration, maintain visual consistency, and play smoothly
 
-### Project Organization
-- **Functionality**: Organize generated content into projects with scenes and timelines
-- **Purpose**: Structure storytelling workflow and keep related content organized
-- **Trigger**: User creates new project or opens existing one
-- **Progression**: Create project → Add scenes → Generate content for scenes → Arrange in timeline → Export or share
-- **Success criteria**: Projects save all associated content, characters, and generation history
+### AI Model Settings & Configuration
+- **Functionality**: Centralized settings screen to view and configure which AI models, engines, sources, APIs, and connections are being used
+- **Purpose**: Provide transparency and control over AI generation infrastructure, enable API key management and model selection
+- **Trigger**: User clicks Settings button in top bar
+- **Progression**: Click Settings → View current models (Image: Imagen 3/4/Gemini 2.5/Virtual Try-On, Video: Veo 2/3, Music: Lyria, Speech: Chirp 3 HD/Gemini TTS) → Configure Vertex AI integration → Add API keys (Gemini, Grok) → Save settings
+- **Success criteria**: Settings persist, clearly display active models, API keys stored securely, model changes affect generation behavior
+
+### Real AI Generation Integration
+- **Functionality**: Integration with production generative AI models via Google Vertex AI, Gemini API, and Grok API for actual content generation
+- **Purpose**: Move from placeholder/demo mode to real AI-powered content generation
+- **Trigger**: Generation requests automatically route to configured AI services based on settings
+- **Progression**: User generates content → System checks settings → Routes to Gemini API (if key present) → Falls back to Grok API (if key present) → Falls back to Vertex AI → Returns generated content → Displays in gallery
+- **Success criteria**: Real images and videos generated when APIs configured, graceful fallbacks, error handling for API failures
 
 ### Generation History & Variations
 - **Functionality**: Track all generations, create variations of existing outputs, use existing images as source for image-to-image transformations
@@ -49,27 +56,30 @@ A powerful web-based creative studio for AI-powered image and video generation w
 
 ## Edge Case Handling
 - **Empty States**: Welcoming onboarding for first-time users with guided character creation flow
-- **Generation Failures**: Clear error messages with retry options and prompt suggestions
+- **Generation Failures**: Clear error messages with retry options and prompt suggestions, fallback between API providers
 - **Missing References**: Fallback to text-only generation when character references unavailable
 - **Large File Handling**: Progress indicators for uploads, compression for storage optimization, 10MB limit for source images
 - **Invalid Image Formats**: Validation to accept only image files for source image attachment
 - **Concurrent Generations**: Queue system with status updates for multiple simultaneous requests
+- **Missing API Keys**: Graceful degradation to demo mode when no API keys configured, clear messaging in settings
+- **API Rate Limits**: Handle rate limit errors gracefully with user-friendly messages and retry suggestions
+- **Character Deselection**: Clicking selected character deselects it, allowing generation without character context
 
 ## Design Direction
-The design should feel professional yet inspiring - like a digital art studio with Apple-like polish and Figma-style organization. A minimal interface that gets out of the way during creation but provides powerful tools when needed, emphasizing the generated content while offering clear controls.
+The design should feel professional and powerful - like a professional creative tool with dark theme aesthetic, Apple-like polish, and studio-grade organization. A minimal dark interface that emphasizes the generated content while providing powerful AI configuration and generation controls.
 
 ## Color Selection
-Custom palette with vibrant creative accent colors against a refined neutral base
+Dark theme custom palette with vibrant creative accent colors against deep neutral backgrounds
 
-- **Primary Color**: Deep indigo `oklch(0.35 0.12 265)` - Represents AI/technology, professional creativity
-- **Secondary Colors**: Slate gray `oklch(0.50 0.02 265)` for supporting UI elements, soft backgrounds
-- **Accent Color**: Vibrant purple-pink `oklch(0.65 0.22 320)` for CTAs, generation buttons, active states
+- **Primary Color**: Bright indigo `oklch(0.55 0.20 265)` - Represents AI/technology, professional creativity, stands out on dark background
+- **Secondary Colors**: Dark slate `oklch(0.25 0.02 265)` for supporting UI elements, card backgrounds
+- **Accent Color**: Vibrant purple-pink `oklch(0.65 0.25 320)` for CTAs, generation buttons, active states, focus rings
 - **Foreground/Background Pairings**:
-  - Background (Soft warm white `oklch(0.98 0.005 90)`): Dark slate text `oklch(0.20 0.02 265)` - Ratio 11.2:1 ✓
-  - Card (Pure white `oklch(1 0 0)`): Dark slate text `oklch(0.20 0.02 265)` - Ratio 12.6:1 ✓
-  - Primary (Deep indigo `oklch(0.35 0.12 265)`): White text `oklch(1 0 0)` - Ratio 8.9:1 ✓
-  - Accent (Vibrant purple-pink `oklch(0.65 0.22 320)`): White text `oklch(1 0 0)` - Ratio 4.8:1 ✓
-  - Muted (Light gray `oklch(0.94 0.005 265)`): Medium gray text `oklch(0.50 0.02 265)` - Ratio 5.2:1 ✓
+  - Background (Deep dark `oklch(0.15 0.01 265)`): Light text `oklch(0.95 0.005 265)` - Ratio 12.1:1 ✓
+  - Card (Slightly lighter dark `oklch(0.18 0.015 265)`): Light text `oklch(0.95 0.005 265)` - Ratio 11.2:1 ✓
+  - Primary (Bright indigo `oklch(0.55 0.20 265)`): White text `oklch(1 0 0)` - Ratio 6.8:1 ✓
+  - Accent (Vibrant purple-pink `oklch(0.65 0.25 320)`): White text `oklch(1 0 0)` - Ratio 5.2:1 ✓
+  - Muted (Medium dark gray `oklch(0.22 0.015 265)`): Medium light text `oklch(0.60 0.01 265)` - Ratio 4.7:1 ✓
 
 ## Font Selection
 Modern sans-serif that balances technical precision with creative friendliness - Inter for its excellent readability and professional appearance

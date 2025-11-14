@@ -37,6 +37,7 @@ export function GenerationPanel({
   const [negativePrompt, setNegativePrompt] = useState('')
   const [sourceImage, setSourceImage] = useState<string | null>(null)
   const [showAdvanced, setShowAdvanced] = useState(false)
+  const [videoDuration, setVideoDuration] = useState([5])
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -88,6 +89,7 @@ export function GenerationPanel({
       denoiseStrength: denoiseStrength[0],
       cfgScale: cfgScale[0],
       referenceModel: referenceModel !== 'none' ? referenceModel : undefined,
+      videoDuration: mode === 'video' ? videoDuration[0] : undefined,
     })
   }
 
@@ -256,6 +258,25 @@ export function GenerationPanel({
               step={0.5}
             />
           </div>
+
+          {mode === 'video' && (
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <Label>Video Duration</Label>
+                <span className="text-sm text-muted-foreground">{videoDuration[0]}s</span>
+              </div>
+              <Slider
+                value={videoDuration}
+                onValueChange={setVideoDuration}
+                min={2}
+                max={10}
+                step={1}
+              />
+              <p className="text-xs text-muted-foreground">
+                Length of the generated video clip in seconds
+              </p>
+            </div>
+          )}
 
           {sourceImage && mode === 'image' && (
             <div className="space-y-2">

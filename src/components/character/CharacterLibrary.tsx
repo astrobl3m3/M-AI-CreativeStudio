@@ -7,7 +7,7 @@ import { Plus, UserCircle } from '@phosphor-icons/react'
 interface CharacterLibraryProps {
   characters: Character[]
   selectedCharacterId?: string
-  onSelectCharacter: (characterId: string) => void
+  onSelectCharacter: (characterId: string | undefined) => void
   onNewCharacter: () => void
   onEditCharacter?: (character: Character) => void
   onDeleteCharacter?: (characterId: string) => void
@@ -23,6 +23,14 @@ export function CharacterLibrary({
   onDeleteCharacter,
   onCloneCharacter,
 }: CharacterLibraryProps) {
+  const handleCardClick = (characterId: string) => {
+    if (selectedCharacterId === characterId) {
+      onSelectCharacter(undefined)
+    } else {
+      onSelectCharacter(characterId)
+    }
+  }
+
   return (
     <div className="h-full flex flex-col">
       <div className="p-4 border-b border-border">
@@ -53,7 +61,7 @@ export function CharacterLibrary({
                 key={character.id}
                 character={character}
                 selected={character.id === selectedCharacterId}
-                onClick={() => onSelectCharacter(character.id)}
+                onClick={() => handleCardClick(character.id)}
                 onEdit={onEditCharacter}
                 onDelete={onDeleteCharacter}
                 onClone={onCloneCharacter}

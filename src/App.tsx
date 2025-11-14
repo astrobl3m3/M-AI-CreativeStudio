@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { Character, GeneratedImage, GeneratedVideo, GenerationMode, GenerationParameters } from '@/lib/types'
+import { Character, GeneratedImage, GeneratedVideo, GenerationMode, GenerationParameters, AISettings } from '@/lib/types'
+import { generateImage, generateVideo } from '@/lib/ai-service'
 import { CharacterLibrary } from '@/components/character/CharacterLibrary'
 import { CharacterDialog } from '@/components/character/CharacterDialog'
 import { GenerationPanel } from '@/components/generation/GenerationPanel'
 import { Gallery } from '@/components/gallery/Gallery'
+import { SettingsDialog } from '@/components/SettingsDialog'
+import { Button } from '@/components/ui/button'
+import { Gear } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -12,12 +16,20 @@ function App() {
   const [characters, setCharacters] = useKV<Character[]>('characters', [])
   const [images, setImages] = useKV<GeneratedImage[]>('images', [])
   const [videos, setVideos] = useKV<GeneratedVideo[]>('videos', [])
+  const [settings, setSettings] = useKV<AISettings>('ai-settings', {
+    imageModel: 'imagen-3',
+    videoModel: 'veo-2',
+    musicModel: 'lyria',
+    speechModel: 'chirp-3-hd',
+    useVertexAI: false,
+  })
   
-  const [selectedCharacterId, setSelectedCharacterId] = useState<string>()
+  const [selectedCharacterId, setSelectedCharacterId] = useState<string | undefined>()
   const [generationMode, setGenerationMode] = useState<GenerationMode>('image')
   const [isGenerating, setIsGenerating] = useState(false)
   const [showCharacterDialog, setShowCharacterDialog] = useState(false)
   const [editingCharacter, setEditingCharacter] = useState<Character | undefined>()
+  const [showSettings, setShowSettings] = useState(false)
 
   const selectedCharacter = (characters || []).find(c => c.id === selectedCharacterId)
 
@@ -87,14 +99,18 @@ function App() {
     setIsGenerating(true)
     
     try {
-      await new Promise(resolve => setTimeout(resolve, 2000))
-
       if (generationMode === 'image') {
-        const demoImageUrl = `https://picsum.photos/seed/${Date.now()}/512/512`
+        const imageUrl = await generateImage(prompt, parameters, settings || {
+          imageModel: 'imagen-3',
+          videoModel: 'veo-2',
+          musicModel: 'lyria',
+          speechModel: 'chirp-3-hd',
+          useVertexAI: false,
+        })
         
         const newImage: GeneratedImage = {
           id: Date.now().toString(),
-          url: demoImageUrl,
+          url: imageUrl,
           prompt,
           characterId: selectedCharacterId,
           parameters,
@@ -109,14 +125,24 @@ function App() {
           toast.success('Image generated successfully!')
         }
       } else {
-        const demoImageUrl = `https://picsum.photos/seed/${Date.now()}/512/512`
+        const { videoUrl, thumbnailUrl } = await generateVideo(
+          prompt,
+          parameters.videoDuration || 5,
+          settings || {
+            imageModel: 'imagen-3',
+            videoModel: 'veo-2',
+            musicModel: 'lyria',
+            speechModel: 'chirp-3-hd',
+            useVertexAI: false,
+          }
+        )
         
         const newVideo: GeneratedVideo = {
           id: Date.now().toString(),
-          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-          thumbnailUrl: demoImageUrl,
+          url: videoUrl,
+          thumbnailUrl: thumbnailUrl,
           prompt,
-          duration: 5,
+          duration: parameters.videoDuration || 5,
           createdAt: Date.now(),
         }
         
@@ -162,6 +188,27 @@ function App() {
       </div>
 
       <div className="flex-1 flex flex-col min-w-0">
+        <div className="border-b border-border px-6 py-3 flex items-center justify-between">
+          <div className="text-sm text-muted-foreground">
+            {selectedCharacter ? (
+              <span>
+                Using character: <span className="text-foreground font-medium">{selectedCharacter.name}</span>
+              </span>
+            ) : (
+              <span>No character selected</span>
+            )}
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowSettings(true)}
+            className="gap-2"
+          >
+            <Gear size={18} weight="fill" />
+            Settings
+          </Button>
+        </div>
+
         <div className="flex-1 flex overflow-hidden">
           <div className="w-[500px] border-r border-border flex-shrink-0">
             <GenerationPanel
@@ -193,6 +240,19 @@ function App() {
         }}
         onSave={handleCreateCharacter}
         character={editingCharacter}
+      />
+
+      <SettingsDialog
+        open={showSettings}
+        onOpenChange={setShowSettings}
+        settings={settings || {
+          imageModel: 'imagen-3',
+          videoModel: 'veo-2',
+          musicModel: 'lyria',
+          speechModel: 'chirp-3-hd',
+          useVertexAI: false,
+        }}
+        onSave={setSettings}
       />
 
       <Toaster position="top-right" />
