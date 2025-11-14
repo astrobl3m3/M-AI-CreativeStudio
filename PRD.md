@@ -20,11 +20,11 @@ A powerful web-based creative studio for AI-powered image and video generation w
 - **Success criteria**: Characters persist between sessions, display thumbnails, and can be referenced in generation prompts
 
 ### Image Generation with Character Consistency
-- **Functionality**: Generate images using text prompts while maintaining character consistency through reference images
-- **Purpose**: Create story scenes with recognizable characters in different scenarios and poses
-- **Trigger**: User selects character, enters scene prompt, clicks generate
-- **Progression**: Select character from library → Enter scene description → Choose style/settings → Generate → Preview result → Save to project or regenerate
-- **Success criteria**: Generated images reflect character features while adapting to new scenes and contexts
+- **Functionality**: Generate images using text prompts while maintaining character consistency through reference images, with support for image-to-image transformations
+- **Purpose**: Create story scenes with recognizable characters in different scenarios and poses, or transform existing images with AI-guided modifications
+- **Trigger**: User selects character, enters scene prompt, optionally attaches source image, clicks generate
+- **Progression**: Select character from library → Optionally attach source image → Enter scene description → Choose style/settings → Adjust transformation strength (for img2img) → Generate → Preview result → Save to project or regenerate
+- **Success criteria**: Generated images reflect character features while adapting to new scenes and contexts; image-to-image transformations preserve appropriate details from source while applying prompt modifications
 
 ### Video Clip Generation
 - **Functionality**: Generate short video clips from static images or prompts with character consistency
@@ -41,17 +41,18 @@ A powerful web-based creative studio for AI-powered image and video generation w
 - **Success criteria**: Projects save all associated content, characters, and generation history
 
 ### Generation History & Variations
-- **Functionality**: Track all generations, create variations of existing outputs
-- **Purpose**: Enable iterative refinement and exploration of creative options
-- **Trigger**: View history panel or click "Create variation" on any output
-- **Progression**: Browse history → Select image → Click variation options → Adjust parameters → Generate alternatives
-- **Success criteria**: Full history maintained, variations link to originals, can reuse prompts
+- **Functionality**: Track all generations, create variations of existing outputs, use existing images as source for image-to-image transformations
+- **Purpose**: Enable iterative refinement and exploration of creative options with multiple transformation approaches
+- **Trigger**: View history panel, click "Create variation" on any output, or attach image in generation panel
+- **Progression**: Browse history → Select image → Click variation options or use as source image → Adjust parameters and strength → Generate alternatives
+- **Success criteria**: Full history maintained, variations link to originals, can reuse prompts, source images can be used for transformations
 
 ## Edge Case Handling
 - **Empty States**: Welcoming onboarding for first-time users with guided character creation flow
 - **Generation Failures**: Clear error messages with retry options and prompt suggestions
 - **Missing References**: Fallback to text-only generation when character references unavailable
-- **Large File Handling**: Progress indicators for uploads, compression for storage optimization
+- **Large File Handling**: Progress indicators for uploads, compression for storage optimization, 10MB limit for source images
+- **Invalid Image Formats**: Validation to accept only image files for source image attachment
 - **Concurrent Generations**: Queue system with status updates for multiple simultaneous requests
 
 ## Design Direction

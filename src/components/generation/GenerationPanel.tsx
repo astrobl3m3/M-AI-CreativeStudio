@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { GenerationMode, GenerationParameters, Character } from '@/lib/types'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
@@ -8,7 +8,8 @@ import { Slider } from '@/components/ui/slider'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Sparkle, Image as ImageIcon, Video } from '@phosphor-icons/react'
+import { Sparkle, Image as ImageIcon, Video, UploadSimple, X } from '@phosphor-icons/react'
+import { toast } from 'sonner'
 
 interface GenerationPanelProps {
   mode: GenerationMode
@@ -29,7 +30,43 @@ export function GenerationPanel({
   const [style, setStyle] = useState('realistic')
   const [steps, setSteps] = useState([30])
   const [guidanceScale, setGuidanceScale] = useState([7.5])
+  const [strength, setStrength] = useState([0.7])
   const [negativePrompt, setNegativePrompt] = useState('')
+  const [sourceImage, setSourceImage] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select a valid image file')
+      return
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Image must be less than 10MB')
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      const result = e.target?.result as string
+      setSourceImage(result)
+      toast.success('Image attached successfully')
+    }
+    reader.onerror = () => {
+      toast.error('Failed to read image file')
+    }
+    reader.readAsDataURL(file)
+  }
+
+  const handleRemoveSourceImage = () => {
+    setSourceImage(null)
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+  }
 
   const handleGenerate = () => {
     if (!prompt.trim()) return
@@ -42,6 +79,8 @@ export function GenerationPanel({
       steps: steps[0],
       guidanceScale: guidanceScale[0],
       negativePrompt: negativePrompt || undefined,
+      sourceImageUrl: sourceImage || undefined,
+      strength: sourceImage ? strength[0] : undefined,
     })
   }
 
@@ -94,13 +133,70 @@ export function GenerationPanel({
             </Card>
           )}
 
+          {mode === 'image' && (
+            <div className="space-y-2">
+              <Label>Source Image (Optional - for Image-to-Image)</Label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileSelect}
+                className="hidden"
+                id="source-image-input"
+              />
+              
+              {sourceImage ? (
+                <Card className="p-3 relative">
+                  <div className="flex gap-3">
+                    <div className="w-20 h-20 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                      <img
+                        src={sourceImage}
+                        alt="Source"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0 flex flex-col justify-center">
+                      <p className="text-sm font-medium mb-1">Source image attached</p>
+                      <p className="text-xs text-muted-foreground">
+                        The prompt will be applied to transform this image
+                      </p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={handleRemoveSourceImage}
+                      className="flex-shrink-0 h-8 w-8"
+                    >
+                      <X size={16} />
+                    </Button>
+                  </div>
+                </Card>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="w-full h-24 border-dashed hover:border-accent hover:bg-accent/5"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <div className="flex flex-col items-center gap-2">
+                    <UploadSimple size={24} className="text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground">
+                      Click to attach an image
+                    </span>
+                  </div>
+                </Button>
+              )}
+            </div>
+          )}
+
           <div className="space-y-2">
             <Label htmlFor="prompt">Scene Description</Label>
             <Textarea
               id="prompt"
               placeholder={
                 mode === 'image'
-                  ? 'Describe the scene you want to create...\ne.g., standing in a magical forest, surrounded by glowing fireflies, sunset lighting'
+                  ? sourceImage
+                    ? 'Describe how to transform the attached image...\ne.g., turn into watercolor painting, add dramatic lighting, change to autumn setting'
+                    : 'Describe the scene you want to create...\ne.g., standing in a magical forest, surrounded by glowing fireflies, sunset lighting'
                   : 'Describe the motion and scene...\ne.g., walking forward through a foggy landscape, camera following'
               }
               value={prompt}
@@ -153,6 +249,25 @@ export function GenerationPanel({
               step={0.5}
             />
           </div>
+
+          {sourceImage && mode === 'image' && (
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <Label>Transformation Strength</Label>
+                <span className="text-sm text-muted-foreground">{strength[0].toFixed(2)}</span>
+              </div>
+              <Slider
+                value={strength}
+                onValueChange={setStrength}
+                min={0.1}
+                max={1}
+                step={0.05}
+              />
+              <p className="text-xs text-muted-foreground">
+                Lower values preserve more of the original image. Higher values allow more creative freedom.
+              </p>
+            </div>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="negative-prompt">Negative Prompt (Optional)</Label>

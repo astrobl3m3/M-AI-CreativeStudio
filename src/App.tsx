@@ -52,7 +52,12 @@ function App() {
         }
         
         setImages(current => [...(current || []), newImage])
-        toast.success('Image generated successfully!')
+        
+        if (parameters.sourceImageUrl) {
+          toast.success('Image-to-image transformation complete!')
+        } else {
+          toast.success('Image generated successfully!')
+        }
       } else {
         const demoImageUrl = `https://picsum.photos/seed/${Date.now()}/512/512`
         

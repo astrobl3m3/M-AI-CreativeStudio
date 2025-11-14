@@ -37,6 +37,8 @@ export interface GenerationParameters {
   guidanceScale?: number
   negativePrompt?: string
   seed?: number
+  sourceImageUrl?: string
+  strength?: number
 }
 
 export interface Project {
