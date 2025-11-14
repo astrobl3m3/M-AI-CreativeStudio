@@ -39,6 +39,9 @@ export interface GenerationParameters {
   seed?: number
   sourceImageUrl?: string
   strength?: number
+  denoiseStrength?: number
+  cfgScale?: number
+  referenceModel?: 'ip-adapter' | 'controlnet-tile' | 'face-fix' | 'none'
 }
 
 export interface Project {

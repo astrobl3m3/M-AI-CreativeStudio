@@ -17,20 +17,70 @@ function App() {
   const [generationMode, setGenerationMode] = useState<GenerationMode>('image')
   const [isGenerating, setIsGenerating] = useState(false)
   const [showCharacterDialog, setShowCharacterDialog] = useState(false)
+  const [editingCharacter, setEditingCharacter] = useState<Character | undefined>()
 
   const selectedCharacter = (characters || []).find(c => c.id === selectedCharacterId)
 
-  const handleCreateCharacter = (characterData: Omit<Character, 'id' | 'createdAt' | 'updatedAt'>) => {
-    const newCharacter: Character = {
-      ...characterData,
+  const handleCreateCharacter = (characterData: Omit<Character, 'id' | 'createdAt' | 'updatedAt'>, characterId?: string) => {
+    if (characterId) {
+      setCharacters(current => 
+        (current || []).map(char => 
+          char.id === characterId 
+            ? { ...char, ...characterData, updatedAt: Date.now() }
+            : char
+        )
+      )
+      setShowCharacterDialog(false)
+      setEditingCharacter(undefined)
+      toast.success(`Character "${characterData.name}" updated!`)
+    } else {
+      const newCharacter: Character = {
+        ...characterData,
+        id: Date.now().toString(),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      }
+      
+      setCharacters(current => [...(current || []), newCharacter])
+      setShowCharacterDialog(false)
+      toast.success(`Character "${newCharacter.name}" created!`)
+    }
+  }
+
+  const handleEditCharacter = (character: Character) => {
+    setEditingCharacter(character)
+    setShowCharacterDialog(true)
+  }
+
+  const handleDeleteCharacter = (characterId: string) => {
+    const character = (characters || []).find(c => c.id === characterId)
+    if (!character) return
+
+    setCharacters(current => (current || []).filter(c => c.id !== characterId))
+    
+    if (selectedCharacterId === characterId) {
+      setSelectedCharacterId(undefined)
+    }
+    
+    toast.success(`Character "${character.name}" deleted`)
+  }
+
+  const handleCloneCharacter = (character: Character) => {
+    const clonedCharacter: Character = {
+      ...character,
       id: Date.now().toString(),
+      name: `${character.name} (Copy)`,
       createdAt: Date.now(),
       updatedAt: Date.now(),
     }
     
-    setCharacters(current => [...(current || []), newCharacter])
-    setShowCharacterDialog(false)
-    toast.success(`Character "${newCharacter.name}" created!`)
+    setCharacters(current => [...(current || []), clonedCharacter])
+    toast.success(`Character cloned as "${clonedCharacter.name}"`)
+  }
+
+  const handleNewCharacter = () => {
+    setEditingCharacter(undefined)
+    setShowCharacterDialog(true)
   }
 
   const handleGenerate = async (prompt: string, parameters: GenerationParameters) => {
@@ -104,7 +154,10 @@ function App() {
           characters={characters || []}
           selectedCharacterId={selectedCharacterId}
           onSelectCharacter={setSelectedCharacterId}
-          onNewCharacter={() => setShowCharacterDialog(true)}
+          onNewCharacter={handleNewCharacter}
+          onEditCharacter={handleEditCharacter}
+          onDeleteCharacter={handleDeleteCharacter}
+          onCloneCharacter={handleCloneCharacter}
         />
       </div>
 
@@ -134,8 +187,12 @@ function App() {
 
       <CharacterDialog
         open={showCharacterDialog}
-        onOpenChange={setShowCharacterDialog}
+        onOpenChange={(open) => {
+          setShowCharacterDialog(open)
+          if (!open) setEditingCharacter(undefined)
+        }}
         onSave={handleCreateCharacter}
+        character={editingCharacter}
       />
 
       <Toaster position="top-right" />

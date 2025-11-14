@@ -9,6 +9,9 @@ interface CharacterLibraryProps {
   selectedCharacterId?: string
   onSelectCharacter: (characterId: string) => void
   onNewCharacter: () => void
+  onEditCharacter?: (character: Character) => void
+  onDeleteCharacter?: (characterId: string) => void
+  onCloneCharacter?: (character: Character) => void
 }
 
 export function CharacterLibrary({
@@ -16,6 +19,9 @@ export function CharacterLibrary({
   selectedCharacterId,
   onSelectCharacter,
   onNewCharacter,
+  onEditCharacter,
+  onDeleteCharacter,
+  onCloneCharacter,
 }: CharacterLibraryProps) {
   return (
     <div className="h-full flex flex-col">
@@ -48,6 +54,9 @@ export function CharacterLibrary({
                 character={character}
                 selected={character.id === selectedCharacterId}
                 onClick={() => onSelectCharacter(character.id)}
+                onEdit={onEditCharacter}
+                onDelete={onDeleteCharacter}
+                onClone={onCloneCharacter}
               />
             ))
           )}

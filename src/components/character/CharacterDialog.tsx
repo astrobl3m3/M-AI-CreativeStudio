@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Character } from '@/lib/types'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -10,16 +10,31 @@ import { Upload } from '@phosphor-icons/react'
 interface CharacterDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSave: (character: Omit<Character, 'id' | 'createdAt' | 'updatedAt'>) => void
+  onSave: (character: Omit<Character, 'id' | 'createdAt' | 'updatedAt'>, characterId?: string) => void
   character?: Character
 }
 
 export function CharacterDialog({ open, onOpenChange, onSave, character }: CharacterDialogProps) {
-  const [name, setName] = useState(character?.name || '')
-  const [description, setDescription] = useState(character?.description || '')
-  const [tags, setTags] = useState(character?.tags.join(', ') || '')
-  const [imageUrl, setImageUrl] = useState(character?.referenceImageUrl || '')
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [tags, setTags] = useState('')
+  const [imageUrl, setImageUrl] = useState('')
   const [imageFile, setImageFile] = useState<File | null>(null)
+
+  useEffect(() => {
+    if (character) {
+      setName(character.name)
+      setDescription(character.description)
+      setTags(character.tags.join(', '))
+      setImageUrl(character.referenceImageUrl)
+    } else {
+      setName('')
+      setDescription('')
+      setTags('')
+      setImageUrl('')
+      setImageFile(null)
+    }
+  }, [character, open])
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -41,13 +56,15 @@ export function CharacterDialog({ open, onOpenChange, onSave, character }: Chara
       description,
       referenceImageUrl: imageUrl,
       tags: tags.split(',').map(t => t.trim()).filter(Boolean),
-    })
+    }, character?.id)
 
-    setName('')
-    setDescription('')
-    setTags('')
-    setImageUrl('')
-    setImageFile(null)
+    if (!character) {
+      setName('')
+      setDescription('')
+      setTags('')
+      setImageUrl('')
+      setImageFile(null)
+    }
   }
 
   return (

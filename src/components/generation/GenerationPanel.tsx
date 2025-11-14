@@ -8,7 +8,7 @@ import { Slider } from '@/components/ui/slider'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Sparkle, Image as ImageIcon, Video, UploadSimple, X } from '@phosphor-icons/react'
+import { Sparkle, Image as ImageIcon, Video, UploadSimple, X, CaretDown, CaretUp } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
 interface GenerationPanelProps {
@@ -31,8 +31,12 @@ export function GenerationPanel({
   const [steps, setSteps] = useState([30])
   const [guidanceScale, setGuidanceScale] = useState([7.5])
   const [strength, setStrength] = useState([0.7])
+  const [denoiseStrength, setDenoiseStrength] = useState([0.8])
+  const [cfgScale, setCfgScale] = useState([7.5])
+  const [referenceModel, setReferenceModel] = useState<'ip-adapter' | 'controlnet-tile' | 'face-fix' | 'none'>('none')
   const [negativePrompt, setNegativePrompt] = useState('')
   const [sourceImage, setSourceImage] = useState<string | null>(null)
+  const [showAdvanced, setShowAdvanced] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,6 +85,9 @@ export function GenerationPanel({
       negativePrompt: negativePrompt || undefined,
       sourceImageUrl: sourceImage || undefined,
       strength: sourceImage ? strength[0] : undefined,
+      denoiseStrength: denoiseStrength[0],
+      cfgScale: cfgScale[0],
+      referenceModel: referenceModel !== 'none' ? referenceModel : undefined,
     })
   }
 
@@ -268,6 +275,76 @@ export function GenerationPanel({
               </p>
             </div>
           )}
+
+          <div className="border-t border-border pt-4">
+            <Button
+              variant="ghost"
+              className="w-full justify-between px-0 hover:bg-transparent"
+              onClick={() => setShowAdvanced(!showAdvanced)}
+            >
+              <span className="text-sm font-medium">Advanced Parameters</span>
+              {showAdvanced ? <CaretUp size={16} /> : <CaretDown size={16} />}
+            </Button>
+
+            {showAdvanced && (
+              <div className="space-y-4 mt-4 pt-4 border-t border-border">
+                <div className="space-y-2">
+                  <div className="flex justify-between">
+                    <Label>Denoise Strength</Label>
+                    <span className="text-sm text-muted-foreground">{denoiseStrength[0].toFixed(2)}</span>
+                  </div>
+                  <Slider
+                    value={denoiseStrength}
+                    onValueChange={setDenoiseStrength}
+                    min={0}
+                    max={1}
+                    step={0.05}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Controls noise reduction. Higher values produce cleaner images.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex justify-between">
+                    <Label>CFG Scale</Label>
+                    <span className="text-sm text-muted-foreground">{cfgScale[0]}</span>
+                  </div>
+                  <Slider
+                    value={cfgScale}
+                    onValueChange={setCfgScale}
+                    min={1}
+                    max={20}
+                    step={0.5}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Classifier-Free Guidance. Higher values follow the prompt more closely.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reference-model">Reference Model</Label>
+                  <Select value={referenceModel} onValueChange={(v: any) => setReferenceModel(v)}>
+                    <SelectTrigger id="reference-model">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="ip-adapter">IP Adapter</SelectItem>
+                      <SelectItem value="controlnet-tile">ControlNet Tile</SelectItem>
+                      <SelectItem value="face-fix">Face Fix</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    {referenceModel === 'ip-adapter' && 'Preserves style and composition from reference'}
+                    {referenceModel === 'controlnet-tile' && 'Maintains structure and details from source'}
+                    {referenceModel === 'face-fix' && 'Enhances facial features and consistency'}
+                    {referenceModel === 'none' && 'No reference model applied'}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
 
           <div className="space-y-2">
             <Label htmlFor="negative-prompt">Negative Prompt (Optional)</Label>
