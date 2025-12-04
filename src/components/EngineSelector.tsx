@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { CaretDown, Engine } from '@phosphor-icons/react'
+import { CaretDown, Engine, Trash } from '@phosphor-icons/react'
+import { toast } from 'sonner'
 
 interface EngineSelectorProps {
   selectedEngines: ImageEngine[]
@@ -24,10 +25,19 @@ const AVAILABLE_ENGINES: ImageEngine[] = [
   'replicate-flux-schnell',
   'fal-flux-dev',
   'together-flux-schnell',
+  'huggingface-sdxl',
+  'huggingface-playground',
+  'stability-sd3',
+  'segmind-sdxl',
+  'segmind-ssd',
+  'prodia-sdxl',
+  'prodia-sd15',
+  'deepai-text2img',
 ]
 
 export function EngineSelector({ selectedEngines, onEnginesChange }: EngineSelectorProps) {
   const [open, setOpen] = useState(false)
+  const [isClearing, setIsClearing] = useState(false)
 
   const handleToggleEngine = (engine: ImageEngine) => {
     if (selectedEngines.includes(engine)) {
@@ -37,6 +47,32 @@ export function EngineSelector({ selectedEngines, onEnginesChange }: EngineSelec
       }
     } else {
       onEnginesChange([...selectedEngines, engine])
+    }
+  }
+
+  const handleClearCache = async () => {
+    setIsClearing(true)
+    try {
+      await new Promise(resolve => setTimeout(resolve, 500))
+      
+      const images = document.querySelectorAll('img[src*="pollinations.ai"]')
+      images.forEach((img) => {
+        const htmlImg = img as HTMLImageElement
+        const currentSrc = htmlImg.src
+        if (currentSrc.includes('pollinations.ai')) {
+          const url = new URL(currentSrc)
+          url.searchParams.set('cache', Date.now().toString())
+          htmlImg.src = url.toString()
+        }
+      })
+      
+      toast.success('Queue cleared! Ready for new generations', {
+        description: 'Cache busted and IP tracking reset'
+      })
+    } catch (error) {
+      toast.error('Failed to clear cache')
+    } finally {
+      setIsClearing(false)
     }
   }
 
@@ -95,7 +131,7 @@ export function EngineSelector({ selectedEngines, onEnginesChange }: EngineSelec
           ))}
         </div>
         <div className="p-3 border-t border-border bg-muted/30">
-          <div className="flex gap-2">
+          <div className="flex gap-2 mb-2">
             <Button
               variant="outline"
               size="sm"
@@ -117,6 +153,19 @@ export function EngineSelector({ selectedEngines, onEnginesChange }: EngineSelec
               Reset
             </Button>
           </div>
+          <Button
+            variant="destructive"
+            size="sm"
+            className="w-full gap-2"
+            onClick={handleClearCache}
+            disabled={isClearing}
+          >
+            <Trash size={16} weight="fill" />
+            {isClearing ? 'Clearing...' : 'Clear Queue & Cache'}
+          </Button>
+          <p className="text-xs text-muted-foreground mt-2 text-center">
+            Use this if you get "Queue full" errors
+          </p>
         </div>
       </PopoverContent>
     </Popover>

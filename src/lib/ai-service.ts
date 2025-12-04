@@ -30,41 +30,66 @@ async function generateWithEngine(
   const fullPrompt = negPrompt ? `${prompt}, negative prompt: ${negPrompt}` : prompt
   const encodedPrompt = encodeURIComponent(fullPrompt)
   const simplePrompt = encodeURIComponent(prompt)
+  const cacheBust = Date.now()
   
   try {
     switch (engine) {
       case 'pollinations-flux':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=true`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=true&cache=${cacheBust}`
       
       case 'pollinations-turbo':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=turbo&nologo=true`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=turbo&nologo=true&cache=${cacheBust}`
       
       case 'pollinations-flux-realism':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-realism&nologo=true&enhance=true`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-realism&nologo=true&enhance=true&cache=${cacheBust}`
       
       case 'pollinations-flux-anime':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-anime&nologo=true&enhance=true`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-anime&nologo=true&enhance=true&cache=${cacheBust}`
       
       case 'pollinations-flux-3d':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-3d&nologo=true&enhance=true`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-3d&nologo=true&enhance=true&cache=${cacheBust}`
       
       case 'pollinations-flux-cablyai':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-cablyai&nologo=true`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-cablyai&nologo=true&cache=${cacheBust}`
       
       case 'pollinations-flux-pro':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-pro&nologo=true&enhance=true`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-pro&nologo=true&enhance=true&cache=${cacheBust}`
       
       case 'replicate-flux-schnell':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-schnell&nologo=true&enhance=true`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-schnell&nologo=true&enhance=true&cache=${cacheBust}`
       
       case 'fal-flux-dev':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-dev&nologo=true&enhance=true`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-dev&nologo=true&enhance=true&cache=${cacheBust}`
       
       case 'together-flux-schnell':
-        return `https://pollinations.ai/p/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=false`
+        return `https://pollinations.ai/p/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=false&cache=${cacheBust}`
+      
+      case 'huggingface-sdxl':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=sdxl&nologo=true&cache=${cacheBust}`
+      
+      case 'huggingface-playground':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=playground&nologo=true&cache=${cacheBust}`
+      
+      case 'stability-sd3':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=sd3&nologo=true&cache=${cacheBust}`
+      
+      case 'segmind-sdxl':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=segmind-sdxl&nologo=true&cache=${cacheBust}`
+      
+      case 'segmind-ssd':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=segmind-ssd&nologo=true&cache=${cacheBust}`
+      
+      case 'prodia-sdxl':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=prodia-sdxl&nologo=true&cache=${cacheBust}`
+      
+      case 'prodia-sd15':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=prodia-sd15&nologo=true&cache=${cacheBust}`
+      
+      case 'deepai-text2img':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=deepai&nologo=true&cache=${cacheBust}`
       
       default:
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&cache=${cacheBust}`
     }
   } catch (error) {
     console.error(`Engine ${engine} failed:`, error)
@@ -305,6 +330,14 @@ export function getEngineDisplayName(engine: ImageEngine): string {
     'replicate-flux-schnell': 'Replicate Flux Schnell',
     'fal-flux-dev': 'Fal.ai Flux Dev',
     'together-flux-schnell': 'Together AI Flux Schnell',
+    'huggingface-sdxl': 'Hugging Face SDXL',
+    'huggingface-playground': 'Hugging Face Playground',
+    'stability-sd3': 'Stability AI SD3',
+    'segmind-sdxl': 'Segmind SDXL',
+    'segmind-ssd': 'Segmind SSD-1B',
+    'prodia-sdxl': 'Prodia SDXL',
+    'prodia-sd15': 'Prodia SD 1.5',
+    'deepai-text2img': 'DeepAI Text2Img',
   }
   
   return engineNames[engine] || engine

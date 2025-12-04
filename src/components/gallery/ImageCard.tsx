@@ -1,4 +1,5 @@
 import { GeneratedImage } from '@/lib/types'
+import { getEngineDisplayName } from '@/lib/ai-service'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -91,11 +92,18 @@ export function ImageCard({ image, onCreateVariation, onDownload, onDelete, onVi
           <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
             {image.prompt}
           </p>
-          {image.style && (
-            <Badge variant="outline" className="text-xs">
-              {image.style}
-            </Badge>
-          )}
+          <div className="flex flex-wrap gap-1.5">
+            {image.engine && (
+              <Badge variant="outline" className="text-xs bg-accent/10 text-accent-foreground border-accent/30">
+                {getEngineDisplayName(image.engine)}
+              </Badge>
+            )}
+            {image.style && (
+              <Badge variant="outline" className="text-xs">
+                {image.style}
+              </Badge>
+            )}
+          </div>
         </div>
       </Card>
     </motion.div>
