@@ -1,7 +1,18 @@
 import { useState } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { Character, GeneratedImage, GeneratedVideo, GenerationMode, GenerationParameters, AISettings } from '@/lib/types'
-import { generateImage, generateVideo } from '@/lib/ai-service'
+import { 
+  Character, 
+  GeneratedImage, 
+  GeneratedVideo, 
+  GeneratedMusic,
+  GeneratedSpeech,
+  GenerationMode, 
+  GenerationParameters, 
+  MusicParameters,
+  SpeechParameters,
+  AISettings 
+} from '@/lib/types'
+import { generateImage, generateVideo, generateMusic, generateSpeech, animateImage } from '@/lib/ai-service'
 import { CharacterLibrary } from '@/components/character/CharacterLibrary'
 import { CharacterDialog } from '@/components/character/CharacterDialog'
 import { GenerationPanel } from '@/components/generation/GenerationPanel'
@@ -16,11 +27,14 @@ function App() {
   const [characters, setCharacters] = useKV<Character[]>('characters', [])
   const [images, setImages] = useKV<GeneratedImage[]>('images', [])
   const [videos, setVideos] = useKV<GeneratedVideo[]>('videos', [])
+  const [music, setMusic] = useKV<GeneratedMusic[]>('music', [])
+  const [speech, setSpeech] = useKV<GeneratedSpeech[]>('speech', [])
   const [settings, setSettings] = useKV<AISettings>('ai-settings', {
     imageModel: 'imagen-3',
     videoModel: 'veo-2',
     musicModel: 'lyria',
     speechModel: 'chirp-3-hd',
+    animationModel: 'grok-animation',
     useVertexAI: false,
   })
   
@@ -105,6 +119,7 @@ function App() {
           videoModel: 'veo-2',
           musicModel: 'lyria',
           speechModel: 'chirp-3-hd',
+          animationModel: 'grok-animation',
           useVertexAI: false,
         })
         
@@ -133,6 +148,7 @@ function App() {
             videoModel: 'veo-2',
             musicModel: 'lyria',
             speechModel: 'chirp-3-hd',
+            animationModel: 'grok-animation',
             useVertexAI: false,
           }
         )
@@ -152,6 +168,105 @@ function App() {
     } catch (error) {
       toast.error('Generation failed. Please try again.')
       console.error('Generation error:', error)
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  const handleGenerateMusic = async (prompt: string, parameters: MusicParameters) => {
+    setIsGenerating(true)
+    
+    try {
+      const musicUrl = await generateMusic(prompt, parameters, settings || {
+        imageModel: 'imagen-3',
+        videoModel: 'veo-2',
+        musicModel: 'lyria',
+        speechModel: 'chirp-3-hd',
+        animationModel: 'grok-animation',
+        useVertexAI: false,
+      })
+      
+      const newMusic: GeneratedMusic = {
+        id: Date.now().toString(),
+        url: musicUrl,
+        prompt,
+        duration: parameters.duration,
+        tempo: parameters.tempo,
+        mood: parameters.mood,
+        createdAt: Date.now(),
+      }
+      
+      setMusic(current => [...(current || []), newMusic])
+      toast.success('Music generated successfully!')
+    } catch (error) {
+      toast.error('Music generation failed. Please try again.')
+      console.error('Music generation error:', error)
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  const handleGenerateSpeech = async (text: string, parameters: SpeechParameters) => {
+    setIsGenerating(true)
+    
+    try {
+      const speechUrl = await generateSpeech(text, parameters, settings || {
+        imageModel: 'imagen-3',
+        videoModel: 'veo-2',
+        musicModel: 'lyria',
+        speechModel: 'chirp-3-hd',
+        animationModel: 'grok-animation',
+        useVertexAI: false,
+      })
+      
+      const newSpeech: GeneratedSpeech = {
+        id: Date.now().toString(),
+        url: speechUrl,
+        text,
+        voice: parameters.voice,
+        language: parameters.language,
+        duration: 10,
+        createdAt: Date.now(),
+      }
+      
+      setSpeech(current => [...(current || []), newSpeech])
+      toast.success('Speech generated successfully!')
+    } catch (error) {
+      toast.error('Speech generation failed. Please try again.')
+      console.error('Speech generation error:', error)
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  const handleAnimate = async (imageUrl: string, prompt: string, parameters: GenerationParameters) => {
+    setIsGenerating(true)
+    
+    try {
+      const { videoUrl, thumbnailUrl } = await animateImage(imageUrl, prompt, parameters, settings || {
+        imageModel: 'imagen-3',
+        videoModel: 'veo-2',
+        musicModel: 'lyria',
+        speechModel: 'chirp-3-hd',
+        animationModel: 'grok-animation',
+        useVertexAI: false,
+      })
+      
+      const newVideo: GeneratedVideo = {
+        id: Date.now().toString(),
+        url: videoUrl,
+        thumbnailUrl,
+        prompt: prompt || 'Image animation',
+        duration: parameters.videoDuration || 5,
+        createdAt: Date.now(),
+        isAnimated: true,
+      }
+      
+      setVideos(current => [...(current || []), newVideo])
+      toast.success('Image animated successfully!')
+    } catch (error) {
+      toast.error('Animation failed. Please try again.')
+      console.error('Animation error:', error)
     } finally {
       setIsGenerating(false)
     }
@@ -216,6 +331,9 @@ function App() {
               onModeChange={setGenerationMode}
               selectedCharacter={selectedCharacter}
               onGenerate={handleGenerate}
+              onGenerateMusic={handleGenerateMusic}
+              onGenerateSpeech={handleGenerateSpeech}
+              onAnimate={handleAnimate}
               isGenerating={isGenerating}
             />
           </div>
@@ -250,6 +368,7 @@ function App() {
           videoModel: 'veo-2',
           musicModel: 'lyria',
           speechModel: 'chirp-3-hd',
+          animationModel: 'grok-animation',
           useVertexAI: false,
         }}
         onSave={setSettings}

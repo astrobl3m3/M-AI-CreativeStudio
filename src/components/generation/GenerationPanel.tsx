@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { GenerationMode, GenerationParameters, Character } from '@/lib/types'
+import { GenerationMode, GenerationParameters, Character, MusicParameters, SpeechParameters } from '@/lib/types'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -8,14 +8,20 @@ import { Slider } from '@/components/ui/slider'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Sparkle, Image as ImageIcon, Video, UploadSimple, X, CaretDown, CaretUp } from '@phosphor-icons/react'
+import { Sparkle, Image as ImageIcon, Video, UploadSimple, X, CaretDown, CaretUp, MusicNote, Microphone, Play } from '@phosphor-icons/react'
 import { toast } from 'sonner'
+import { MusicPanel } from './MusicPanel'
+import { SpeechPanel } from './SpeechPanel'
+import { AnimationPanel } from './AnimationPanel'
 
 interface GenerationPanelProps {
   mode: GenerationMode
   onModeChange: (mode: GenerationMode) => void
   selectedCharacter?: Character
   onGenerate: (prompt: string, parameters: GenerationParameters) => void
+  onGenerateMusic?: (prompt: string, parameters: MusicParameters) => void
+  onGenerateSpeech?: (text: string, parameters: SpeechParameters) => void
+  onAnimate?: (imageUrl: string, prompt: string, parameters: GenerationParameters) => void
   isGenerating: boolean
 }
 
@@ -24,6 +30,9 @@ export function GenerationPanel({
   onModeChange,
   selectedCharacter,
   onGenerate,
+  onGenerateMusic,
+  onGenerateSpeech,
+  onAnimate,
   isGenerating,
 }: GenerationPanelProps) {
   const [prompt, setPrompt] = useState('')
@@ -102,20 +111,46 @@ export function GenerationPanel({
         </div>
 
         <Tabs value={mode} onValueChange={(v) => onModeChange(v as GenerationMode)}>
-          <TabsList className="w-full grid grid-cols-2">
-            <TabsTrigger value="image" className="gap-2">
+          <TabsList className="w-full grid grid-cols-5 text-xs">
+            <TabsTrigger value="image" className="gap-1 flex-col py-2">
               <ImageIcon size={18} />
-              Image Generation
+              <span className="hidden lg:inline">Image</span>
             </TabsTrigger>
-            <TabsTrigger value="video" className="gap-2">
+            <TabsTrigger value="video" className="gap-1 flex-col py-2">
               <Video size={18} />
-              Video Generation
+              <span className="hidden lg:inline">Video</span>
+            </TabsTrigger>
+            <TabsTrigger value="music" className="gap-1 flex-col py-2">
+              <MusicNote size={18} />
+              <span className="hidden lg:inline">Music</span>
+            </TabsTrigger>
+            <TabsTrigger value="speech" className="gap-1 flex-col py-2">
+              <Microphone size={18} />
+              <span className="hidden lg:inline">Speech</span>
+            </TabsTrigger>
+            <TabsTrigger value="animation" className="gap-1 flex-col py-2">
+              <Play size={18} />
+              <span className="hidden lg:inline">Animate</span>
             </TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      {(mode === 'music') && onGenerateMusic && (
+        <MusicPanel onGenerate={onGenerateMusic} isGenerating={isGenerating} />
+      )}
+
+      {(mode === 'speech') && onGenerateSpeech && (
+        <SpeechPanel onGenerate={onGenerateSpeech} isGenerating={isGenerating} />
+      )}
+
+      {(mode === 'animation') && onAnimate && (
+        <AnimationPanel onAnimate={onAnimate} isGenerating={isGenerating} />
+      )}
+
+      {(mode === 'image' || mode === 'video') && (
+        <>
+          <div className="flex-1 overflow-y-auto">
         <div className="p-6 space-y-6">
           {selectedCharacter && (
             <Card className="p-4 bg-accent/5 border-accent/20">
@@ -401,6 +436,8 @@ export function GenerationPanel({
           )}
         </Button>
       </div>
+        </>
+      )}
     </div>
   )
 }

@@ -30,6 +30,27 @@ export interface GeneratedVideo {
   createdAt: number
   projectId?: string
   sceneId?: string
+  isAnimated?: boolean
+}
+
+export interface GeneratedMusic {
+  id: string
+  url: string
+  prompt: string
+  duration: number
+  tempo?: number
+  mood?: string
+  createdAt: number
+}
+
+export interface GeneratedSpeech {
+  id: string
+  url: string
+  text: string
+  voice?: string
+  language?: string
+  duration: number
+  createdAt: number
 }
 
 export interface GenerationParameters {
@@ -43,6 +64,23 @@ export interface GenerationParameters {
   cfgScale?: number
   referenceModel?: 'ip-adapter' | 'controlnet-tile' | 'face-fix' | 'none'
   videoDuration?: number
+  animationStyle?: 'smooth' | 'dynamic' | 'cinematic'
+  cameraMotion?: 'static' | 'pan' | 'zoom' | 'orbit'
+}
+
+export interface MusicParameters {
+  duration: number
+  tempo?: number
+  mood?: string
+  instruments?: string[]
+  genre?: string
+}
+
+export interface SpeechParameters {
+  voice?: string
+  language?: string
+  speed?: number
+  pitch?: number
 }
 
 export interface Project {
@@ -62,19 +100,35 @@ export interface Scene {
   videoIds: string[]
 }
 
-export type GenerationMode = 'image' | 'video'
+export interface VirtualTryOnRequest {
+  characterImageUrl: string
+  garmentImageUrl: string
+  category: 'upper-body' | 'lower-body' | 'full-body' | 'accessories'
+}
+
+export interface ShopTheLookItem {
+  id: string
+  name: string
+  category: string
+  imageUrl: string
+  description?: string
+}
+
+export type GenerationMode = 'image' | 'video' | 'music' | 'speech' | 'animation'
 export type GenerationStatus = 'idle' | 'generating' | 'success' | 'error'
 
-export type ImageModel = 'imagen-3' | 'imagen-4' | 'gemini-2.5-flash' | 'virtual-try-on'
+export type ImageModel = 'imagen-3' | 'imagen-4' | 'gemini-2.5-flash' | 'flux-1.1-pro' | 'flux-schnell' | 'stable-diffusion-3' | 'virtual-try-on'
 export type VideoModel = 'veo-2' | 'veo-3'
 export type MusicModel = 'lyria'
 export type SpeechModel = 'chirp-3-hd' | 'gemini-tts'
+export type AnimationModel = 'grok-animation'
 
 export interface AISettings {
   imageModel: ImageModel
   videoModel: VideoModel
   musicModel: MusicModel
   speechModel: SpeechModel
+  animationModel: AnimationModel
   grokApiKey?: string
   geminiApiKey?: string
   useVertexAI: boolean

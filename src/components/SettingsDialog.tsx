@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AISettings, ImageModel, VideoModel, MusicModel, SpeechModel } from '@/lib/types'
+import { AISettings, ImageModel, VideoModel, MusicModel, SpeechModel, AnimationModel } from '@/lib/types'
 import { getModelDisplayName } from '@/lib/ai-service'
 import {
   Dialog,
@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { Gear, Image, Video, MusicNote, Microphone, CloudArrowUp, Key } from '@phosphor-icons/react'
+import { Gear, Image, Video, MusicNote, Microphone, CloudArrowUp, Key, Play } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
 interface SettingsDialogProps {
@@ -132,6 +132,24 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                       <span className="text-xs text-muted-foreground">Fast, multimodal generation</span>
                     </div>
                   </SelectItem>
+                  <SelectItem value="flux-1.1-pro">
+                    <div className="flex flex-col items-start">
+                      <span>Flux 1.1 Pro</span>
+                      <span className="text-xs text-muted-foreground">High-quality open model</span>
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="flux-schnell">
+                    <div className="flex flex-col items-start">
+                      <span>Flux Schnell</span>
+                      <span className="text-xs text-muted-foreground">Fast generation</span>
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="stable-diffusion-3">
+                    <div className="flex flex-col items-start">
+                      <span>Stable Diffusion 3</span>
+                      <span className="text-xs text-muted-foreground">Community favorite</span>
+                    </div>
+                  </SelectItem>
                   <SelectItem value="virtual-try-on">
                     <div className="flex flex-col items-start">
                       <span>Virtual Try-On</span>
@@ -243,6 +261,35 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                     <div className="flex flex-col items-start">
                       <span>Gemini TTS</span>
                       <span className="text-xs text-muted-foreground">Gemini text-to-speech</span>
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <Separator />
+
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Play size={20} className="text-primary" weight="fill" />
+              <h3 className="font-semibold">Animation Model</h3>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="animation-model">Active Model</Label>
+              <Select 
+                value={localSettings.animationModel} 
+                onValueChange={(value: AnimationModel) => updateSetting('animationModel', value)}
+              >
+                <SelectTrigger id="animation-model">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="grok-animation">
+                    <div className="flex flex-col items-start">
+                      <span>Grok Animation</span>
+                      <span className="text-xs text-muted-foreground">Image-to-video animation</span>
                     </div>
                   </SelectItem>
                 </SelectContent>

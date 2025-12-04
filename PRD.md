@@ -1,14 +1,14 @@
 # AI Creative Studio - Product Requirements Document
 
-A powerful web-based creative studio for AI-powered image and video generation with consistent character creation capabilities for digital storytelling. Integrates with Google Vertex AI (Imagen 3/4, Veo 2/3, Lyria, Chirp 3 HD), Gemini 2.5 Flash, and Grok for production-grade generative AI.
+A powerful web-based creative studio for AI-powered image, video, music, speech generation, and image animation with consistent character creation capabilities for digital storytelling. Integrates multiple generative AI models including image generation (Imagen 3/4, Gemini 2.5 Flash, Flux 1.1 Pro, Flux Schnell, Stable Diffusion 3), video generation (Veo 2/3), music generation (Lyria), speech synthesis (Chirp 3 HD, Gemini TTS), and image animation (Grok Animation). Features character consistency workflows including virtual try-on and shop-the-look capabilities.
 
 **Experience Qualities**:
 1. **Professional** - Feels like a production-grade creative tool with organized workflows, dark theme, and clear visual hierarchy
 2. **Intuitive** - Complex AI generation features are presented in an approachable, user-friendly manner with progressive disclosure
-3. **Powerful** - Connected to real AI models for actual content generation with configurable settings and API integrations
+3. **Powerful** - Connected to multiple AI models for comprehensive content generation with configurable settings and multi-modal capabilities
 
 **Complexity Level**: Complex Application (advanced functionality with character management, multi-modal generation, AI integrations)
-  - Manages persistent character libraries, generation history, AI model configurations, and API connections with sophisticated state management
+  - Manages persistent character libraries, generation history across multiple modalities (image, video, music, speech), AI model configurations, and character consistency workflows with sophisticated state management
 
 ## Essential Features
 
@@ -20,11 +20,11 @@ A powerful web-based creative studio for AI-powered image and video generation w
 - **Success criteria**: Characters persist between sessions, display thumbnails, can be referenced in generation prompts, and can be deselected by clicking again
 
 ### Image Generation with Multiple AI Models
-- **Functionality**: Generate images using text prompts with character consistency through reference images, support for image-to-image transformations, using Imagen 3, Imagen 4, Gemini 2.5 Flash, or Virtual Try-On
-- **Purpose**: Create story scenes with recognizable characters using production AI models from Google Vertex AI, Gemini, or Grok
+- **Functionality**: Generate images using text prompts with character consistency through reference images, support for image-to-image transformations, using Imagen 3, Imagen 4, Gemini 2.5 Flash, Flux 1.1 Pro, Flux Schnell, Stable Diffusion 3, or Virtual Try-On
+- **Purpose**: Create story scenes with recognizable characters using multiple state-of-the-art AI models from Google, Flux AI, and Stability AI
 - **Trigger**: User selects character (optional), enters scene prompt, optionally attaches source image, clicks generate
 - **Progression**: Optionally select character → Optionally attach source image → Enter scene description → Choose style/settings → Adjust transformation strength (for img2img) → Generate with selected AI model → Preview result → Save or regenerate
-- **Success criteria**: Generated images reflect character features while adapting to new scenes; real AI models produce actual content; image-to-image transformations preserve appropriate details
+- **Success criteria**: Generated images reflect character features while adapting to new scenes; multiple models available for different styles; image-to-image transformations preserve appropriate details
 
 ### Video Clip Generation with Customizable Duration
 - **Functionality**: Generate short video clips from static images or prompts with character consistency using Veo 2 or Veo 3. Duration can be customized from 2-10 seconds.
@@ -33,12 +33,41 @@ A powerful web-based creative studio for AI-powered image and video generation w
 - **Progression**: Enter motion description → Adjust duration slider (2-10s) → Optional base image → Set other parameters → Generate video with Veo 2/3 → Preview playback → Download or save
 - **Success criteria**: Videos generated at specified duration, maintain visual consistency, and play smoothly
 
+### Music Generation with Lyria
+- **Functionality**: Generate background music and soundtracks using natural language descriptions of mood, genre, tempo, and instruments
+- **Purpose**: Create custom background tracks for videos and scenes to enhance emotional impact and atmosphere
+- **Trigger**: User switches to Music tab, enters music description, selects mood/genre, clicks generate
+- **Progression**: Switch to Music mode → Describe desired music → Select mood (uplifting, calm, energetic, dark, romantic, mysterious) → Choose genre (ambient, cinematic, electronic, classical, jazz, rock) → Adjust duration (10-120s) and tempo (60-180 BPM) → Generate → Preview and download
+- **Success criteria**: Generated music matches description and mood, appropriate duration, downloadable audio file
+
+### Speech Synthesis with Chirp 3 HD and Gemini TTS
+- **Functionality**: Convert text to natural-sounding speech with control over voice style, language, speed, and pitch
+- **Purpose**: Create voiceovers for videos, narration for scenes, and character dialogue with realistic voice synthesis
+- **Trigger**: User switches to Speech tab, enters text, selects voice parameters, clicks generate
+- **Progression**: Switch to Speech mode → Enter text to speak → Select voice style (neutral, friendly, professional, warm, energetic, calm) → Choose language (10+ languages supported) → Adjust speed (0.5x-2.0x) and pitch (0.5x-2.0x) → Generate → Preview and download
+- **Success criteria**: Generated speech sounds natural, matches selected parameters, supports multiple languages, downloadable audio file
+
+### Image Animation with Grok
+- **Functionality**: Animate static images with camera motion, effects, and movement using Grok's image animation capabilities
+- **Purpose**: Bring still images to life with cinematic motion for dynamic storytelling and enhanced visual interest
+- **Trigger**: User switches to Animation tab, uploads image, describes desired motion, clicks animate
+- **Progression**: Switch to Animation mode → Upload static image → Describe motion (optional) → Select animation style (smooth, dynamic, cinematic) → Choose camera motion (static, pan, zoom, orbit) → Set duration (2-10s) → Generate animation → Preview and save as video
+- **Success criteria**: Animated videos maintain image quality, motion feels natural, camera movements are smooth, configurable duration
+
+### Character Consistency Workflows
+- **Functionality**: Virtual try-on for fashion/product visualization and shop-the-look feature to identify clothing items in generated images
+- **Purpose**: Enable fashion and product applications with character consistency, allowing users to visualize clothing on characters and identify items for shopping
+- **Trigger**: User accesses workflow from character or image menu
+- **Progression Virtual Try-On**: Select character → Upload garment/product image → Select category (upper-body, lower-body, full-body, accessories) → Generate try-on visualization → Save result
+- **Progression Shop-the-Look**: Select generated image → Click "Shop the Look" → AI identifies clothing/items → Browse identified items with descriptions → Save or export shopping list
+- **Success criteria**: Virtual try-on maintains character features, realistic garment placement, shop-the-look accurately identifies clothing items with relevant descriptions
+
 ### AI Model Settings & Configuration
-- **Functionality**: Centralized settings screen to view and configure which AI models, engines, sources, APIs, and connections are being used
-- **Purpose**: Provide transparency and control over AI generation infrastructure, enable API key management and model selection
+- **Functionality**: Centralized settings screen to configure which AI models are used for each generation type (image, video, music, speech, animation)
+- **Purpose**: Provide transparency and control over AI generation infrastructure, enable API key management and model selection across all modalities
 - **Trigger**: User clicks Settings button in top bar
-- **Progression**: Click Settings → View current models (Image: Imagen 3/4/Gemini 2.5/Virtual Try-On, Video: Veo 2/3, Music: Lyria, Speech: Chirp 3 HD/Gemini TTS) → Configure Vertex AI integration → Add API keys (Gemini, Grok) → Save settings
-- **Success criteria**: Settings persist, clearly display active models, API keys stored securely, model changes affect generation behavior
+- **Progression**: Click Settings → View current models (Image: Imagen 3/4/Gemini 2.5/Flux 1.1 Pro/Flux Schnell/SD3/Virtual Try-On, Video: Veo 2/3, Music: Lyria, Speech: Chirp 3 HD/Gemini TTS, Animation: Grok Animation) → Configure Vertex AI integration → Add API keys (Gemini, Grok) → Save settings
+- **Success criteria**: Settings persist, clearly display active models for all generation types, API keys stored securely, model changes affect generation behavior
 
 ### Real AI Generation Integration
 - **Functionality**: Integration with production generative AI models via Google Vertex AI, Gemini API, and Grok API for actual content generation

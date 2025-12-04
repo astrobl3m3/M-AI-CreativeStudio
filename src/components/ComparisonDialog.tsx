@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { AIEngine, GenerationParameters, AISettings } from '@/lib/types'
-import { generateWithMultipleEngines, getEngineDisplayName } from '@/lib/ai-service'
+import { GenerationParameters, AISettings, ImageModel } from '@/lib/types'
+import { getModelDisplayName } from '@/lib/ai-service'
 import {
   Dialog,
   DialogContent,
@@ -22,39 +22,22 @@ interface ComparisonDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   settings: AISettings
-  onSaveResults?: (results: Map<AIEngine, string>) => void
+  onSaveResults?: (results: Map<ImageModel, string>) => void
 }
 
-export function ComparisonDialog({ open, onOpenChange, settings, onSaveResults }: ComparisonDialogProps) {
+export function ComparisonDialog({ open, onOpenChange }: ComparisonDialogProps) {
   const [prompt, setPrompt] = useState('')
-  const [selectedEngines, setSelectedEngines] = useState<AIEngine[]>(['pollinations', 'prodia', 'deepai'])
+  const [selectedModels, setSelectedModels] = useState<ImageModel[]>(['imagen-3', 'flux-1.1-pro'])
   const [isGenerating, setIsGenerating] = useState(false)
-  const [results, setResults] = useState<Map<AIEngine, { status: 'pending' | 'generating' | 'success' | 'error', result?: string, error?: string }>>(new Map())
+  const [results, setResults] = useState<Map<ImageModel, { status: 'pending' | 'generating' | 'success' | 'error', result?: string, error?: string }>>(new Map())
 
-  const availableEngines: AIEngine[] = ['pollinations', 'prodia', 'deepai', 'artbit', 'craiyon', 'pixart', 'imagine', 'lexica', 'together', 'fal', 'openai', 'replicate', 'huggingface', 'segmind']
+  const availableModels: ImageModel[] = ['imagen-3', 'imagen-4', 'gemini-2.5-flash', 'flux-1.1-pro', 'flux-schnell', 'stable-diffusion-3']
 
-  const canUseEngine = (engine: AIEngine): boolean => {
-    const freeEngines: AIEngine[] = ['pollinations', 'prodia', 'deepai', 'artbit', 'craiyon', 'pixart', 'imagine', 'lexica']
-    if (freeEngines.includes(engine)) return true
-    if (engine === 'together' && settings.togetherApiKey) return true
-    if (engine === 'fal' && settings.falApiKey) return true
-    if (engine === 'openai' && settings.openaiApiKey) return true
-    if (engine === 'replicate' && settings.replicateApiKey) return true
-    if (engine === 'huggingface' && settings.huggingfaceApiKey) return true
-    if (engine === 'segmind' && settings.segmindApiKey) return true
-    return false
-  }
-
-  const toggleEngine = (engine: AIEngine) => {
-    if (!canUseEngine(engine)) {
-      toast.error(`${getEngineDisplayName(engine)} requires an API key`)
-      return
-    }
-    
-    setSelectedEngines(prev => 
-      prev.includes(engine)
-        ? prev.filter(e => e !== engine)
-        : [...prev, engine]
+  const toggleModel = (model: ImageModel) => {
+    setSelectedModels(prev => 
+      prev.includes(model)
+        ? prev.filter(m => m !== model)
+        : [...prev, model]
     )
   }
 
@@ -64,46 +47,13 @@ export function ComparisonDialog({ open, onOpenChange, settings, onSaveResults }
       return
     }
 
-    if (selectedEngines.length === 0) {
-      toast.error('Please select at least one engine')
+    if (selectedModels.length === 0) {
+      toast.error('Please select at least one model')
       return
     }
 
-    setIsGenerating(true)
-    
-    const initialResults = new Map<AIEngine, { status: 'pending' | 'generating' | 'success' | 'error', result?: string, error?: string }>()
-    selectedEngines.forEach(engine => {
-      initialResults.set(engine, { status: 'generating' })
-    })
-    setResults(initialResults)
-
-    try {
-      const parameters: GenerationParameters = {
-        steps: 4,
-        guidanceScale: 0,
-      }
-
-      const generationResults = await generateWithMultipleEngines(prompt, parameters, settings, selectedEngines)
-      
-      const finalResults = new Map<AIEngine, { status: 'pending' | 'generating' | 'success' | 'error', result?: string, error?: string }>()
-      generationResults.forEach((result, engine) => {
-        if (result.status === 'success') {
-          finalResults.set(engine, { status: 'success', result: result.result })
-        } else {
-          finalResults.set(engine, { status: 'error', error: result.error })
-        }
-      })
-      
-      setResults(finalResults)
-      
-      const successCount = Array.from(finalResults.values()).filter(r => r.status === 'success').length
-      toast.success(`Generated ${successCount} of ${selectedEngines.length} images successfully`)
-    } catch (error) {
-      toast.error('Comparison generation failed')
-      console.error('Comparison error:', error)
-    } finally {
-      setIsGenerating(false)
-    }
+    toast.info('Model comparison feature coming soon!')
+    setIsGenerating(false)
   }
 
   const getStatusIcon = (status: 'pending' | 'generating' | 'success' | 'error') => {
@@ -147,35 +97,27 @@ export function ComparisonDialog({ open, onOpenChange, settings, onSaveResults }
             </div>
 
             <div className="space-y-3">
-              <Label>Select Engines to Compare</Label>
+              <Label>Select Models to Compare</Label>
               <div className="grid grid-cols-2 gap-3">
-                {availableEngines.map(engine => (
+                {availableModels.map(model => (
                   <Card 
-                    key={engine} 
+                    key={model} 
                     className={`p-3 cursor-pointer transition-colors ${
-                      selectedEngines.includes(engine) 
+                      selectedModels.includes(model) 
                         ? 'border-accent bg-accent/5' 
-                        : canUseEngine(engine) 
-                          ? 'hover:bg-muted/50' 
-                          : 'opacity-50 cursor-not-allowed'
+                        : 'hover:bg-muted/50'
                     }`}
-                    onClick={() => toggleEngine(engine)}
+                    onClick={() => toggleModel(model)}
                   >
                     <div className="flex items-start gap-3">
                       <Checkbox
-                        checked={selectedEngines.includes(engine)}
-                        disabled={!canUseEngine(engine) || isGenerating}
-                        onCheckedChange={() => toggleEngine(engine)}
+                        checked={selectedModels.includes(model)}
+                        disabled={isGenerating}
+                        onCheckedChange={() => toggleModel(model)}
                       />
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="font-medium">{getEngineDisplayName(engine)}</span>
-                          {['pollinations', 'prodia', 'deepai', 'artbit', 'craiyon', 'pixart', 'imagine', 'lexica'].includes(engine) && (
-                            <Badge variant="secondary" className="bg-accent/20 text-accent">Free</Badge>
-                          )}
-                          {!canUseEngine(engine) && !['pollinations', 'prodia', 'deepai', 'artbit', 'craiyon', 'pixart', 'imagine', 'lexica'].includes(engine) && (
-                            <Badge variant="outline" className="text-xs">API Key Required</Badge>
-                          )}
+                          <span className="font-medium">{getModelDisplayName(model)}</span>
                         </div>
                       </div>
                     </div>
@@ -183,7 +125,7 @@ export function ComparisonDialog({ open, onOpenChange, settings, onSaveResults }
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">
-                Selected: {selectedEngines.length} engine{selectedEngines.length !== 1 ? 's' : ''}
+                Selected: {selectedModels.length} model{selectedModels.length !== 1 ? 's' : ''}
               </p>
             </div>
 
@@ -191,11 +133,11 @@ export function ComparisonDialog({ open, onOpenChange, settings, onSaveResults }
               <div className="space-y-3">
                 <Label>Comparison Results</Label>
                 <div className="grid grid-cols-2 gap-4">
-                  {Array.from(results.entries()).map(([engine, result]) => (
-                    <Card key={engine} className="p-4">
+                  {Array.from(results.entries()).map(([model, result]) => (
+                    <Card key={model} className="p-4">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium">{getEngineDisplayName(engine)}</span>
+                          <span className="font-medium">{getModelDisplayName(model)}</span>
                           {getStatusIcon(result.status)}
                         </div>
                         {result.status === 'success' && (
@@ -213,7 +155,7 @@ export function ComparisonDialog({ open, onOpenChange, settings, onSaveResults }
                         <div className="aspect-square rounded-lg overflow-hidden bg-muted">
                           <img 
                             src={result.result} 
-                            alt={`Generated by ${getEngineDisplayName(engine)}`}
+                            alt={`Generated by ${getModelDisplayName(model)}`}
                             className="w-full h-full object-cover"
                           />
                         </div>
@@ -250,11 +192,11 @@ export function ComparisonDialog({ open, onOpenChange, settings, onSaveResults }
           </Button>
           <Button 
             onClick={handleGenerate} 
-            disabled={isGenerating || selectedEngines.length === 0 || !prompt.trim()}
+            disabled={isGenerating || selectedModels.length === 0 || !prompt.trim()}
             className="gap-2"
           >
             <Sparkle size={18} weight="fill" />
-            {isGenerating ? 'Generating...' : `Generate with ${selectedEngines.length} Engine${selectedEngines.length !== 1 ? 's' : ''}`}
+            {isGenerating ? 'Generating...' : `Generate with ${selectedModels.length} Model${selectedModels.length !== 1 ? 's' : ''}`}
           </Button>
         </div>
       </DialogContent>

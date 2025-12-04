@@ -1,5 +1,4 @@
 import { GeneratedVideo } from '@/lib/types'
-import { getEngineDisplayName } from '@/lib/ai-service'
 import {
   Dialog,
   DialogContent,
@@ -107,14 +106,6 @@ export function VideoDetailDialog({ video, open, onOpenChange }: VideoDetailDial
                 <p className="text-xs text-muted-foreground">Duration</p>
                 <Badge variant="outline">{video.duration}s</Badge>
               </div>
-              {video.engine && (
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Engine</p>
-                  <Badge variant="secondary" className="bg-accent/20">
-                    {getEngineDisplayName(video.engine)}
-                  </Badge>
-                </div>
-              )}
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Created</p>
                 <Badge variant="outline">
