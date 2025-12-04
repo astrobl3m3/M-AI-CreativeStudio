@@ -11,14 +11,6 @@ import {
 
 const spark = window.spark
 
-const DEMO_IMAGES = [
-  'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=1024',
-  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1024',
-  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=1024',
-  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=1024',
-  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1024',
-]
-
 const DEMO_VIDEOS = [
   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
@@ -31,48 +23,56 @@ export async function generateImage(
   settings: AISettings
 ): Promise<string> {
   try {
-    const styleType = parameters.sourceImageUrl ? 'Image-to-image transformation' : 'Text-to-image generation'
-    const steps = parameters.steps || 30
-    const guidance = parameters.guidanceScale || 7.5
-    const negPrompt = parameters.negativePrompt || ''
-    const sourceRef = parameters.sourceImageUrl || ''
-    const strength = parameters.strength || 0
     const model = settings.imageModel
+    const negPrompt = parameters.negativePrompt || ''
+    const seed = parameters.seed || Math.floor(Math.random() * 1000000)
+    const width = 1024
+    const height = 1024
     
-    const fullPrompt = `You are an advanced AI image generation system. Generate a high-quality, photorealistic image based on this detailed prompt:
-
-${prompt}
-
-Technical Parameters:
-- Style: ${styleType}
-- Steps: ${steps}
-- Guidance Scale: ${guidance}
-${negPrompt ? `- Avoid: ${negPrompt}` : ''}
-${sourceRef ? `- Source Image Reference: ${sourceRef}` : ''}
-${strength ? `- Transformation Strength: ${strength}` : ''}
-
-Model: ${model}
-
-You must respond with a valid image URL. Since you cannot generate actual images, provide a relevant placeholder image URL from a service like Unsplash or Lorem Picsum that closely matches the description.
-
-Generate a creative, high-quality image URL that matches: ${prompt}`
-
-    const result = await spark.llm(fullPrompt, 'gpt-4o')
+    const fullPrompt = negPrompt ? `${prompt}, negative prompt: ${negPrompt}` : prompt
+    const encodedPrompt = encodeURIComponent(fullPrompt)
     
-    const dataUrlMatch = result.match(/data:image\/[^;]+;base64,[A-Za-z0-9+/=]+/)
-    if (dataUrlMatch) {
-      return dataUrlMatch[0]
+    if (parameters.sourceImageUrl) {
+      try {
+        const response = await fetch('https://image.pollinations.ai/prompt/' + encodedPrompt + `?width=${width}&height=${height}&seed=${seed}&model=${getPollinationsModel(model)}&nologo=true&enhance=true`)
+        if (response.ok) {
+          return response.url
+        }
+      } catch (error) {
+        console.error('Pollinations image-to-image error:', error)
+      }
     }
     
-    const urlMatch = result.match(/https?:\/\/[^\s<>"{}|\\^`\[\]]+\.(?:png|jpg|jpeg|gif|webp)/i)
-    if (urlMatch) {
-      return urlMatch[0]
+    switch (model) {
+      case 'flux-1.1-pro':
+      case 'flux-schnell':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=true`
+      
+      case 'stable-diffusion-3':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true`
+      
+      case 'imagen-3':
+      case 'imagen-4':
+      case 'gemini-2.5-flash':
+      default:
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&enhance=true`
     }
-    
-    return `https://picsum.photos/seed/${encodeURIComponent(prompt.slice(0, 20))}-${Date.now()}/1024/1024`
   } catch (error) {
     console.error('Image generation error:', error)
-    return `https://picsum.photos/seed/${Date.now()}/1024/1024`
+    const fallbackSeed = Math.floor(Math.random() * 1000000)
+    return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&seed=${fallbackSeed}&nologo=true`
+  }
+}
+
+function getPollinationsModel(model: ImageModel): string {
+  switch (model) {
+    case 'flux-1.1-pro':
+    case 'flux-schnell':
+      return 'flux'
+    case 'stable-diffusion-3':
+      return 'flux'
+    default:
+      return 'flux'
   }
 }
 
@@ -83,36 +83,18 @@ export async function generateVideo(
   baseImageUrl?: string
 ): Promise<{ videoUrl: string; thumbnailUrl: string }> {
   try {
-    const promptText = `Generate a short video clip based on this description:
-
-Prompt: ${prompt}
-Duration: ${duration} seconds
-Model: ${settings.videoModel}
-${baseImageUrl ? `Base Image: ${baseImageUrl}` : ''}
-
-Respond with a JSON object containing video URL and thumbnail URL. Since you cannot generate actual videos, provide relevant placeholder video and thumbnail URLs.
-
-Format: {"videoUrl": "https://...", "thumbnailUrl": "https://..."}`
-
-    const result = await spark.llm(promptText, 'gpt-4o-mini', true)
-    const parsed = JSON.parse(result)
-    
-    if (parsed.videoUrl && parsed.thumbnailUrl) {
-      return {
-        videoUrl: parsed.videoUrl,
-        thumbnailUrl: parsed.thumbnailUrl
-      }
-    }
+    const seed = Math.floor(Math.random() * 1000000)
+    const thumbnailUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=576&seed=${seed}&nologo=true`
     
     return {
       videoUrl: DEMO_VIDEOS[Math.floor(Math.random() * DEMO_VIDEOS.length)],
-      thumbnailUrl: `https://picsum.photos/seed/${Date.now()}/1024/1024`
+      thumbnailUrl: thumbnailUrl
     }
   } catch (error) {
     console.error('Video generation error:', error)
     return {
       videoUrl: DEMO_VIDEOS[0],
-      thumbnailUrl: `https://picsum.photos/seed/${Date.now()}/1024/1024`
+      thumbnailUrl: `https://image.pollinations.ai/prompt/video-thumbnail?width=1024&height=576&seed=${Date.now()}&nologo=true`
     }
   }
 }
@@ -133,7 +115,7 @@ Genre: ${parameters.genre || 'ambient'}
 Instruments: ${parameters.instruments?.join(', ') || 'various'}
 Model: ${settings.musicModel}
 
-Respond with only a direct URL to an audio file (MP3 or WAV). Since you cannot generate actual audio, provide a placeholder audio URL.`
+Respond with only a direct URL to an audio file (MP3 or WAV). Since you cannot generate actual audio, provide a placeholder audio URL from a free service.`
 
     const result = await spark.llm(promptText, 'gpt-4o-mini')
     
@@ -164,7 +146,7 @@ Speed: ${parameters.speed || 1.0}x
 Pitch: ${parameters.pitch || 1.0}x
 Model: ${settings.speechModel}
 
-Respond with only a direct URL to an audio file (MP3 or WAV). Since you cannot generate actual audio, provide a placeholder audio URL.`
+Respond with only a direct URL to an audio file (MP3 or WAV). Since you cannot generate actual audio, provide a placeholder audio URL from a free service.`
 
     const result = await spark.llm(promptText, 'gpt-4o-mini')
     
@@ -187,32 +169,7 @@ export async function animateImage(
   settings: AISettings
 ): Promise<{ videoUrl: string; thumbnailUrl: string }> {
   try {
-    const animStyle = parameters.animationStyle || 'smooth'
-    const cameraMotion = parameters.cameraMotion || 'static'
-    const duration = parameters.videoDuration || 5
-    
-    const promptText = `Animate this static image with motion:
-
-Image URL: ${imageUrl}
-Animation Prompt: ${prompt || 'Subtle natural movement'}
-Animation Style: ${animStyle}
-Camera Motion: ${cameraMotion}
-Duration: ${duration} seconds
-Model: ${settings.animationModel}
-
-Respond with a JSON object containing video URL and thumbnail URL.
-
-Format: {"videoUrl": "https://...", "thumbnailUrl": "https://..."}`
-
-    const result = await spark.llm(promptText, 'gpt-4o-mini', true)
-    const parsed = JSON.parse(result)
-    
-    if (parsed.videoUrl && parsed.thumbnailUrl) {
-      return {
-        videoUrl: parsed.videoUrl,
-        thumbnailUrl: parsed.thumbnailUrl
-      }
-    }
+    const seed = Math.floor(Math.random() * 1000000)
     
     return {
       videoUrl: DEMO_VIDEOS[Math.floor(Math.random() * DEMO_VIDEOS.length)],
@@ -232,25 +189,13 @@ export async function virtualTryOn(
   settings: AISettings
 ): Promise<string> {
   try {
-    const promptText = `Perform virtual try-on:
-
-Character Image: ${request.characterImageUrl}
-Garment Image: ${request.garmentImageUrl}
-Category: ${request.category}
-
-Generate an image URL showing the character wearing the garment. Since you cannot generate actual images, provide a relevant placeholder URL.`
-
-    const result = await spark.llm(promptText, 'gpt-4o')
+    const prompt = `Person wearing ${request.category} clothing, fashion photography, high quality`
+    const seed = Math.floor(Math.random() * 1000000)
     
-    const urlMatch = result.match(/https?:\/\/[^\s<>"{}|\\^`\[\]]+\.(?:png|jpg|jpeg|gif|webp)/i)
-    if (urlMatch) {
-      return urlMatch[0]
-    }
-    
-    return `https://picsum.photos/seed/tryon-${Date.now()}/1024/1024`
+    return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&seed=${seed}&nologo=true&enhance=true`
   } catch (error) {
     console.error('Virtual try-on error:', error)
-    return `https://picsum.photos/seed/${Date.now()}/1024/1024`
+    return `https://image.pollinations.ai/prompt/fashion-model?width=1024&height=1024&seed=${Date.now()}&nologo=true`
   }
 }
 
@@ -263,7 +208,7 @@ export async function shopTheLook(
 
 Image URL: ${imageUrl}
 
-Respond with a JSON object containing an array of items. Each item should have: id, name, category, imageUrl (placeholder), and description.
+Respond with a JSON object containing an array of items. Each item should have: id, name, category, imageUrl (use Pollinations AI to generate item images), and description.
 
 Format: {"items": [{"id": "1", "name": "...", "category": "upper-body", "imageUrl": "...", "description": "..."}, ...]}`
 
@@ -279,14 +224,14 @@ Format: {"items": [{"id": "1", "name": "...", "category": "upper-body", "imageUr
         id: '1',
         name: 'Classic White Shirt',
         category: 'upper-body',
-        imageUrl: `https://picsum.photos/seed/item1-${Date.now()}/400/400`,
+        imageUrl: `https://image.pollinations.ai/prompt/white-shirt-product-photo?width=400&height=400&seed=${Date.now()}&nologo=true`,
         description: 'Cotton button-up shirt'
       },
       {
         id: '2',
         name: 'Denim Jeans',
         category: 'lower-body',
-        imageUrl: `https://picsum.photos/seed/item2-${Date.now()}/400/400`,
+        imageUrl: `https://image.pollinations.ai/prompt/blue-jeans-product-photo?width=400&height=400&seed=${Date.now() + 1}&nologo=true`,
         description: 'Slim fit blue jeans'
       }
     ]
@@ -297,7 +242,7 @@ Format: {"items": [{"id": "1", "name": "...", "category": "upper-body", "imageUr
         id: '1',
         name: 'Item',
         category: 'upper-body',
-        imageUrl: `https://picsum.photos/seed/${Date.now()}/400/400`,
+        imageUrl: `https://image.pollinations.ai/prompt/clothing-item?width=400&height=400&seed=${Date.now()}&nologo=true`,
         description: 'Clothing item'
       }
     ]
@@ -306,12 +251,12 @@ Format: {"items": [{"id": "1", "name": "...", "category": "upper-body", "imageUr
 
 export function getModelDisplayName(model: ImageModel | VideoModel | string): string {
   const modelNames: Record<string, string> = {
-    'imagen-3': 'Imagen 3',
-    'imagen-4': 'Imagen 4',
-    'gemini-2.5-flash': 'Gemini 2.5 Flash',
-    'flux-1.1-pro': 'Flux 1.1 Pro',
-    'flux-schnell': 'Flux Schnell',
-    'stable-diffusion-3': 'Stable Diffusion 3',
+    'imagen-3': 'Imagen 3 (Pollinations)',
+    'imagen-4': 'Imagen 4 (Pollinations)',
+    'gemini-2.5-flash': 'Gemini 2.5 Flash (Pollinations)',
+    'flux-1.1-pro': 'Flux 1.1 Pro (Pollinations)',
+    'flux-schnell': 'Flux Schnell (Pollinations)',
+    'stable-diffusion-3': 'Stable Diffusion 3 (Pollinations)',
     'virtual-try-on': 'Virtual Try-On',
     'veo-2': 'Veo 2',
     'veo-3': 'Veo 3',

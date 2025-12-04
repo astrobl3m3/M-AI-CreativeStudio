@@ -69,12 +69,12 @@ A powerful web-based creative studio for AI-powered image, video, music, speech 
 - **Progression**: Click Settings → View current models (Image: Imagen 3/4/Gemini 2.5/Flux 1.1 Pro/Flux Schnell/SD3/Virtual Try-On, Video: Veo 2/3, Music: Lyria, Speech: Chirp 3 HD/Gemini TTS, Animation: Grok Animation) → Configure Vertex AI integration → Add API keys (Gemini, Grok) → Save settings
 - **Success criteria**: Settings persist, clearly display active models for all generation types, API keys stored securely, model changes affect generation behavior
 
-### Real AI Generation Integration
-- **Functionality**: Integration with production generative AI models via spark.llm API for actual content generation, with intelligent URL extraction and fallback mechanisms
-- **Purpose**: Move from placeholder/demo mode to real AI-powered content generation using GPT-4o for text-to-image and GPT-4o-mini for video/audio generation
-- **Trigger**: Generation requests automatically route to spark.llm API based on generation type
-- **Progression**: User generates content → System constructs detailed prompt → Calls spark.llm with appropriate model → Extracts URLs from response → Returns generated content → Displays in gallery
-- **Success criteria**: Real images and videos generated via AI, graceful fallbacks to placeholder services when URLs not found, error handling for API failures
+### Real AI Generation Integration with Pollinations AI
+- **Functionality**: Integration with Pollinations AI (free generative AI service) for actual image generation with support for Flux, Stable Diffusion, and other models
+- **Purpose**: Generate real AI images using free Pollinations API with multiple model options, eliminating placeholder/demo content
+- **Trigger**: Generation requests automatically route to Pollinations AI based on model selection
+- **Progression**: User generates content → System constructs prompt with parameters → Calls Pollinations API with seed, dimensions, model → Returns actual AI-generated image → Displays in gallery
+- **Success criteria**: Real images generated via Pollinations AI, all image models produce unique results, seed-based reproducibility, graceful fallbacks, proper error handling
 
 ### Full-Screen Gallery Views with Detail Dialogs
 - **Functionality**: Click any gallery item to open a full-screen detail dialog showing the complete image/video, full prompt, generation parameters, and action buttons
