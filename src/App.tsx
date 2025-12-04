@@ -36,6 +36,7 @@ function App() {
     musicModel: 'lyria',
     speechModel: 'chirp-3-hd',
     animationModel: 'grok-animation',
+    activeEngines: ['pollinations-flux', 'pollinations-turbo'],
     useVertexAI: false,
   })
   
@@ -121,6 +122,7 @@ function App() {
           musicModel: 'lyria',
           speechModel: 'chirp-3-hd',
           animationModel: 'grok-animation',
+          activeEngines: ['pollinations-flux', 'pollinations-turbo'],
           useVertexAI: false,
         })
         
@@ -150,6 +152,7 @@ function App() {
             musicModel: 'lyria',
             speechModel: 'chirp-3-hd',
             animationModel: 'grok-animation',
+            activeEngines: ['pollinations-flux', 'pollinations-turbo'],
             useVertexAI: false,
           }
         )
@@ -184,6 +187,7 @@ function App() {
         musicModel: 'lyria',
         speechModel: 'chirp-3-hd',
         animationModel: 'grok-animation',
+        activeEngines: ['pollinations-flux', 'pollinations-turbo'],
         useVertexAI: false,
       })
       
@@ -217,6 +221,7 @@ function App() {
         musicModel: 'lyria',
         speechModel: 'chirp-3-hd',
         animationModel: 'grok-animation',
+        activeEngines: ['pollinations-flux', 'pollinations-turbo'],
         useVertexAI: false,
       })
       
@@ -250,6 +255,7 @@ function App() {
         musicModel: 'lyria',
         speechModel: 'chirp-3-hd',
         animationModel: 'grok-animation',
+        activeEngines: ['pollinations-flux', 'pollinations-turbo'],
         useVertexAI: false,
       })
       
@@ -350,6 +356,21 @@ function App() {
               mode={generationMode}
               onModeChange={setGenerationMode}
               selectedCharacter={selectedCharacter}
+              activeEngines={settings?.activeEngines || ['pollinations-flux', 'pollinations-turbo']}
+              onEnginesChange={(engines) => {
+                setSettings((current) => ({
+                  ...(current || {
+                    imageModel: 'imagen-3',
+                    videoModel: 'veo-2',
+                    musicModel: 'lyria',
+                    speechModel: 'chirp-3-hd',
+                    animationModel: 'grok-animation',
+                    activeEngines: ['pollinations-flux', 'pollinations-turbo'],
+                    useVertexAI: false,
+                  }),
+                  activeEngines: engines
+                }))
+              }}
               onGenerate={handleGenerate}
               onGenerateMusic={handleGenerateMusic}
               onGenerateSpeech={handleGenerateSpeech}
@@ -395,6 +416,7 @@ function App() {
           musicModel: 'lyria',
           speechModel: 'chirp-3-hd',
           animationModel: 'grok-animation',
+          activeEngines: ['pollinations-flux', 'pollinations-turbo'],
           useVertexAI: false,
         }}
         onSave={setSettings}

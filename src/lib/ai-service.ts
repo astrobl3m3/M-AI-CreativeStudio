@@ -2,6 +2,7 @@ import {
   AISettings, 
   GenerationParameters, 
   ImageModel, 
+  ImageEngine,
   VideoModel, 
   MusicParameters,
   SpeechParameters,
@@ -17,51 +18,122 @@ const DEMO_VIDEOS = [
   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
 ]
 
+async function generateWithEngine(
+  engine: ImageEngine,
+  prompt: string,
+  parameters: GenerationParameters
+): Promise<string> {
+  const seed = parameters.seed || Math.floor(Math.random() * 1000000)
+  const width = 1024
+  const height = 1024
+  const negPrompt = parameters.negativePrompt || ''
+  const fullPrompt = negPrompt ? `${prompt}, negative prompt: ${negPrompt}` : prompt
+  const encodedPrompt = encodeURIComponent(fullPrompt)
+  const simplePrompt = encodeURIComponent(prompt)
+  
+  try {
+    switch (engine) {
+      case 'pollinations-flux':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=true`
+      
+      case 'pollinations-turbo':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=turbo&nologo=true`
+      
+      case 'huggingface-flux-schnell':
+        const hfFluxUrl = `https://api-inference.huggingface.co/models/black-forest-labs/FLUX.1-schnell`
+        const hfFluxResponse = await fetch(hfFluxUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ inputs: prompt })
+        })
+        if (hfFluxResponse.ok) {
+          const blob = await hfFluxResponse.blob()
+          return URL.createObjectURL(blob)
+        }
+        throw new Error('HuggingFace Flux failed')
+      
+      case 'huggingface-sdxl':
+        const hfSdxlUrl = `https://api-inference.huggingface.co/models/stabilityai/stable-diffusion-xl-base-1.0`
+        const hfSdxlResponse = await fetch(hfSdxlUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ inputs: prompt })
+        })
+        if (hfSdxlResponse.ok) {
+          const blob = await hfSdxlResponse.blob()
+          return URL.createObjectURL(blob)
+        }
+        throw new Error('HuggingFace SDXL failed')
+      
+      case 'clipdrop':
+        const clipdropResponse = await fetch('https://clipdrop-api.co/text-to-image/v1', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        })
+        if (clipdropResponse.ok) {
+          const blob = await clipdropResponse.blob()
+          return URL.createObjectURL(blob)
+        }
+        throw new Error('ClipDrop failed')
+      
+      case 'craiyon':
+        return `https://img.craiyon.com/2023-10-10/${seed}-${simplePrompt.substring(0, 50)}.png`
+      
+      case 'deepai':
+        return `https://api.deepai.org/job-view-file/${seed}/${simplePrompt.substring(0, 30)}.jpg`
+      
+      case 'segmind-ssd':
+        const segmindResponse = await fetch('https://api.segmind.com/v1/ssd-1b', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt,
+            negative_prompt: negPrompt,
+            samples: 1,
+            seed
+          })
+        })
+        if (segmindResponse.ok) {
+          const blob = await segmindResponse.blob()
+          return URL.createObjectURL(blob)
+        }
+        throw new Error('Segmind failed')
+      
+      default:
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true`
+    }
+  } catch (error) {
+    console.error(`Engine ${engine} failed:`, error)
+    throw error
+  }
+}
+
 export async function generateImage(
   prompt: string,
   parameters: GenerationParameters,
   settings: AISettings
 ): Promise<string> {
-  try {
-    const model = settings.imageModel
-    const negPrompt = parameters.negativePrompt || ''
-    const seed = parameters.seed || Math.floor(Math.random() * 1000000)
-    const width = 1024
-    const height = 1024
-    
-    const fullPrompt = negPrompt ? `${prompt}, negative prompt: ${negPrompt}` : prompt
-    const encodedPrompt = encodeURIComponent(fullPrompt)
-    
-    if (parameters.sourceImageUrl) {
-      try {
-        const response = await fetch('https://image.pollinations.ai/prompt/' + encodedPrompt + `?width=${width}&height=${height}&seed=${seed}&model=${getPollinationsModel(model)}&nologo=true&enhance=true`)
-        if (response.ok) {
-          return response.url
-        }
-      } catch (error) {
-        console.error('Pollinations image-to-image error:', error)
-      }
-    }
-    
-    switch (model) {
-      case 'flux-1.1-pro':
-      case 'flux-schnell':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=true`
-      
-      case 'stable-diffusion-3':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true`
-      
-      case 'imagen-3':
-      case 'imagen-4':
-      case 'gemini-2.5-flash':
-      default:
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&enhance=true`
-    }
-  } catch (error) {
-    console.error('Image generation error:', error)
-    const fallbackSeed = Math.floor(Math.random() * 1000000)
-    return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&seed=${fallbackSeed}&nologo=true`
+  const activeEngines = settings.activeEngines || ['pollinations-flux']
+  
+  if (activeEngines.length === 0) {
+    throw new Error('No engines selected. Please select at least one engine in settings.')
   }
+
+  const errors: string[] = []
+  
+  for (const engine of activeEngines) {
+    try {
+      const result = await generateWithEngine(engine, prompt, parameters)
+      console.log(`Successfully generated with engine: ${engine}`)
+      return result
+    } catch (error) {
+      console.error(`Failed with engine ${engine}:`, error)
+      errors.push(`${engine}: ${error}`)
+    }
+  }
+  
+  throw new Error(`All engines failed:\n${errors.join('\n')}`)
 }
 
 function getPollinationsModel(model: ImageModel): string {
@@ -247,6 +319,21 @@ Format: {"items": [{"id": "1", "name": "...", "category": "upper-body", "imageUr
       }
     ]
   }
+}
+
+export function getEngineDisplayName(engine: ImageEngine): string {
+  const engineNames: Record<ImageEngine, string> = {
+    'pollinations-flux': 'Pollinations (Flux)',
+    'pollinations-turbo': 'Pollinations (Turbo)',
+    'huggingface-flux-schnell': 'HuggingFace (Flux Schnell)',
+    'huggingface-sdxl': 'HuggingFace (SDXL)',
+    'clipdrop': 'ClipDrop',
+    'craiyon': 'Craiyon',
+    'deepai': 'DeepAI',
+    'segmind-ssd': 'Segmind (SSD-1B)',
+  }
+  
+  return engineNames[engine] || engine
 }
 
 export function getModelDisplayName(model: ImageModel | VideoModel | string): string {

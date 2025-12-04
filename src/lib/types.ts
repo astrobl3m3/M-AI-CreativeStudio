@@ -117,6 +117,16 @@ export interface ShopTheLookItem {
 export type GenerationMode = 'image' | 'video' | 'music' | 'speech' | 'animation'
 export type GenerationStatus = 'idle' | 'generating' | 'success' | 'error'
 
+export type ImageEngine = 
+  | 'pollinations-flux'
+  | 'pollinations-turbo'
+  | 'huggingface-flux-schnell'
+  | 'huggingface-sdxl'
+  | 'clipdrop'
+  | 'craiyon'
+  | 'deepai'
+  | 'segmind-ssd'
+
 export type ImageModel = 'imagen-3' | 'imagen-4' | 'gemini-2.5-flash' | 'flux-1.1-pro' | 'flux-schnell' | 'stable-diffusion-3' | 'virtual-try-on'
 export type VideoModel = 'veo-2' | 'veo-3'
 export type MusicModel = 'lyria'
@@ -129,6 +139,7 @@ export interface AISettings {
   musicModel: MusicModel
   speechModel: SpeechModel
   animationModel: AnimationModel
+  activeEngines: ImageEngine[]
   grokApiKey?: string
   geminiApiKey?: string
   useVertexAI: boolean

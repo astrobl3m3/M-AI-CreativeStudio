@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { GenerationMode, GenerationParameters, Character, MusicParameters, SpeechParameters } from '@/lib/types'
+import { GenerationMode, GenerationParameters, Character, MusicParameters, SpeechParameters, ImageEngine } from '@/lib/types'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -13,11 +13,14 @@ import { toast } from 'sonner'
 import { MusicPanel } from './MusicPanel'
 import { SpeechPanel } from './SpeechPanel'
 import { AnimationPanel } from './AnimationPanel'
+import { EngineSelector } from '@/components/EngineSelector'
 
 interface GenerationPanelProps {
   mode: GenerationMode
   onModeChange: (mode: GenerationMode) => void
   selectedCharacter?: Character
+  activeEngines: ImageEngine[]
+  onEnginesChange: (engines: ImageEngine[]) => void
   onGenerate: (prompt: string, parameters: GenerationParameters) => void
   onGenerateMusic?: (prompt: string, parameters: MusicParameters) => void
   onGenerateSpeech?: (text: string, parameters: SpeechParameters) => void
@@ -29,6 +32,8 @@ export function GenerationPanel({
   mode,
   onModeChange,
   selectedCharacter,
+  activeEngines,
+  onEnginesChange,
   onGenerate,
   onGenerateMusic,
   onGenerateSpeech,
@@ -108,6 +113,14 @@ export function GenerationPanel({
         <div className="flex items-center gap-2 mb-6">
           <Sparkle size={28} className="text-accent" weight="fill" />
           <h1 className="text-2xl font-semibold tracking-tight">AI Creative Studio</h1>
+        </div>
+
+        <div className="mb-4">
+          <Label className="text-xs text-muted-foreground mb-2 block">Active AI Engines</Label>
+          <EngineSelector 
+            selectedEngines={activeEngines}
+            onEnginesChange={onEnginesChange}
+          />
         </div>
 
         <Tabs value={mode} onValueChange={(v) => onModeChange(v as GenerationMode)}>
