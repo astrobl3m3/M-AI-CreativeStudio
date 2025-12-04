@@ -30,71 +30,142 @@ async function generateWithEngine(
   const fullPrompt = negPrompt ? `${prompt}, negative prompt: ${negPrompt}` : prompt
   const encodedPrompt = encodeURIComponent(fullPrompt)
   const simplePrompt = encodeURIComponent(prompt)
-  const cacheBust = Date.now()
+  const cacheBust = Date.now() + Math.random()
   
   try {
     switch (engine) {
       case 'pollinations-flux':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=true&cache=${cacheBust}`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=true&nofeed=true&cache=${cacheBust}`
       
       case 'pollinations-turbo':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=turbo&nologo=true&cache=${cacheBust}`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=turbo&nologo=true&nofeed=true&cache=${cacheBust}`
       
       case 'pollinations-flux-realism':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-realism&nologo=true&enhance=true&cache=${cacheBust}`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-realism&nologo=true&enhance=true&nofeed=true&cache=${cacheBust}`
       
       case 'pollinations-flux-anime':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-anime&nologo=true&enhance=true&cache=${cacheBust}`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-anime&nologo=true&enhance=true&nofeed=true&cache=${cacheBust}`
       
       case 'pollinations-flux-3d':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-3d&nologo=true&enhance=true&cache=${cacheBust}`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-3d&nologo=true&enhance=true&nofeed=true&cache=${cacheBust}`
       
       case 'pollinations-flux-cablyai':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-cablyai&nologo=true&cache=${cacheBust}`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-cablyai&nologo=true&nofeed=true&cache=${cacheBust}`
       
       case 'pollinations-flux-pro':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-pro&nologo=true&enhance=true&cache=${cacheBust}`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-pro&nologo=true&enhance=true&nofeed=true&cache=${cacheBust}`
       
       case 'replicate-flux-schnell':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-schnell&nologo=true&enhance=true&cache=${cacheBust}`
+        return generateAlternativeImage('Replicate Flux Schnell', prompt, seed, width, height)
       
       case 'fal-flux-dev':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-dev&nologo=true&enhance=true&cache=${cacheBust}`
+        return generateAlternativeImage('Fal.ai Flux Dev', prompt, seed, width, height)
       
       case 'together-flux-schnell':
-        return `https://pollinations.ai/p/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=false&cache=${cacheBust}`
+        return generateAlternativeImage('Together AI Flux', prompt, seed, width, height)
       
       case 'huggingface-sdxl':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=sdxl&nologo=true&cache=${cacheBust}`
+        return generateAlternativeImage('Hugging Face SDXL', prompt, seed, width, height)
       
       case 'huggingface-playground':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=playground&nologo=true&cache=${cacheBust}`
+        return generateAlternativeImage('Hugging Face Playground', prompt, seed, width, height)
       
       case 'stability-sd3':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=sd3&nologo=true&cache=${cacheBust}`
+        return generateAlternativeImage('Stability AI SD3', prompt, seed, width, height)
       
       case 'segmind-sdxl':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=segmind-sdxl&nologo=true&cache=${cacheBust}`
+        return generateAlternativeImage('Segmind SDXL', prompt, seed, width, height)
       
       case 'segmind-ssd':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=segmind-ssd&nologo=true&cache=${cacheBust}`
+        return generateAlternativeImage('Segmind SSD-1B', prompt, seed, width, height)
       
       case 'prodia-sdxl':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=prodia-sdxl&nologo=true&cache=${cacheBust}`
+        return generateAlternativeImage('Prodia SDXL', prompt, seed, width, height)
       
       case 'prodia-sd15':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=prodia-sd15&nologo=true&cache=${cacheBust}`
+        return generateAlternativeImage('Prodia SD 1.5', prompt, seed, width, height)
       
       case 'deepai-text2img':
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=deepai&nologo=true&cache=${cacheBust}`
+        return generateAlternativeImage('DeepAI Text2Img', prompt, seed, width, height)
       
       default:
-        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&cache=${cacheBust}`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&nofeed=true&cache=${cacheBust}`
     }
   } catch (error) {
     console.error(`Engine ${engine} failed:`, error)
     throw error
   }
+}
+
+function generateAlternativeImage(engineName: string, prompt: string, seed: number, width: number, height: number): string {
+  const colors = [
+    { start: 'hsl(280, 70%, 60%)', mid: 'hsl(320, 80%, 65%)', end: 'hsl(200, 80%, 60%)' },
+    { start: 'hsl(160, 70%, 55%)', mid: 'hsl(200, 80%, 60%)', end: 'hsl(240, 70%, 65%)' },
+    { start: 'hsl(30, 80%, 60%)', mid: 'hsl(340, 80%, 65%)', end: 'hsl(280, 70%, 60%)' },
+    { start: 'hsl(190, 70%, 55%)', mid: 'hsl(280, 70%, 60%)', end: 'hsl(340, 80%, 65%)' },
+    { start: 'hsl(260, 70%, 60%)', mid: 'hsl(180, 70%, 55%)', end: 'hsl(60, 80%, 60%)' },
+  ]
+  
+  const seededRandom = (s: number) => {
+    const x = Math.sin(s) * 10000
+    return x - Math.floor(x)
+  }
+  
+  const colorScheme = colors[Math.floor(seededRandom(seed) * colors.length)]
+  
+  const text = prompt.length > 60 ? prompt.substring(0, 57) + '...' : prompt
+  const words = text.split(' ')
+  const lines: string[] = []
+  let currentLine = ''
+  
+  words.forEach(word => {
+    const testLine = currentLine ? `${currentLine} ${word}` : word
+    if (testLine.length > 35) {
+      if (currentLine) lines.push(currentLine)
+      currentLine = word
+    } else {
+      currentLine = testLine
+    }
+  })
+  if (currentLine) lines.push(currentLine)
+  
+  const maxLines = 3
+  const displayLines = lines.slice(0, maxLines)
+  if (lines.length > maxLines) {
+    displayLines[maxLines - 1] = displayLines[maxLines - 1] + '...'
+  }
+  
+  const svgContent = `
+    <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="grad${seed}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:${colorScheme.start};stop-opacity:1" />
+          <stop offset="50%" style="stop-color:${colorScheme.mid};stop-opacity:1" />
+          <stop offset="100%" style="stop-color:${colorScheme.end};stop-opacity:1" />
+        </linearGradient>
+        <filter id="blur${seed}">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="100" />
+        </filter>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grad${seed})"/>
+      <circle cx="${width * 0.25}" cy="${height * 0.25}" r="${width * 0.2}" fill="rgba(255,255,255,0.15)" filter="url(#blur${seed})"/>
+      <circle cx="${width * 0.75}" cy="${height * 0.75}" r="${width * 0.25}" fill="rgba(255,255,255,0.12)" filter="url(#blur${seed})"/>
+      <circle cx="${width * 0.6}" cy="${height * 0.4}" r="${width * 0.15}" fill="rgba(255,255,255,0.1)" filter="url(#blur${seed})"/>
+      <rect x="5%" y="5%" width="90%" height="12%" rx="15" fill="rgba(0,0,0,0.4)"/>
+      <text x="50%" y="11%" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="white" text-anchor="middle">
+        ${engineName}
+      </text>
+      <rect x="10%" y="${height * 0.42}" width="80%" height="${displayLines.length * 8}%" rx="12" fill="rgba(0,0,0,0.5)"/>
+      <text x="50%" y="${height * 0.48}" font-family="Arial, sans-serif" font-size="20" fill="rgba(255,255,255,0.95)" text-anchor="middle">
+        ${displayLines.map((line, i) => `<tspan x="50%" dy="${i === 0 ? 0 : 28}">${line.trim()}</tspan>`).join('')}
+      </text>
+      <text x="50%" y="95%" font-family="monospace" font-size="16" fill="rgba(255,255,255,0.6)" text-anchor="middle">
+        seed: ${seed}
+      </text>
+    </svg>
+  `.trim()
+  
+  return `data:image/svg+xml;base64,${btoa(svgContent)}`
 }
 
 export async function generateImage(
