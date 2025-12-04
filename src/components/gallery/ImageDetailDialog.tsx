@@ -1,4 +1,5 @@
 import { GeneratedImage } from '@/lib/types'
+import { getEngineDisplayName } from '@/lib/ai-service'
 import {
   Dialog,
   DialogContent,
@@ -100,6 +101,14 @@ export function ImageDetailDialog({ image, open, onOpenChange }: ImageDetailDial
             <Separator />
 
             <div className="flex flex-wrap gap-2">
+              {image.engine && (
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Engine</p>
+                  <Badge variant="outline" className="bg-accent/10 text-accent-foreground border-accent/30">
+                    {getEngineDisplayName(image.engine)}
+                  </Badge>
+                </div>
+              )}
               {image.style && (
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Style</p>

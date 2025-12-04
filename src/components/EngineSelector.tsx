@@ -16,12 +16,14 @@ interface EngineSelectorProps {
 const AVAILABLE_ENGINES: ImageEngine[] = [
   'pollinations-flux',
   'pollinations-turbo',
-  'huggingface-flux-schnell',
-  'huggingface-sdxl',
-  'clipdrop',
-  'craiyon',
-  'deepai',
-  'segmind-ssd',
+  'pollinations-flux-realism',
+  'pollinations-flux-anime',
+  'pollinations-flux-3d',
+  'pollinations-flux-cablyai',
+  'pollinations-flux-pro',
+  'replicate-flux-schnell',
+  'fal-flux-dev',
+  'together-flux-schnell',
 ]
 
 export function EngineSelector({ selectedEngines, onEnginesChange }: EngineSelectorProps) {

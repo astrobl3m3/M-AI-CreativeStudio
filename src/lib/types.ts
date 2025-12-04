@@ -18,6 +18,7 @@ export interface GeneratedImage {
   createdAt: number
   projectId?: string
   sceneId?: string
+  engine?: ImageEngine
 }
 
 export interface GeneratedVideo {
@@ -120,12 +121,14 @@ export type GenerationStatus = 'idle' | 'generating' | 'success' | 'error'
 export type ImageEngine = 
   | 'pollinations-flux'
   | 'pollinations-turbo'
-  | 'huggingface-flux-schnell'
-  | 'huggingface-sdxl'
-  | 'clipdrop'
-  | 'craiyon'
-  | 'deepai'
-  | 'segmind-ssd'
+  | 'pollinations-flux-realism'
+  | 'pollinations-flux-anime'
+  | 'pollinations-flux-3d'
+  | 'pollinations-flux-cablyai'
+  | 'pollinations-flux-pro'
+  | 'replicate-flux-schnell'
+  | 'fal-flux-dev'
+  | 'together-flux-schnell'
 
 export type ImageModel = 'imagen-3' | 'imagen-4' | 'gemini-2.5-flash' | 'flux-1.1-pro' | 'flux-schnell' | 'stable-diffusion-3' | 'virtual-try-on'
 export type VideoModel = 'veo-2' | 'veo-3'

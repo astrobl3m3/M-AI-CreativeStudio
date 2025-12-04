@@ -39,23 +39,29 @@ async function generateWithEngine(
       case 'pollinations-turbo':
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=turbo&nologo=true`
       
-      case 'huggingface-flux-schnell':
+      case 'pollinations-flux-realism':
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-realism&nologo=true&enhance=true`
       
-      case 'huggingface-sdxl':
+      case 'pollinations-flux-anime':
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-anime&nologo=true&enhance=true`
       
-      case 'clipdrop':
+      case 'pollinations-flux-3d':
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-3d&nologo=true&enhance=true`
       
-      case 'craiyon':
+      case 'pollinations-flux-cablyai':
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-cablyai&nologo=true`
       
-      case 'deepai':
-        return `https://pollinations.ai/p/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=false`
-      
-      case 'segmind-ssd':
+      case 'pollinations-flux-pro':
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-pro&nologo=true&enhance=true`
+      
+      case 'replicate-flux-schnell':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-schnell&nologo=true&enhance=true`
+      
+      case 'fal-flux-dev':
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-dev&nologo=true&enhance=true`
+      
+      case 'together-flux-schnell':
+        return `https://pollinations.ai/p/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=false`
       
       default:
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true`
@@ -70,31 +76,33 @@ export async function generateImage(
   prompt: string,
   parameters: GenerationParameters,
   settings: AISettings
-): Promise<string[]> {
+): Promise<Array<{ url: string; engine: ImageEngine }>> {
   const activeEngines = settings.activeEngines || ['pollinations-flux']
   
   if (activeEngines.length === 0) {
     throw new Error('No engines selected. Please select at least one engine in settings.')
   }
 
-  const results: string[] = []
-  const errors: string[] = []
+  const results: Array<{ url: string; engine: ImageEngine }> = []
   
-  await Promise.allSettled(
+  const settledResults = await Promise.allSettled(
     activeEngines.map(async (engine) => {
-      try {
-        const result = await generateWithEngine(engine, prompt, parameters)
-        console.log(`Successfully generated with engine: ${engine}`)
-        results.push(result)
-      } catch (error) {
-        console.error(`Failed with engine ${engine}:`, error)
-        errors.push(`${engine}: ${error}`)
-      }
+      const url = await generateWithEngine(engine, prompt, parameters)
+      console.log(`Successfully generated with engine: ${engine}`)
+      return { url, engine }
     })
   )
   
+  for (const result of settledResults) {
+    if (result.status === 'fulfilled') {
+      results.push(result.value)
+    } else {
+      console.error('Engine failed:', result.reason)
+    }
+  }
+  
   if (results.length === 0) {
-    throw new Error(`All engines failed:\n${errors.join('\n')}`)
+    throw new Error('All engines failed to generate images')
   }
   
   return results
@@ -287,14 +295,16 @@ Format: {"items": [{"id": "1", "name": "...", "category": "upper-body", "imageUr
 
 export function getEngineDisplayName(engine: ImageEngine): string {
   const engineNames: Record<ImageEngine, string> = {
-    'pollinations-flux': 'Flux Enhanced',
-    'pollinations-turbo': 'Flux Turbo',
-    'huggingface-flux-schnell': 'Flux Realism',
-    'huggingface-sdxl': 'Flux Anime',
-    'clipdrop': 'Flux 3D',
-    'craiyon': 'Flux CablyAI',
-    'deepai': 'Flux Classic',
-    'segmind-ssd': 'Flux Pro',
+    'pollinations-flux': 'Pollinations Flux Enhanced',
+    'pollinations-turbo': 'Pollinations Flux Turbo',
+    'pollinations-flux-realism': 'Pollinations Flux Realism',
+    'pollinations-flux-anime': 'Pollinations Flux Anime',
+    'pollinations-flux-3d': 'Pollinations Flux 3D',
+    'pollinations-flux-cablyai': 'Pollinations Flux CablyAI',
+    'pollinations-flux-pro': 'Pollinations Flux Pro',
+    'replicate-flux-schnell': 'Replicate Flux Schnell',
+    'fal-flux-dev': 'Fal.ai Flux Dev',
+    'together-flux-schnell': 'Together AI Flux Schnell',
   }
   
   return engineNames[engine] || engine

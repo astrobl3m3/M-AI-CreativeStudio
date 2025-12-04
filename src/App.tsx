@@ -116,7 +116,7 @@ function App() {
     
     try {
       if (generationMode === 'image') {
-        const imageUrls = await generateImage(prompt, parameters, settings || {
+        const imageResults = await generateImage(prompt, parameters, settings || {
           imageModel: 'imagen-3',
           videoModel: 'veo-2',
           musicModel: 'lyria',
@@ -126,13 +126,14 @@ function App() {
           useVertexAI: false,
         })
         
-        const newImages: GeneratedImage[] = imageUrls.map((url, index) => ({
+        const newImages: GeneratedImage[] = imageResults.map((result, index) => ({
           id: `${Date.now()}-${index}`,
-          url,
+          url: result.url,
           prompt,
           characterId: selectedCharacterId,
           parameters,
           createdAt: Date.now() + index,
+          engine: result.engine,
         }))
         
         setImages(current => [...(current || []), ...newImages])

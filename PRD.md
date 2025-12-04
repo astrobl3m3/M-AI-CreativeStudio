@@ -69,26 +69,26 @@ A powerful web-based creative studio for AI-powered image, video, music, speech 
 - **Progression**: Click Settings → View current models (Image: Imagen 3/4/Gemini 2.5/Flux 1.1 Pro/Flux Schnell/SD3/Virtual Try-On, Video: Veo 2/3, Music: Lyria, Speech: Chirp 3 HD/Gemini TTS, Animation: Grok Animation) → Configure Vertex AI integration → Add API keys (Gemini, Grok) → Save settings
 - **Success criteria**: Settings persist, clearly display active models for all generation types, API keys stored securely, model changes affect generation behavior
 
-### Multi-Engine Image Generation with Fallback
-- **Functionality**: Multi-select dropdown in generation panel allowing users to activate multiple AI image generation engines (Pollinations Flux, Pollinations Turbo, HuggingFace Flux Schnell, HuggingFace SDXL, ClipDrop, Craiyon, DeepAI, Segmind SSD-1B). Engines are tried in order until one succeeds.
-- **Purpose**: Provide redundancy and reliability by using multiple free AI image generation engines with automatic fallback, ensuring successful generation even if individual engines fail
+### Multi-Engine Image Generation with Engine Tracking
+- **Functionality**: Multi-select dropdown in generation panel allowing users to activate multiple AI image generation engines (Pollinations Flux variants, Replicate Flux Schnell, Fal.ai Flux Dev, Together AI Flux Schnell). Each selected engine generates an image simultaneously, and the engine used is tracked and displayed with each generated image.
+- **Purpose**: Provide comparison between different AI engines, generate multiple variations at once, and give users transparency about which engine produced each result
 - **Trigger**: User opens engine selector dropdown below "AI Creative Studio" heading in generation panel
-- **Progression**: Click engine dropdown → View list of 8 available engines with checkboxes → Select/deselect multiple engines → Click "Select All" or "Reset" → Close dropdown → Generate with active engines → System tries each engine in order until success
-- **Success criteria**: Multiple engines can be selected, dropdown shows count of selected engines, generation attempts engines sequentially, first successful result is returned, clear error if all engines fail, engine selection persists between sessions
+- **Progression**: Click engine dropdown → View list of 10 available engines with checkboxes → Select/deselect multiple engines → Click "Select All" or "Reset" → Close dropdown → Generate with all active engines simultaneously → Each engine produces one image → Images appear in gallery with engine badge
+- **Success criteria**: Multiple engines can be selected, dropdown shows count of selected engines, all selected engines generate images in parallel, each image stores and displays its source engine in detail view, engine selection persists between sessions, at least one engine must be selected to generate
 
 ### Real AI Generation Integration with Multiple Engines
-- **Functionality**: Integration with 8 free AI image generation engines: Pollinations AI (Flux & Turbo models), HuggingFace (Flux Schnell & SDXL), ClipDrop, Craiyon, DeepAI, and Segmind SSD-1B for actual image generation
-- **Purpose**: Generate real AI images using multiple free APIs with redundancy, eliminating placeholder/demo content and ensuring reliability through fallback mechanisms
-- **Trigger**: Generation requests automatically route through active engines in sequence based on user selection
-- **Progression**: User generates content → System constructs prompt with parameters → Attempts first active engine → If fails, tries next engine → Returns first successful result → Displays in gallery
-- **Success criteria**: Real images generated via multiple engines, automatic fallback between engines, all engines produce unique results, seed-based reproducibility where supported, graceful error handling, logs show which engine succeeded
+- **Functionality**: Integration with 10 free AI image generation engines using Pollinations AI infrastructure: Pollinations Flux variants (Enhanced, Turbo, Realism, Anime, 3D, CablyAI, Pro) plus Replicate Flux Schnell, Fal.ai Flux Dev, and Together AI Flux Schnell for simultaneous image generation
+- **Purpose**: Generate real AI images using multiple free APIs simultaneously, enabling comparison between engines and producing multiple variations in one generation
+- **Trigger**: Generation requests automatically route through all selected engines in parallel based on user selection
+- **Progression**: User generates content → System constructs prompt with parameters → Sends request to all active engines simultaneously → Collects results as they complete → Displays all images in gallery with engine attribution → User can compare results from different engines
+- **Success criteria**: Real images generated via multiple engines simultaneously, each image tagged with its source engine, all engines produce unique results, seed-based reproducibility where supported, graceful error handling for individual engine failures, logs show which engines succeeded, gallery detail view displays engine name for each image
 
 ### Full-Screen Gallery Views with Detail Dialogs
-- **Functionality**: Click any gallery item to open a full-screen detail dialog showing the complete image/video, full prompt, generation parameters, and action buttons
-- **Purpose**: Allow users to examine generated content in detail, copy prompts for reuse, and access all metadata
+- **Functionality**: Click any gallery item to open a full-screen detail dialog showing the complete image/video, full prompt, generation parameters, source engine (for images), and action buttons
+- **Purpose**: Allow users to examine generated content in detail, see which engine created each image, copy prompts for reuse, and access all metadata
 - **Trigger**: User clicks on gallery image/video card or magnifying glass icon
-- **Progression**: Click gallery item → Detail dialog opens with full content → View prompt and parameters → Copy prompt/download/open in new tab → Close to return to gallery
-- **Success criteria**: Dialogs open smoothly, display all content and metadata, buttons work correctly, dialogs close properly
+- **Progression**: Click gallery item → Detail dialog opens with full content → View prompt, engine name (for images), and parameters → Copy prompt/download/open in new tab → Close to return to gallery
+- **Success criteria**: Dialogs open smoothly, display all content and metadata including engine attribution, buttons work correctly, dialogs close properly
 
 ### Enhanced Gallery Card Interactions
 - **Functionality**: Improved hover states with gradient overlays and visible action buttons using high-contrast white buttons with shadows
@@ -129,7 +129,8 @@ A powerful web-based creative studio for AI-powered image, video, music, speech 
 - **API Rate Limits**: Handle rate limit errors gracefully with user-friendly messages and retry suggestions, automatically tries next engine in list
 - **Character Deselection**: Clicking selected character deselects it, allowing generation without character context
 - **No Engines Selected**: Prevent generation if no engines are active, display warning message prompting user to select at least one engine
-- **All Engines Failing**: If all selected engines fail, display comprehensive error message with details about which engines were attempted
+- **Individual Engine Failures**: If some engines fail but others succeed, still show successful results and log failures, ensuring users get content even with partial failures
+- **All Engines Failing**: If all selected engines fail, display comprehensive error message with details about which engines were attempted and suggestion to try different engines or prompts
 
 ## Design Direction
 The design should feel professional and powerful - like a professional creative tool with dark theme aesthetic, Apple-like polish, and studio-grade organization. A minimal dark interface that emphasizes the generated content while providing powerful AI configuration and generation controls.
