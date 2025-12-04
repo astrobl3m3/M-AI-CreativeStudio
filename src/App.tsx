@@ -16,6 +16,7 @@ import { generateImage, generateVideo, generateMusic, generateSpeech, animateIma
 import { CharacterLibrary } from '@/components/character/CharacterLibrary'
 import { CharacterDialog } from '@/components/character/CharacterDialog'
 import { GenerationPanel } from '@/components/generation/GenerationPanel'
+import { GenerationLoader } from '@/components/generation/GenerationLoader'
 import { Gallery } from '@/components/gallery/Gallery'
 import { SettingsDialog } from '@/components/SettingsDialog'
 import { Button } from '@/components/ui/button'
@@ -289,35 +290,54 @@ function App() {
   }
 
   return (
-    <div className="h-screen flex bg-background" style={{ fontFamily: 'Inter, sans-serif' }}>
-      <div className="w-80 border-r border-border bg-card flex-shrink-0">
-        <CharacterLibrary
-          characters={characters || []}
-          selectedCharacterId={selectedCharacterId}
-          onSelectCharacter={setSelectedCharacterId}
-          onNewCharacter={handleNewCharacter}
-          onEditCharacter={handleEditCharacter}
-          onDeleteCharacter={handleDeleteCharacter}
-          onCloneCharacter={handleCloneCharacter}
-        />
+    <div className="h-screen flex bg-background overflow-hidden" style={{ fontFamily: 'Inter, sans-serif' }}>
+      <div className="w-80 border-r border-border/50 bg-card/50 backdrop-blur-sm flex-shrink-0 flex flex-col">
+        <div className="p-4 border-b border-border/50">
+          <div className="flex items-center gap-2 mb-1">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+              <Gear size={18} weight="fill" className="text-white" />
+            </div>
+            <h1 className="text-lg font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              AI Studio
+            </h1>
+          </div>
+          <p className="text-xs text-muted-foreground">Creative AI Generation Platform</p>
+        </div>
+        
+        <div className="flex-1 min-h-0">
+          <CharacterLibrary
+            characters={characters || []}
+            selectedCharacterId={selectedCharacterId}
+            onSelectCharacter={setSelectedCharacterId}
+            onNewCharacter={handleNewCharacter}
+            onEditCharacter={handleEditCharacter}
+            onDeleteCharacter={handleDeleteCharacter}
+            onCloneCharacter={handleCloneCharacter}
+          />
+        </div>
       </div>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="border-b border-border px-6 py-3 flex items-center justify-between">
-          <div className="text-sm text-muted-foreground">
+        <div className="border-b border-border/50 bg-card/30 backdrop-blur-sm px-6 py-3 flex items-center justify-between shadow-sm">
+          <div className="text-sm flex items-center gap-2">
             {selectedCharacter ? (
-              <span>
-                Using character: <span className="text-foreground font-medium">{selectedCharacter.name}</span>
-              </span>
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
+                <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
+                  <span className="text-xs font-medium text-primary">
+                    {selectedCharacter.name.charAt(0).toUpperCase()}
+                  </span>
+                </div>
+                <span className="text-foreground font-medium">{selectedCharacter.name}</span>
+              </div>
             ) : (
-              <span>No character selected</span>
+              <span className="text-muted-foreground">No character selected</span>
             )}
           </div>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setShowSettings(true)}
-            className="gap-2"
+            className="gap-2 hover:bg-accent/50"
           >
             <Gear size={18} weight="fill" />
             Settings
@@ -325,7 +345,7 @@ function App() {
         </div>
 
         <div className="flex-1 flex overflow-hidden">
-          <div className="w-[500px] border-r border-border flex-shrink-0">
+          <div className="w-[500px] border-r border-border/50 flex-shrink-0 bg-card/30 backdrop-blur-sm">
             <GenerationPanel
               mode={generationMode}
               onModeChange={setGenerationMode}
@@ -338,14 +358,20 @@ function App() {
             />
           </div>
 
-          <div className="flex-1 bg-muted/30 overflow-hidden">
-            <Gallery
-              images={images || []}
-              videos={videos || []}
-              onCreateVariation={handleCreateVariation}
-              onDeleteImage={handleDeleteImage}
-              onDeleteVideo={handleDeleteVideo}
-            />
+          <div className="flex-1 bg-gradient-to-br from-background via-muted/5 to-background overflow-hidden relative">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(120,119,198,0.05),rgba(255,255,255,0))]" />
+            <div className="absolute inset-0 opacity-[0.015]" style={{
+              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+            }} />
+            <div className="relative z-10 h-full">
+              <Gallery
+                images={images || []}
+                videos={videos || []}
+                onCreateVariation={handleCreateVariation}
+                onDeleteImage={handleDeleteImage}
+                onDeleteVideo={handleDeleteVideo}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -372,6 +398,11 @@ function App() {
           useVertexAI: false,
         }}
         onSave={setSettings}
+      />
+
+      <GenerationLoader 
+        isVisible={isGenerating} 
+        mode={generationMode === 'music' ? 'music' : generationMode === 'speech' ? 'speech' : generationMode === 'animation' ? 'animation' : generationMode === 'video' ? 'video' : 'image'}
       />
 
       <Toaster position="top-right" />

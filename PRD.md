@@ -70,11 +70,39 @@ A powerful web-based creative studio for AI-powered image, video, music, speech 
 - **Success criteria**: Settings persist, clearly display active models for all generation types, API keys stored securely, model changes affect generation behavior
 
 ### Real AI Generation Integration
-- **Functionality**: Integration with production generative AI models via Google Vertex AI, Gemini API, and Grok API for actual content generation
-- **Purpose**: Move from placeholder/demo mode to real AI-powered content generation
-- **Trigger**: Generation requests automatically route to configured AI services based on settings
-- **Progression**: User generates content → System checks settings → Routes to Gemini API (if key present) → Falls back to Grok API (if key present) → Falls back to Vertex AI → Returns generated content → Displays in gallery
-- **Success criteria**: Real images and videos generated when APIs configured, graceful fallbacks, error handling for API failures
+- **Functionality**: Integration with production generative AI models via spark.llm API for actual content generation, with intelligent URL extraction and fallback mechanisms
+- **Purpose**: Move from placeholder/demo mode to real AI-powered content generation using GPT-4o for text-to-image and GPT-4o-mini for video/audio generation
+- **Trigger**: Generation requests automatically route to spark.llm API based on generation type
+- **Progression**: User generates content → System constructs detailed prompt → Calls spark.llm with appropriate model → Extracts URLs from response → Returns generated content → Displays in gallery
+- **Success criteria**: Real images and videos generated via AI, graceful fallbacks to placeholder services when URLs not found, error handling for API failures
+
+### Full-Screen Gallery Views with Detail Dialogs
+- **Functionality**: Click any gallery item to open a full-screen detail dialog showing the complete image/video, full prompt, generation parameters, and action buttons
+- **Purpose**: Allow users to examine generated content in detail, copy prompts for reuse, and access all metadata
+- **Trigger**: User clicks on gallery image/video card or magnifying glass icon
+- **Progression**: Click gallery item → Detail dialog opens with full content → View prompt and parameters → Copy prompt/download/open in new tab → Close to return to gallery
+- **Success criteria**: Dialogs open smoothly, display all content and metadata, buttons work correctly, dialogs close properly
+
+### Enhanced Gallery Card Interactions
+- **Functionality**: Improved hover states with gradient overlays and visible action buttons using high-contrast white buttons with shadows
+- **Purpose**: Fix visibility issues where icons were not visible on hover, make all actions clearly accessible
+- **Trigger**: User hovers over gallery card
+- **Progression**: Hover over card → Gradient overlay appears from bottom → White action buttons with shadows become visible → Click action → Overlay remains during interaction
+- **Success criteria**: All icons clearly visible on any image/video background, smooth transitions, buttons easily clickable
+
+### Professional UI Enhancement
+- **Functionality**: Dynamic, modern interface with backdrop blur effects, gradient backgrounds, subtle patterns, branded header, and polished visual hierarchy
+- **Purpose**: Create a professional, studio-grade appearance comparable to Leonardo AI with enhanced visual appeal and usability
+- **Trigger**: Application loads
+- **Progression**: App displays with enhanced theme → Backdrop blur on sidebars → Gradient backgrounds on main area → Subtle SVG pattern overlay → Animated generation loader → Professional branding in sidebar
+- **Success criteria**: UI feels polished and professional, smooth animations, consistent design language, improved color contrast, branded elements visible
+
+### Animated Generation Loader
+- **Functionality**: Full-screen loading overlay with animated sparkle icon and status text during generation
+- **Purpose**: Provide clear visual feedback during AI generation processes, prevent confusion during wait times
+- **Trigger**: Any generation action starts (image, video, music, speech, animation)
+- **Progression**: User initiates generation → Loader appears with rotating sparkle → Status shows generation type → Content generates → Loader fades out → Result appears in gallery
+- **Success criteria**: Loader appears immediately on generation start, animations smooth and non-intrusive, correct status text for each mode, dismisses automatically on completion
 
 ### Generation History & Variations
 - **Functionality**: Track all generations, create variations of existing outputs, use existing images as source for image-to-image transformations

@@ -33,12 +33,10 @@ export function CharacterLibrary({
 
   return (
     <div className="h-full flex flex-col">
-      <div className="p-4 border-b border-border">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <UserCircle size={24} className="text-primary" weight="fill" />
-            <h2 className="text-lg font-semibold">Character Library</h2>
-          </div>
+      <div className="p-4 border-b border-border/50">
+        <div className="flex items-center gap-2 mb-3">
+          <UserCircle size={22} className="text-primary" weight="fill" />
+          <h2 className="text-base font-semibold">Characters</h2>
         </div>
         <Button onClick={onNewCharacter} className="w-full" size="sm">
           <Plus size={18} weight="bold" />
@@ -50,9 +48,11 @@ export function CharacterLibrary({
         <div className="p-4 space-y-3">
           {characters.length === 0 ? (
             <div className="text-center py-12 px-4">
-              <UserCircle size={48} className="text-muted-foreground mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground mb-4">
-                No characters yet. Create your first character to get started with consistent storytelling.
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-3">
+                <UserCircle size={32} className="text-primary" />
+              </div>
+              <p className="text-xs text-muted-foreground mb-4">
+                No characters yet. Create your first character for consistent storytelling.
               </p>
             </div>
           ) : (

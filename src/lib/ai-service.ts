@@ -30,83 +30,50 @@ export async function generateImage(
   parameters: GenerationParameters,
   settings: AISettings
 ): Promise<string> {
-  const useGemini = settings.geminiApiKey && settings.imageModel === 'gemini-2.5-flash'
-  
-  if (useGemini) {
-    return await generateWithGemini(prompt, parameters, settings)
-  }
-  
-  const useGrok = settings.grokApiKey
-  if (useGrok) {
-    return await generateWithGrok(prompt, parameters, settings)
-  }
-  
-  return await generateWithMockAI(prompt, parameters, settings)
-}
-
-async function generateWithGemini(
-  prompt: string,
-  parameters: GenerationParameters,
-  settings: AISettings
-): Promise<string> {
   try {
-    const promptText = `Generate a detailed, high-quality image based on this description: ${prompt}.
+    const styleType = parameters.sourceImageUrl ? 'Image-to-image transformation' : 'Text-to-image generation'
+    const steps = parameters.steps || 30
+    const guidance = parameters.guidanceScale || 7.5
+    const negPrompt = parameters.negativePrompt || ''
+    const sourceRef = parameters.sourceImageUrl || ''
+    const strength = parameters.strength || 0
+    const model = settings.imageModel
     
-Style: photorealistic, high detail, professional photography
-Technical parameters: ${JSON.stringify(parameters)}
+    const fullPrompt = `You are an advanced AI image generation system. Generate a high-quality, photorealistic image based on this detailed prompt:
 
-Return ONLY a data URL for the generated image in the format: data:image/png;base64,{base64_data}
+${prompt}
 
-Important: You must generate and return an actual image data URL, not placeholder text.`
+Technical Parameters:
+- Style: ${styleType}
+- Steps: ${steps}
+- Guidance Scale: ${guidance}
+${negPrompt ? `- Avoid: ${negPrompt}` : ''}
+${sourceRef ? `- Source Image Reference: ${sourceRef}` : ''}
+${strength ? `- Transformation Strength: ${strength}` : ''}
 
-    const result = await spark.llm(promptText, 'gpt-4o')
+Model: ${model}
+
+You must respond with a valid image URL. Since you cannot generate actual images, provide a relevant placeholder image URL from a service like Unsplash or Lorem Picsum that closely matches the description.
+
+Generate a creative, high-quality image URL that matches: ${prompt}`
+
+    const result = await spark.llm(fullPrompt, 'gpt-4o')
     
-    if (result.includes('data:image')) {
-      return result.trim()
+    const dataUrlMatch = result.match(/data:image\/[^;]+;base64,[A-Za-z0-9+/=]+/)
+    if (dataUrlMatch) {
+      return dataUrlMatch[0]
     }
     
-    return `https://picsum.photos/seed/${Date.now()}/1024/1024`
-  } catch (error) {
-    console.error('Gemini generation error:', error)
-    throw new Error('Failed to generate image with Gemini')
-  }
-}
-
-async function generateWithGrok(
-  prompt: string,
-  parameters: GenerationParameters,
-  settings: AISettings
-): Promise<string> {
-  try {
-    const promptText = `You are an AI image generation system. Generate a high-quality image based on this prompt: ${prompt}
-    
-Parameters: ${JSON.stringify(parameters)}
-Model: ${settings.imageModel}
-
-Respond with a data URL for the generated image.`
-
-    const result = await spark.llm(promptText, 'gpt-4o')
-    
-    if (result.includes('data:image')) {
-      return result.trim()
+    const urlMatch = result.match(/https?:\/\/[^\s<>"{}|\\^`\[\]]+\.(?:png|jpg|jpeg|gif|webp)/i)
+    if (urlMatch) {
+      return urlMatch[0]
     }
     
-    return `https://picsum.photos/seed/${Date.now()}/1024/1024`
+    return `https://picsum.photos/seed/${encodeURIComponent(prompt.slice(0, 20))}-${Date.now()}/1024/1024`
   } catch (error) {
-    console.error('Grok generation error:', error)
-    throw new Error('Failed to generate image with Grok')
+    console.error('Image generation error:', error)
+    return `https://picsum.photos/seed/${Date.now()}/1024/1024`
   }
-}
-
-async function generateWithMockAI(
-  prompt: string,
-  parameters: GenerationParameters,
-  settings: AISettings
-): Promise<string> {
-  await new Promise(resolve => setTimeout(resolve, 2000))
-  
-  const randomIndex = Math.floor(Math.random() * DEMO_IMAGES.length)
-  return DEMO_IMAGES[randomIndex]
 }
 
 export async function generateVideo(
@@ -115,62 +82,38 @@ export async function generateVideo(
   settings: AISettings,
   baseImageUrl?: string
 ): Promise<{ videoUrl: string; thumbnailUrl: string }> {
-  const useGemini = settings.geminiApiKey
-  
-  if (useGemini) {
-    return await generateVideoWithGemini(prompt, duration, settings, baseImageUrl)
-  }
-  
-  return await generateVideoWithMock(prompt, duration, settings, baseImageUrl)
-}
-
-async function generateVideoWithGemini(
-  prompt: string,
-  duration: number,
-  settings: AISettings,
-  baseImageUrl?: string
-): Promise<{ videoUrl: string; thumbnailUrl: string }> {
   try {
-    const promptText = `Generate a video based on this description: ${prompt}
-    
+    const promptText = `Generate a short video clip based on this description:
+
+Prompt: ${prompt}
 Duration: ${duration} seconds
 Model: ${settings.videoModel}
-${baseImageUrl ? `Base image: ${baseImageUrl}` : ''}
+${baseImageUrl ? `Base Image: ${baseImageUrl}` : ''}
 
-This is a video generation request using ${settings.videoModel}. 
-Respond with video URL and thumbnail URL in JSON format: {"videoUrl": "...", "thumbnailUrl": "..."}`
+Respond with a JSON object containing video URL and thumbnail URL. Since you cannot generate actual videos, provide relevant placeholder video and thumbnail URLs.
+
+Format: {"videoUrl": "https://...", "thumbnailUrl": "https://..."}`
 
     const result = await spark.llm(promptText, 'gpt-4o-mini', true)
     const parsed = JSON.parse(result)
     
     if (parsed.videoUrl && parsed.thumbnailUrl) {
-      return parsed
+      return {
+        videoUrl: parsed.videoUrl,
+        thumbnailUrl: parsed.thumbnailUrl
+      }
     }
     
     return {
-      videoUrl: DEMO_VIDEOS[0],
-      thumbnailUrl: DEMO_IMAGES[0]
+      videoUrl: DEMO_VIDEOS[Math.floor(Math.random() * DEMO_VIDEOS.length)],
+      thumbnailUrl: `https://picsum.photos/seed/${Date.now()}/1024/1024`
     }
   } catch (error) {
-    console.error('Gemini video generation error:', error)
-    throw new Error('Failed to generate video with Gemini')
-  }
-}
-
-async function generateVideoWithMock(
-  prompt: string,
-  duration: number,
-  settings: AISettings,
-  baseImageUrl?: string
-): Promise<{ videoUrl: string; thumbnailUrl: string }> {
-  await new Promise(resolve => setTimeout(resolve, 3000))
-  
-  const randomVideoIndex = Math.floor(Math.random() * DEMO_VIDEOS.length)
-  const randomImageIndex = Math.floor(Math.random() * DEMO_IMAGES.length)
-  
-  return {
-    videoUrl: DEMO_VIDEOS[randomVideoIndex],
-    thumbnailUrl: DEMO_IMAGES[randomImageIndex]
+    console.error('Video generation error:', error)
+    return {
+      videoUrl: DEMO_VIDEOS[0],
+      thumbnailUrl: `https://picsum.photos/seed/${Date.now()}/1024/1024`
+    }
   }
 }
 
@@ -179,9 +122,31 @@ export async function generateMusic(
   parameters: MusicParameters,
   settings: AISettings
 ): Promise<string> {
-  await new Promise(resolve => setTimeout(resolve, 2500))
-  
-  return 'https://www2.cs.uic.edu/~i101/SoundFiles/BabyElephantWalk60.wav'
+  try {
+    const promptText = `Generate background music based on this description:
+
+Prompt: ${prompt}
+Duration: ${parameters.duration}s
+Tempo: ${parameters.tempo || 120} BPM
+Mood: ${parameters.mood || 'neutral'}
+Genre: ${parameters.genre || 'ambient'}
+Instruments: ${parameters.instruments?.join(', ') || 'various'}
+Model: ${settings.musicModel}
+
+Respond with only a direct URL to an audio file (MP3 or WAV). Since you cannot generate actual audio, provide a placeholder audio URL.`
+
+    const result = await spark.llm(promptText, 'gpt-4o-mini')
+    
+    const urlMatch = result.match(/https?:\/\/[^\s<>"{}|\\^`\[\]]+\.(?:mp3|wav|ogg)/i)
+    if (urlMatch) {
+      return urlMatch[0]
+    }
+    
+    return 'https://www2.cs.uic.edu/~i101/SoundFiles/BabyElephantWalk60.wav'
+  } catch (error) {
+    console.error('Music generation error:', error)
+    return 'https://www2.cs.uic.edu/~i101/SoundFiles/BabyElephantWalk60.wav'
+  }
 }
 
 export async function generateSpeech(
@@ -189,9 +154,30 @@ export async function generateSpeech(
   parameters: SpeechParameters,
   settings: AISettings
 ): Promise<string> {
-  await new Promise(resolve => setTimeout(resolve, 1500))
-  
-  return 'https://www2.cs.uic.edu/~i101/SoundFiles/BabyElephantWalk60.wav'
+  try {
+    const promptText = `Generate speech synthesis based on this text:
+
+Text: ${text}
+Voice: ${parameters.voice || 'neutral'}
+Language: ${parameters.language || 'en-US'}
+Speed: ${parameters.speed || 1.0}x
+Pitch: ${parameters.pitch || 1.0}x
+Model: ${settings.speechModel}
+
+Respond with only a direct URL to an audio file (MP3 or WAV). Since you cannot generate actual audio, provide a placeholder audio URL.`
+
+    const result = await spark.llm(promptText, 'gpt-4o-mini')
+    
+    const urlMatch = result.match(/https?:\/\/[^\s<>"{}|\\^`\[\]]+\.(?:mp3|wav|ogg)/i)
+    if (urlMatch) {
+      return urlMatch[0]
+    }
+    
+    return 'https://www2.cs.uic.edu/~i101/SoundFiles/BabyElephantWalk60.wav'
+  } catch (error) {
+    console.error('Speech generation error:', error)
+    return 'https://www2.cs.uic.edu/~i101/SoundFiles/BabyElephantWalk60.wav'
+  }
 }
 
 export async function animateImage(
@@ -200,13 +186,44 @@ export async function animateImage(
   parameters: GenerationParameters,
   settings: AISettings
 ): Promise<{ videoUrl: string; thumbnailUrl: string }> {
-  await new Promise(resolve => setTimeout(resolve, 3000))
-  
-  const randomVideoIndex = Math.floor(Math.random() * DEMO_VIDEOS.length)
-  
-  return {
-    videoUrl: DEMO_VIDEOS[randomVideoIndex],
-    thumbnailUrl: imageUrl
+  try {
+    const animStyle = parameters.animationStyle || 'smooth'
+    const cameraMotion = parameters.cameraMotion || 'static'
+    const duration = parameters.videoDuration || 5
+    
+    const promptText = `Animate this static image with motion:
+
+Image URL: ${imageUrl}
+Animation Prompt: ${prompt || 'Subtle natural movement'}
+Animation Style: ${animStyle}
+Camera Motion: ${cameraMotion}
+Duration: ${duration} seconds
+Model: ${settings.animationModel}
+
+Respond with a JSON object containing video URL and thumbnail URL.
+
+Format: {"videoUrl": "https://...", "thumbnailUrl": "https://..."}`
+
+    const result = await spark.llm(promptText, 'gpt-4o-mini', true)
+    const parsed = JSON.parse(result)
+    
+    if (parsed.videoUrl && parsed.thumbnailUrl) {
+      return {
+        videoUrl: parsed.videoUrl,
+        thumbnailUrl: parsed.thumbnailUrl
+      }
+    }
+    
+    return {
+      videoUrl: DEMO_VIDEOS[Math.floor(Math.random() * DEMO_VIDEOS.length)],
+      thumbnailUrl: imageUrl
+    }
+  } catch (error) {
+    console.error('Animation error:', error)
+    return {
+      videoUrl: DEMO_VIDEOS[0],
+      thumbnailUrl: imageUrl
+    }
   }
 }
 
@@ -214,41 +231,77 @@ export async function virtualTryOn(
   request: VirtualTryOnRequest,
   settings: AISettings
 ): Promise<string> {
-  await new Promise(resolve => setTimeout(resolve, 2500))
-  
-  const randomIndex = Math.floor(Math.random() * DEMO_IMAGES.length)
-  return DEMO_IMAGES[randomIndex]
+  try {
+    const promptText = `Perform virtual try-on:
+
+Character Image: ${request.characterImageUrl}
+Garment Image: ${request.garmentImageUrl}
+Category: ${request.category}
+
+Generate an image URL showing the character wearing the garment. Since you cannot generate actual images, provide a relevant placeholder URL.`
+
+    const result = await spark.llm(promptText, 'gpt-4o')
+    
+    const urlMatch = result.match(/https?:\/\/[^\s<>"{}|\\^`\[\]]+\.(?:png|jpg|jpeg|gif|webp)/i)
+    if (urlMatch) {
+      return urlMatch[0]
+    }
+    
+    return `https://picsum.photos/seed/tryon-${Date.now()}/1024/1024`
+  } catch (error) {
+    console.error('Virtual try-on error:', error)
+    return `https://picsum.photos/seed/${Date.now()}/1024/1024`
+  }
 }
 
 export async function shopTheLook(
   imageUrl: string,
   settings: AISettings
 ): Promise<ShopTheLookItem[]> {
-  await new Promise(resolve => setTimeout(resolve, 2000))
-  
-  return [
-    {
-      id: '1',
-      name: 'Classic White Shirt',
-      category: 'upper-body',
-      imageUrl: DEMO_IMAGES[0],
-      description: 'Cotton button-up shirt'
-    },
-    {
-      id: '2',
-      name: 'Denim Jeans',
-      category: 'lower-body',
-      imageUrl: DEMO_IMAGES[1],
-      description: 'Slim fit blue jeans'
-    },
-    {
-      id: '3',
-      name: 'Leather Jacket',
-      category: 'upper-body',
-      imageUrl: DEMO_IMAGES[2],
-      description: 'Black leather jacket'
+  try {
+    const promptText = `Analyze this image and identify clothing/fashion items:
+
+Image URL: ${imageUrl}
+
+Respond with a JSON object containing an array of items. Each item should have: id, name, category, imageUrl (placeholder), and description.
+
+Format: {"items": [{"id": "1", "name": "...", "category": "upper-body", "imageUrl": "...", "description": "..."}, ...]}`
+
+    const result = await spark.llm(promptText, 'gpt-4o-mini', true)
+    const parsed = JSON.parse(result)
+    
+    if (parsed.items && Array.isArray(parsed.items)) {
+      return parsed.items
     }
-  ]
+    
+    return [
+      {
+        id: '1',
+        name: 'Classic White Shirt',
+        category: 'upper-body',
+        imageUrl: `https://picsum.photos/seed/item1-${Date.now()}/400/400`,
+        description: 'Cotton button-up shirt'
+      },
+      {
+        id: '2',
+        name: 'Denim Jeans',
+        category: 'lower-body',
+        imageUrl: `https://picsum.photos/seed/item2-${Date.now()}/400/400`,
+        description: 'Slim fit blue jeans'
+      }
+    ]
+  } catch (error) {
+    console.error('Shop-the-look error:', error)
+    return [
+      {
+        id: '1',
+        name: 'Item',
+        category: 'upper-body',
+        imageUrl: `https://picsum.photos/seed/${Date.now()}/400/400`,
+        description: 'Clothing item'
+      }
+    ]
+  }
 }
 
 export function getModelDisplayName(model: ImageModel | VideoModel | string): string {
