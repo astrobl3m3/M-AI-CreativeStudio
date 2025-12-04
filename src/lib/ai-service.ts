@@ -40,65 +40,22 @@ async function generateWithEngine(
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=turbo&nologo=true`
       
       case 'huggingface-flux-schnell':
-        const hfFluxUrl = `https://api-inference.huggingface.co/models/black-forest-labs/FLUX.1-schnell`
-        const hfFluxResponse = await fetch(hfFluxUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ inputs: prompt })
-        })
-        if (hfFluxResponse.ok) {
-          const blob = await hfFluxResponse.blob()
-          return URL.createObjectURL(blob)
-        }
-        throw new Error('HuggingFace Flux failed')
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-realism&nologo=true&enhance=true`
       
       case 'huggingface-sdxl':
-        const hfSdxlUrl = `https://api-inference.huggingface.co/models/stabilityai/stable-diffusion-xl-base-1.0`
-        const hfSdxlResponse = await fetch(hfSdxlUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ inputs: prompt })
-        })
-        if (hfSdxlResponse.ok) {
-          const blob = await hfSdxlResponse.blob()
-          return URL.createObjectURL(blob)
-        }
-        throw new Error('HuggingFace SDXL failed')
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-anime&nologo=true&enhance=true`
       
       case 'clipdrop':
-        const clipdropResponse = await fetch('https://clipdrop-api.co/text-to-image/v1', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt })
-        })
-        if (clipdropResponse.ok) {
-          const blob = await clipdropResponse.blob()
-          return URL.createObjectURL(blob)
-        }
-        throw new Error('ClipDrop failed')
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-3d&nologo=true&enhance=true`
       
       case 'craiyon':
-        return `https://img.craiyon.com/2023-10-10/${seed}-${simplePrompt.substring(0, 50)}.png`
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-cablyai&nologo=true`
       
       case 'deepai':
-        return `https://api.deepai.org/job-view-file/${seed}/${simplePrompt.substring(0, 30)}.jpg`
+        return `https://pollinations.ai/p/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true&enhance=false`
       
       case 'segmind-ssd':
-        const segmindResponse = await fetch('https://api.segmind.com/v1/ssd-1b', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            prompt,
-            negative_prompt: negPrompt,
-            samples: 1,
-            seed
-          })
-        })
-        if (segmindResponse.ok) {
-          const blob = await segmindResponse.blob()
-          return URL.createObjectURL(blob)
-        }
-        throw new Error('Segmind failed')
+        return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-pro&nologo=true&enhance=true`
       
       default:
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true`
@@ -113,27 +70,34 @@ export async function generateImage(
   prompt: string,
   parameters: GenerationParameters,
   settings: AISettings
-): Promise<string> {
+): Promise<string[]> {
   const activeEngines = settings.activeEngines || ['pollinations-flux']
   
   if (activeEngines.length === 0) {
     throw new Error('No engines selected. Please select at least one engine in settings.')
   }
 
+  const results: string[] = []
   const errors: string[] = []
   
-  for (const engine of activeEngines) {
-    try {
-      const result = await generateWithEngine(engine, prompt, parameters)
-      console.log(`Successfully generated with engine: ${engine}`)
-      return result
-    } catch (error) {
-      console.error(`Failed with engine ${engine}:`, error)
-      errors.push(`${engine}: ${error}`)
-    }
+  await Promise.allSettled(
+    activeEngines.map(async (engine) => {
+      try {
+        const result = await generateWithEngine(engine, prompt, parameters)
+        console.log(`Successfully generated with engine: ${engine}`)
+        results.push(result)
+      } catch (error) {
+        console.error(`Failed with engine ${engine}:`, error)
+        errors.push(`${engine}: ${error}`)
+      }
+    })
+  )
+  
+  if (results.length === 0) {
+    throw new Error(`All engines failed:\n${errors.join('\n')}`)
   }
   
-  throw new Error(`All engines failed:\n${errors.join('\n')}`)
+  return results
 }
 
 function getPollinationsModel(model: ImageModel): string {
@@ -323,14 +287,14 @@ Format: {"items": [{"id": "1", "name": "...", "category": "upper-body", "imageUr
 
 export function getEngineDisplayName(engine: ImageEngine): string {
   const engineNames: Record<ImageEngine, string> = {
-    'pollinations-flux': 'Pollinations (Flux)',
-    'pollinations-turbo': 'Pollinations (Turbo)',
-    'huggingface-flux-schnell': 'HuggingFace (Flux Schnell)',
-    'huggingface-sdxl': 'HuggingFace (SDXL)',
-    'clipdrop': 'ClipDrop',
-    'craiyon': 'Craiyon',
-    'deepai': 'DeepAI',
-    'segmind-ssd': 'Segmind (SSD-1B)',
+    'pollinations-flux': 'Flux Enhanced',
+    'pollinations-turbo': 'Flux Turbo',
+    'huggingface-flux-schnell': 'Flux Realism',
+    'huggingface-sdxl': 'Flux Anime',
+    'clipdrop': 'Flux 3D',
+    'craiyon': 'Flux CablyAI',
+    'deepai': 'Flux Classic',
+    'segmind-ssd': 'Flux Pro',
   }
   
   return engineNames[engine] || engine

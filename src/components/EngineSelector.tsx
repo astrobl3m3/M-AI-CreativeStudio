@@ -68,7 +68,7 @@ export function EngineSelector({ selectedEngines, onEnginesChange }: EngineSelec
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-1">
-            Images will be generated using the first available engine
+            Each selected engine will generate an image
           </p>
         </div>
         <div className="p-2 max-h-[400px] overflow-y-auto">

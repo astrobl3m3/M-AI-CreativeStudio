@@ -116,7 +116,7 @@ function App() {
     
     try {
       if (generationMode === 'image') {
-        const imageUrl = await generateImage(prompt, parameters, settings || {
+        const imageUrls = await generateImage(prompt, parameters, settings || {
           imageModel: 'imagen-3',
           videoModel: 'veo-2',
           musicModel: 'lyria',
@@ -126,21 +126,21 @@ function App() {
           useVertexAI: false,
         })
         
-        const newImage: GeneratedImage = {
-          id: Date.now().toString(),
-          url: imageUrl,
+        const newImages: GeneratedImage[] = imageUrls.map((url, index) => ({
+          id: `${Date.now()}-${index}`,
+          url,
           prompt,
           characterId: selectedCharacterId,
           parameters,
-          createdAt: Date.now(),
-        }
+          createdAt: Date.now() + index,
+        }))
         
-        setImages(current => [...(current || []), newImage])
+        setImages(current => [...(current || []), ...newImages])
         
         if (parameters.sourceImageUrl) {
-          toast.success('Image-to-image transformation complete!')
+          toast.success(`${newImages.length} image${newImages.length > 1 ? 's' : ''} created via image-to-image transformation!`)
         } else {
-          toast.success('Image generated successfully!')
+          toast.success(`${newImages.length} image${newImages.length > 1 ? 's' : ''} generated successfully!`)
         }
       } else {
         const { videoUrl, thumbnailUrl } = await generateVideo(
