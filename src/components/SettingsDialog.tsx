@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AISettings, ImageModel, VideoModel, MusicModel, SpeechModel, AnimationModel } from '@/lib/types'
+import { AISettings, ImageModel, VideoModel, MusicModel, SpeechModel, AnimationModel, CustomConnector } from '@/lib/types'
 import { getModelDisplayName } from '@/lib/ai-service'
 import {
   Dialog,
@@ -16,7 +16,8 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { Gear, Image, Video, MusicNote, Microphone, CloudArrowUp, Key, Play } from '@phosphor-icons/react'
+import { Gear, Image, Video, MusicNote, Microphone, CloudArrowUp, Key, Play, Plug } from '@phosphor-icons/react'
+import { CustomConnectorManager } from '@/components/CustomConnectorManager'
 import { toast } from 'sonner'
 
 interface SettingsDialogProps {
@@ -302,36 +303,136 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <Key size={20} className="text-primary" weight="fill" />
-              <h3 className="font-semibold">API Connections</h3>
+              <h3 className="font-semibold">API Keys</h3>
             </div>
+            <p className="text-sm text-muted-foreground">
+              Add API keys to enable additional image generation engines
+            </p>
 
-            <div className="space-y-2">
-              <Label htmlFor="gemini-key">Gemini API Key (Optional)</Label>
-              <Input
-                id="gemini-key"
-                type="password"
-                placeholder="Enter your Gemini API key"
-                value={localSettings.geminiApiKey || ''}
-                onChange={(e) => updateSetting('geminiApiKey', e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">
-                Connect to Google's Gemini API for enhanced generation
-              </p>
-            </div>
+            <div className="grid grid-cols-1 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="replicate-key">Replicate API Key</Label>
+                <Input
+                  id="replicate-key"
+                  type="password"
+                  placeholder="r8_..."
+                  value={localSettings.replicateApiKey || ''}
+                  onChange={(e) => updateSetting('replicateApiKey', e.target.value)}
+                />
+              </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="grok-key">Grok API Key (Optional)</Label>
-              <Input
-                id="grok-key"
-                type="password"
-                placeholder="Enter your Grok API key"
-                value={localSettings.grokApiKey || ''}
-                onChange={(e) => updateSetting('grokApiKey', e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">
-                Enable xAI's Grok for alternative generation paths
-              </p>
+              <div className="space-y-2">
+                <Label htmlFor="fal-key">Fal.ai API Key</Label>
+                <Input
+                  id="fal-key"
+                  type="password"
+                  placeholder="Enter Fal.ai API key"
+                  value={localSettings.falApiKey || ''}
+                  onChange={(e) => updateSetting('falApiKey', e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="together-key">Together AI API Key</Label>
+                <Input
+                  id="together-key"
+                  type="password"
+                  placeholder="Enter Together AI API key"
+                  value={localSettings.togetherApiKey || ''}
+                  onChange={(e) => updateSetting('togetherApiKey', e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="huggingface-key">Hugging Face API Key</Label>
+                <Input
+                  id="huggingface-key"
+                  type="password"
+                  placeholder="hf_..."
+                  value={localSettings.huggingfaceApiKey || ''}
+                  onChange={(e) => updateSetting('huggingfaceApiKey', e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="stability-key">Stability AI API Key</Label>
+                <Input
+                  id="stability-key"
+                  type="password"
+                  placeholder="sk-..."
+                  value={localSettings.stabilityApiKey || ''}
+                  onChange={(e) => updateSetting('stabilityApiKey', e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="segmind-key">Segmind API Key</Label>
+                <Input
+                  id="segmind-key"
+                  type="password"
+                  placeholder="Enter Segmind API key"
+                  value={localSettings.segmindApiKey || ''}
+                  onChange={(e) => updateSetting('segmindApiKey', e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="prodia-key">Prodia API Key</Label>
+                <Input
+                  id="prodia-key"
+                  type="password"
+                  placeholder="Enter Prodia API key"
+                  value={localSettings.prodiaApiKey || ''}
+                  onChange={(e) => updateSetting('prodiaApiKey', e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="deepai-key">DeepAI API Key</Label>
+                <Input
+                  id="deepai-key"
+                  type="password"
+                  placeholder="Enter DeepAI API key"
+                  value={localSettings.deepaiApiKey || ''}
+                  onChange={(e) => updateSetting('deepaiApiKey', e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="gemini-key">Gemini API Key</Label>
+                <Input
+                  id="gemini-key"
+                  type="password"
+                  placeholder="Enter your Gemini API key"
+                  value={localSettings.geminiApiKey || ''}
+                  onChange={(e) => updateSetting('geminiApiKey', e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="grok-key">Grok API Key</Label>
+                <Input
+                  id="grok-key"
+                  type="password"
+                  placeholder="Enter your Grok API key"
+                  value={localSettings.grokApiKey || ''}
+                  onChange={(e) => updateSetting('grokApiKey', e.target.value)}
+                />
+              </div>
             </div>
+          </div>
+
+          <Separator />
+
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Plug size={20} className="text-primary" weight="fill" />
+              <h3 className="font-semibold">Custom Connectors</h3>
+            </div>
+            <CustomConnectorManager
+              connectors={localSettings.customConnectors || []}
+              onConnectorsChange={(connectors) => updateSetting('customConnectors', connectors)}
+            />
           </div>
         </div>
 

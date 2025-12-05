@@ -137,12 +137,31 @@ export type ImageEngine =
   | 'prodia-sdxl'
   | 'prodia-sd15'
   | 'deepai-text2img'
+  | string
+
+export type VideoEngine = 
+  | 'pollinations-video'
+  | 'replicate-zeroscope'
+  | 'runway-gen2'
+  | 'pika-labs'
+  | string
 
 export type ImageModel = 'imagen-3' | 'imagen-4' | 'gemini-2.5-flash' | 'flux-1.1-pro' | 'flux-schnell' | 'stable-diffusion-3' | 'virtual-try-on'
 export type VideoModel = 'veo-2' | 'veo-3'
 export type MusicModel = 'lyria'
 export type SpeechModel = 'chirp-3-hd' | 'gemini-tts'
 export type AnimationModel = 'grok-animation'
+
+export interface CustomConnector {
+  id: string
+  name: string
+  type: 'image' | 'video'
+  endpoint: string
+  apiKey?: string
+  method?: 'GET' | 'POST'
+  headers?: Record<string, string>
+  createdAt: number
+}
 
 export interface AISettings {
   imageModel: ImageModel
@@ -151,8 +170,18 @@ export interface AISettings {
   speechModel: SpeechModel
   animationModel: AnimationModel
   activeEngines: ImageEngine[]
+  activeVideoEngines?: VideoEngine[]
   grokApiKey?: string
   geminiApiKey?: string
   useVertexAI: boolean
   vertexProjectId?: string
+  customConnectors?: CustomConnector[]
+  replicateApiKey?: string
+  falApiKey?: string
+  togetherApiKey?: string
+  huggingfaceApiKey?: string
+  stabilityApiKey?: string
+  segmindApiKey?: string
+  prodiaApiKey?: string
+  deepaiApiKey?: string
 }

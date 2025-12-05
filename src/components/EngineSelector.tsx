@@ -1,17 +1,19 @@
 import { useState } from 'react'
-import { ImageEngine } from '@/lib/types'
+import { ImageEngine, CustomConnector } from '@/lib/types'
 import { getEngineDisplayName } from '@/lib/ai-service'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
 import { CaretDown, Engine, Trash } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
 interface EngineSelectorProps {
   selectedEngines: ImageEngine[]
   onEnginesChange: (engines: ImageEngine[]) => void
+  customConnectors?: CustomConnector[]
 }
 
 const AVAILABLE_ENGINES: ImageEngine[] = [
@@ -35,9 +37,12 @@ const AVAILABLE_ENGINES: ImageEngine[] = [
   'deepai-text2img',
 ]
 
-export function EngineSelector({ selectedEngines, onEnginesChange }: EngineSelectorProps) {
+export function EngineSelector({ selectedEngines, onEnginesChange, customConnectors }: EngineSelectorProps) {
   const [open, setOpen] = useState(false)
   const [isClearing, setIsClearing] = useState(false)
+
+  const imageConnectors = (customConnectors || []).filter(c => c.type === 'image')
+  const allEngines = [...AVAILABLE_ENGINES, ...imageConnectors.map(c => c.id)]
 
   const handleToggleEngine = (engine: ImageEngine) => {
     if (selectedEngines.includes(engine)) {
@@ -76,6 +81,10 @@ export function EngineSelector({ selectedEngines, onEnginesChange }: EngineSelec
     }
   }
 
+  const getDisplayName = (engine: ImageEngine) => {
+    return getEngineDisplayName(engine, imageConnectors)
+  }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -89,7 +98,7 @@ export function EngineSelector({ selectedEngines, onEnginesChange }: EngineSelec
               {selectedEngines.length === 0 
                 ? 'Select Engines' 
                 : selectedEngines.length === 1 
-                ? getEngineDisplayName(selectedEngines[0])
+                ? getDisplayName(selectedEngines[0])
                 : `${selectedEngines.length} Engines Selected`
               }
             </span>
@@ -125,10 +134,38 @@ export function EngineSelector({ selectedEngines, onEnginesChange }: EngineSelec
                 htmlFor={engine}
                 className="flex-1 text-sm cursor-pointer"
               >
-                {getEngineDisplayName(engine)}
+                {getDisplayName(engine)}
               </Label>
             </div>
           ))}
+          
+          {imageConnectors.length > 0 && (
+            <>
+              <Separator className="my-2" />
+              <div className="px-3 py-1">
+                <p className="text-xs font-medium text-muted-foreground">Custom Connectors</p>
+              </div>
+              {imageConnectors.map((connector) => (
+                <div
+                  key={connector.id}
+                  className="flex items-center space-x-3 rounded-md px-3 py-2.5 hover:bg-accent/50 transition-colors cursor-pointer"
+                  onClick={() => handleToggleEngine(connector.id)}
+                >
+                  <Checkbox
+                    id={connector.id}
+                    checked={selectedEngines.includes(connector.id)}
+                    onCheckedChange={() => handleToggleEngine(connector.id)}
+                  />
+                  <Label
+                    htmlFor={connector.id}
+                    className="flex-1 text-sm cursor-pointer"
+                  >
+                    {connector.name}
+                  </Label>
+                </div>
+              ))}
+            </>
+          )}
         </div>
         <div className="p-3 border-t border-border bg-muted/30">
           <div className="flex gap-2 mb-2">
@@ -137,7 +174,7 @@ export function EngineSelector({ selectedEngines, onEnginesChange }: EngineSelec
               size="sm"
               className="flex-1"
               onClick={() => {
-                onEnginesChange(AVAILABLE_ENGINES)
+                onEnginesChange(allEngines)
               }}
             >
               Select All

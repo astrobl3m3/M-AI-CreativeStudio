@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { GenerationMode, GenerationParameters, Character, MusicParameters, SpeechParameters, ImageEngine } from '@/lib/types'
+import { GenerationMode, GenerationParameters, Character, MusicParameters, SpeechParameters, ImageEngine, CustomConnector } from '@/lib/types'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -21,6 +21,7 @@ interface GenerationPanelProps {
   selectedCharacter?: Character
   activeEngines: ImageEngine[]
   onEnginesChange: (engines: ImageEngine[]) => void
+  customConnectors?: CustomConnector[]
   onGenerate: (prompt: string, parameters: GenerationParameters) => void
   onGenerateMusic?: (prompt: string, parameters: MusicParameters) => void
   onGenerateSpeech?: (text: string, parameters: SpeechParameters) => void
@@ -34,6 +35,7 @@ export function GenerationPanel({
   selectedCharacter,
   activeEngines,
   onEnginesChange,
+  customConnectors,
   onGenerate,
   onGenerateMusic,
   onGenerateSpeech,
@@ -120,6 +122,7 @@ export function GenerationPanel({
           <EngineSelector 
             selectedEngines={activeEngines}
             onEnginesChange={onEnginesChange}
+            customConnectors={customConnectors}
           />
         </div>
 

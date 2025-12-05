@@ -15,14 +15,49 @@ interface ImageCardProps {
 }
 
 export function ImageCard({ image, onCreateVariation, onDownload, onDelete, onView }: ImageCardProps) {
-  const handleDownload = () => {
-    const link = document.createElement('a')
-    link.href = image.url
-    link.download = `generated-${image.id}.png`
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    onDownload?.(image)
+  const handleDownload = async () => {
+    try {
+      if (image.url.startsWith('data:')) {
+        const link = document.createElement('a')
+        link.href = image.url
+        link.download = `generated-${image.id}.png`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        onDownload?.(image)
+        return
+      }
+      
+      const response = await fetch(image.url, {
+        mode: 'cors',
+      })
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch image')
+      }
+      
+      const blob = await response.blob()
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `generated-${image.id}.png`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+      onDownload?.(image)
+    } catch (error) {
+      console.error('Download failed:', error)
+      
+      const link = document.createElement('a')
+      link.href = image.url
+      link.target = '_blank'
+      link.download = `generated-${image.id}.png`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      onDownload?.(image)
+    }
   }
 
   return (

@@ -372,6 +372,7 @@ function App() {
                   activeEngines: engines
                 }))
               }}
+              customConnectors={settings?.customConnectors}
               onGenerate={handleGenerate}
               onGenerateMusic={handleGenerateMusic}
               onGenerateSpeech={handleGenerateSpeech}

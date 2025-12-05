@@ -3,25 +3,22 @@ import {
   GenerationParameters, 
   ImageModel, 
   ImageEngine,
-  VideoModel, 
+  VideoModel,
+  VideoEngine, 
   MusicParameters,
   SpeechParameters,
   VirtualTryOnRequest,
-  ShopTheLookItem 
+  ShopTheLookItem,
+  CustomConnector 
 } from './types'
 
 const spark = window.spark
 
-const DEMO_VIDEOS = [
-  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-]
-
 async function generateWithEngine(
   engine: ImageEngine,
   prompt: string,
-  parameters: GenerationParameters
+  parameters: GenerationParameters,
+  settings: AISettings
 ): Promise<string> {
   const seed = parameters.seed || Math.floor(Math.random() * 1000000)
   const width = 1024
@@ -31,6 +28,11 @@ async function generateWithEngine(
   const encodedPrompt = encodeURIComponent(fullPrompt)
   const simplePrompt = encodeURIComponent(prompt)
   const cacheBust = Date.now() + Math.random()
+  
+  const customConnector = settings.customConnectors?.find(c => c.id === engine && c.type === 'image')
+  if (customConnector) {
+    return await callCustomConnector(customConnector, prompt, parameters)
+  }
   
   try {
     switch (engine) {
@@ -56,37 +58,37 @@ async function generateWithEngine(
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-pro&nologo=true&enhance=true&nofeed=true&cache=${cacheBust}`
       
       case 'replicate-flux-schnell':
-        return generateAlternativeImage('Replicate Flux Schnell', prompt, seed, width, height)
+        return await generateWithReplicate(prompt, seed, settings)
       
       case 'fal-flux-dev':
-        return generateAlternativeImage('Fal.ai Flux Dev', prompt, seed, width, height)
+        return await generateWithFal(prompt, seed, settings)
       
       case 'together-flux-schnell':
-        return generateAlternativeImage('Together AI Flux', prompt, seed, width, height)
+        return await generateWithTogether(prompt, seed, settings)
       
       case 'huggingface-sdxl':
-        return generateAlternativeImage('Hugging Face SDXL', prompt, seed, width, height)
+        return await generateWithHuggingFace(prompt, seed, settings, 'stabilityai/stable-diffusion-xl-base-1.0')
       
       case 'huggingface-playground':
-        return generateAlternativeImage('Hugging Face Playground', prompt, seed, width, height)
+        return await generateWithHuggingFace(prompt, seed, settings, 'playgroundai/playground-v2.5-1024px-aesthetic')
       
       case 'stability-sd3':
-        return generateAlternativeImage('Stability AI SD3', prompt, seed, width, height)
+        return await generateWithStability(prompt, seed, settings)
       
       case 'segmind-sdxl':
-        return generateAlternativeImage('Segmind SDXL', prompt, seed, width, height)
+        return await generateWithSegmind(prompt, seed, settings, 'sdxl1.0-txt2img')
       
       case 'segmind-ssd':
-        return generateAlternativeImage('Segmind SSD-1B', prompt, seed, width, height)
+        return await generateWithSegmind(prompt, seed, settings, 'ssd-1b-txt2img')
       
       case 'prodia-sdxl':
-        return generateAlternativeImage('Prodia SDXL', prompt, seed, width, height)
+        return await generateWithProdia(prompt, seed, settings, 'sdxl')
       
       case 'prodia-sd15':
-        return generateAlternativeImage('Prodia SD 1.5', prompt, seed, width, height)
+        return await generateWithProdia(prompt, seed, settings, 'sd1.5')
       
       case 'deepai-text2img':
-        return generateAlternativeImage('DeepAI Text2Img', prompt, seed, width, height)
+        return await generateWithDeepAI(prompt, settings)
       
       default:
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&nofeed=true&cache=${cacheBust}`
@@ -96,6 +98,385 @@ async function generateWithEngine(
     throw error
   }
 }
+
+async function callCustomConnector(connector: CustomConnector, prompt: string, parameters: GenerationParameters): Promise<string> {
+  try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...connector.headers
+    }
+    
+    if (connector.apiKey) {
+      headers['Authorization'] = `Bearer ${connector.apiKey}`
+    }
+    
+    const response = await fetch(connector.endpoint, {
+      method: connector.method || 'POST',
+      headers,
+      body: connector.method !== 'GET' ? JSON.stringify({
+        prompt,
+        ...parameters
+      }) : undefined
+    })
+    
+    if (!response.ok) {
+      throw new Error(`Custom connector ${connector.name} failed: ${response.statusText}`)
+    }
+    
+    const data = await response.json()
+    return data.url || data.image || data.output || data[0]
+  } catch (error) {
+    console.error(`Custom connector ${connector.name} error:`, error)
+    throw error
+  }
+}
+
+async function generateWithReplicate(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.replicateApiKey) {
+    return generatePlaceholderImage('Replicate Flux Schnell', prompt, seed, 1024, 1024, 'Add Replicate API key in settings')
+  }
+  
+  try {
+    const response = await fetch('https://api.replicate.com/v1/predictions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Token ${settings.replicateApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        version: 'black-forest-labs/flux-schnell',
+        input: {
+          prompt,
+          seed,
+          num_outputs: 1
+        }
+      })
+    })
+    
+    if (!response.ok) throw new Error('Replicate API failed')
+    
+    const prediction = await response.json()
+    
+    let finalPrediction = prediction
+    while (finalPrediction.status !== 'succeeded' && finalPrediction.status !== 'failed') {
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      const statusResponse = await fetch(`https://api.replicate.com/v1/predictions/${prediction.id}`, {
+        headers: { 'Authorization': `Token ${settings.replicateApiKey}` }
+      })
+      finalPrediction = await statusResponse.json()
+    }
+    
+    if (finalPrediction.status === 'succeeded' && finalPrediction.output) {
+      return Array.isArray(finalPrediction.output) ? finalPrediction.output[0] : finalPrediction.output
+    }
+    
+    throw new Error('Generation failed')
+  } catch (error) {
+    console.error('Replicate error:', error)
+    return generatePlaceholderImage('Replicate Flux Schnell', prompt, seed, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithFal(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.falApiKey) {
+    return generatePlaceholderImage('Fal.ai Flux Dev', prompt, seed, 1024, 1024, 'Add Fal.ai API key in settings')
+  }
+  
+  try {
+    const response = await fetch('https://fal.run/fal-ai/flux/dev', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Key ${settings.falApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        seed,
+        image_size: 'landscape_4_3',
+        num_images: 1
+      })
+    })
+    
+    if (!response.ok) throw new Error('Fal.ai API failed')
+    
+    const result = await response.json()
+    return result.images?.[0]?.url || result.images?.[0]
+  } catch (error) {
+    console.error('Fal.ai error:', error)
+    return generatePlaceholderImage('Fal.ai Flux Dev', prompt, seed, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithTogether(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.togetherApiKey) {
+    return generatePlaceholderImage('Together AI Flux', prompt, seed, 1024, 1024, 'Add Together AI API key in settings')
+  }
+  
+  try {
+    const response = await fetch('https://api.together.xyz/v1/images/generations', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.togetherApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'black-forest-labs/FLUX.1-schnell',
+        prompt,
+        seed,
+        width: 1024,
+        height: 1024,
+        steps: 4,
+        n: 1
+      })
+    })
+    
+    if (!response.ok) throw new Error('Together AI API failed')
+    
+    const result = await response.json()
+    return result.data?.[0]?.url || result.data?.[0]?.b64_json
+  } catch (error) {
+    console.error('Together AI error:', error)
+    return generatePlaceholderImage('Together AI Flux', prompt, seed, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithHuggingFace(prompt: string, seed: number, settings: AISettings, model: string): Promise<string> {
+  if (!settings.huggingfaceApiKey) {
+    return generatePlaceholderImage('Hugging Face', prompt, seed, 1024, 1024, 'Add Hugging Face API key in settings')
+  }
+  
+  try {
+    const response = await fetch(`https://api-inference.huggingface.co/models/${model}`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.huggingfaceApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        inputs: prompt,
+        parameters: { seed }
+      })
+    })
+    
+    if (!response.ok) throw new Error('Hugging Face API failed')
+    
+    const blob = await response.blob()
+    return URL.createObjectURL(blob)
+  } catch (error) {
+    console.error('Hugging Face error:', error)
+    return generatePlaceholderImage('Hugging Face', prompt, seed, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithStability(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.stabilityApiKey) {
+    return generatePlaceholderImage('Stability AI SD3', prompt, seed, 1024, 1024, 'Add Stability AI API key in settings')
+  }
+  
+  try {
+    const response = await fetch('https://api.stability.ai/v2beta/stable-image/generate/sd3', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.stabilityApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        seed,
+        output_format: 'png',
+        mode: 'text-to-image'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Stability AI API failed')
+    
+    const result = await response.json()
+    return result.artifacts?.[0]?.base64 ? `data:image/png;base64,${result.artifacts[0].base64}` : result.artifacts?.[0]?.url
+  } catch (error) {
+    console.error('Stability AI error:', error)
+    return generatePlaceholderImage('Stability AI SD3', prompt, seed, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithSegmind(prompt: string, seed: number, settings: AISettings, model: string): Promise<string> {
+  if (!settings.segmindApiKey) {
+    return generatePlaceholderImage('Segmind', prompt, seed, 1024, 1024, 'Add Segmind API key in settings')
+  }
+  
+  try {
+    const response = await fetch(`https://api.segmind.com/v1/${model}`, {
+      method: 'POST',
+      headers: {
+        'x-api-key': settings.segmindApiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        seed,
+        samples: 1
+      })
+    })
+    
+    if (!response.ok) throw new Error('Segmind API failed')
+    
+    const blob = await response.blob()
+    return URL.createObjectURL(blob)
+  } catch (error) {
+    console.error('Segmind error:', error)
+    return generatePlaceholderImage('Segmind', prompt, seed, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithProdia(prompt: string, seed: number, settings: AISettings, model: string): Promise<string> {
+  if (!settings.prodiaApiKey) {
+    return generatePlaceholderImage('Prodia', prompt, seed, 1024, 1024, 'Add Prodia API key in settings')
+  }
+  
+  try {
+    const response = await fetch('https://api.prodia.com/v1/job', {
+      method: 'POST',
+      headers: {
+        'X-Prodia-Key': settings.prodiaApiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        seed,
+        model: model === 'sdxl' ? 'sd_xl_base_1.0.safetensors' : 'dreamshaper_8.safetensors'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Prodia API failed')
+    
+    const job = await response.json()
+    
+    let status = job
+    while (status.status !== 'succeeded' && status.status !== 'failed') {
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      const statusResponse = await fetch(`https://api.prodia.com/v1/job/${job.job}`, {
+        headers: { 'X-Prodia-Key': settings.prodiaApiKey }
+      })
+      status = await statusResponse.json()
+    }
+    
+    if (status.status === 'succeeded') {
+      return status.imageUrl
+    }
+    
+    throw new Error('Generation failed')
+  } catch (error) {
+    console.error('Prodia error:', error)
+    return generatePlaceholderImage('Prodia', prompt, seed, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithDeepAI(prompt: string, settings: AISettings): Promise<string> {
+  if (!settings.deepaiApiKey) {
+    return generatePlaceholderImage('DeepAI', prompt, Math.random() * 1000000, 1024, 1024, 'Add DeepAI API key in settings')
+  }
+  
+  try {
+    const formData = new FormData()
+    formData.append('text', prompt)
+    
+    const response = await fetch('https://api.deepai.org/api/text2img', {
+      method: 'POST',
+      headers: {
+        'api-key': settings.deepaiApiKey
+      },
+      body: formData
+    })
+    
+    if (!response.ok) throw new Error('DeepAI API failed')
+    
+    const result = await response.json()
+    return result.output_url
+  } catch (error) {
+    console.error('DeepAI error:', error)
+    return generatePlaceholderImage('DeepAI', prompt, Math.random() * 1000000, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+function generatePlaceholderImage(engineName: string, prompt: string, seed: number, width: number, height: number, statusMessage?: string): string {
+  const colors = [
+    { start: 'hsl(280, 70%, 60%)', mid: 'hsl(320, 80%, 65%)', end: 'hsl(200, 80%, 60%)' },
+    { start: 'hsl(160, 70%, 55%)', mid: 'hsl(200, 80%, 60%)', end: 'hsl(240, 70%, 65%)' },
+    { start: 'hsl(30, 80%, 60%)', mid: 'hsl(340, 80%, 65%)', end: 'hsl(280, 70%, 60%)' },
+    { start: 'hsl(190, 70%, 55%)', mid: 'hsl(280, 70%, 60%)', end: 'hsl(340, 80%, 65%)' },
+    { start: 'hsl(260, 70%, 60%)', mid: 'hsl(180, 70%, 55%)', end: 'hsl(60, 80%, 60%)' },
+  ]
+  
+  const seededRandom = (s: number) => {
+    const x = Math.sin(s) * 10000
+    return x - Math.floor(x)
+  }
+  
+  const colorScheme = colors[Math.floor(seededRandom(seed) * colors.length)]
+  
+  const text = prompt.length > 60 ? prompt.substring(0, 57) + '...' : prompt
+  const words = text.split(' ')
+  const lines: string[] = []
+  let currentLine = ''
+  
+  words.forEach(word => {
+    const testLine = currentLine ? `${currentLine} ${word}` : word
+    if (testLine.length > 35) {
+      if (currentLine) lines.push(currentLine)
+      currentLine = word
+    } else {
+      currentLine = testLine
+    }
+  })
+  if (currentLine) lines.push(currentLine)
+  
+  const maxLines = 3
+  const displayLines = lines.slice(0, maxLines)
+  if (lines.length > maxLines) {
+    displayLines[maxLines - 1] = displayLines[maxLines - 1] + '...'
+  }
+  
+  const svgContent = `
+    <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="grad${seed}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:${colorScheme.start};stop-opacity:1" />
+          <stop offset="50%" style="stop-color:${colorScheme.mid};stop-opacity:1" />
+          <stop offset="100%" style="stop-color:${colorScheme.end};stop-opacity:1" />
+        </linearGradient>
+        <filter id="blur${seed}">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="100" />
+        </filter>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grad${seed})"/>
+      <circle cx="${width * 0.25}" cy="${height * 0.25}" r="${width * 0.2}" fill="rgba(255,255,255,0.15)" filter="url(#blur${seed})"/>
+      <circle cx="${width * 0.75}" cy="${height * 0.75}" r="${width * 0.25}" fill="rgba(255,255,255,0.12)" filter="url(#blur${seed})"/>
+      <circle cx="${width * 0.6}" cy="${height * 0.4}" r="${width * 0.15}" fill="rgba(255,255,255,0.1)" filter="url(#blur${seed})"/>
+      <rect x="5%" y="5%" width="90%" height="12%" rx="15" fill="rgba(0,0,0,0.4)"/>
+      <text x="50%" y="11%" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="white" text-anchor="middle">
+        ${engineName}
+      </text>
+      ${statusMessage ? `<rect x="10%" y="18%" width="80%" height="8%" rx="10" fill="rgba(255,100,100,0.6)"/>
+      <text x="50%" y="23.5%" font-family="Arial, sans-serif" font-size="16" fill="white" text-anchor="middle" font-weight="bold">
+        ${statusMessage}
+      </text>` : ''}
+      <rect x="10%" y="${height * 0.42}" width="80%" height="${displayLines.length * 8}%" rx="12" fill="rgba(0,0,0,0.5)"/>
+      <text x="50%" y="${height * 0.48}" font-family="Arial, sans-serif" font-size="20" fill="rgba(255,255,255,0.95)" text-anchor="middle">
+        ${displayLines.map((line, i) => `<tspan x="50%" dy="${i === 0 ? 0 : 28}">${line.trim()}</tspan>`).join('')}
+      </text>
+      <text x="50%" y="95%" font-family="monospace" font-size="16" fill="rgba(255,255,255,0.6)" text-anchor="middle">
+        seed: ${seed}
+      </text>
+    </svg>
+  `.trim()
+  
+  return `data:image/svg+xml;base64,${btoa(svgContent)}`
+}
+
+const DEMO_VIDEOS = [
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+]
 
 function generateAlternativeImage(engineName: string, prompt: string, seed: number, width: number, height: number): string {
   const colors = [
@@ -183,7 +564,7 @@ export async function generateImage(
   
   const settledResults = await Promise.allSettled(
     activeEngines.map(async (engine) => {
-      const url = await generateWithEngine(engine, prompt, parameters)
+      const url = await generateWithEngine(engine, prompt, parameters, settings)
       console.log(`Successfully generated with engine: ${engine}`)
       return { url, engine }
     })
@@ -216,6 +597,110 @@ function getPollinationsModel(model: ImageModel): string {
   }
 }
 
+async function generateVideoWithEngine(
+  engine: VideoEngine,
+  prompt: string,
+  duration: number,
+  settings: AISettings
+): Promise<string> {
+  const seed = Math.floor(Math.random() * 1000000)
+  
+  const customConnector = settings.customConnectors?.find(c => c.id === engine && c.type === 'video')
+  if (customConnector) {
+    return await callCustomVideoConnector(customConnector, prompt, duration)
+  }
+  
+  switch (engine) {
+    case 'pollinations-video':
+      return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=576&seed=${seed}&model=flux&nologo=true&nofeed=true`
+    
+    case 'replicate-zeroscope':
+      if (!settings.replicateApiKey) {
+        throw new Error('Replicate API key required')
+      }
+      return await generateVideoReplicate(prompt, settings)
+    
+    default:
+      return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=576&seed=${seed}&model=flux&nologo=true&nofeed=true`
+  }
+}
+
+async function callCustomVideoConnector(connector: CustomConnector, prompt: string, duration: number): Promise<string> {
+  try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...connector.headers
+    }
+    
+    if (connector.apiKey) {
+      headers['Authorization'] = `Bearer ${connector.apiKey}`
+    }
+    
+    const response = await fetch(connector.endpoint, {
+      method: connector.method || 'POST',
+      headers,
+      body: connector.method !== 'GET' ? JSON.stringify({
+        prompt,
+        duration
+      }) : undefined
+    })
+    
+    if (!response.ok) {
+      throw new Error(`Custom video connector ${connector.name} failed: ${response.statusText}`)
+    }
+    
+    const data = await response.json()
+    return data.url || data.video || data.output || data[0]
+  } catch (error) {
+    console.error(`Custom video connector ${connector.name} error:`, error)
+    throw error
+  }
+}
+
+async function generateVideoReplicate(prompt: string, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://api.replicate.com/v1/predictions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Token ${settings.replicateApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        version: 'anotherjesse/zeroscope-v2-xl',
+        input: {
+          prompt,
+          num_frames: 24,
+          num_inference_steps: 50
+        }
+      })
+    })
+    
+    if (!response.ok) throw new Error('Replicate video API failed')
+    
+    const prediction = await response.json()
+    
+    let finalPrediction = prediction
+    let attempts = 0
+    while (finalPrediction.status !== 'succeeded' && finalPrediction.status !== 'failed' && attempts < 60) {
+      await new Promise(resolve => setTimeout(resolve, 2000))
+      const statusResponse = await fetch(`https://api.replicate.com/v1/predictions/${prediction.id}`, {
+        headers: { 'Authorization': `Token ${settings.replicateApiKey}` }
+      })
+      finalPrediction = await statusResponse.json()
+      attempts++
+    }
+    
+    if (finalPrediction.status === 'succeeded' && finalPrediction.output) {
+      return Array.isArray(finalPrediction.output) ? finalPrediction.output[0] : finalPrediction.output
+    }
+    
+    throw new Error('Video generation timed out or failed')
+  } catch (error) {
+    console.error('Replicate video error:', error)
+    throw error
+  }
+}
+
 export async function generateVideo(
   prompt: string,
   duration: number,
@@ -223,18 +708,42 @@ export async function generateVideo(
   baseImageUrl?: string
 ): Promise<{ videoUrl: string; thumbnailUrl: string }> {
   try {
-    const seed = Math.floor(Math.random() * 1000000)
-    const thumbnailUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=576&seed=${seed}&nologo=true`
+    const activeVideoEngines = settings.activeVideoEngines || ['pollinations-video']
+    const engine = activeVideoEngines[0]
     
-    return {
-      videoUrl: DEMO_VIDEOS[Math.floor(Math.random() * DEMO_VIDEOS.length)],
-      thumbnailUrl: thumbnailUrl
+    try {
+      const videoUrl = await generateVideoWithEngine(engine, prompt, duration, settings)
+      
+      if (videoUrl.endsWith('.mp4') || videoUrl.includes('video')) {
+        const thumbnailSeed = Math.floor(Math.random() * 1000000)
+        const thumbnailUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=576&seed=${thumbnailSeed}&nologo=true&nofeed=true`
+        
+        return {
+          videoUrl,
+          thumbnailUrl
+        }
+      }
+      
+      return {
+        videoUrl: DEMO_VIDEOS[Math.floor(Math.random() * DEMO_VIDEOS.length)],
+        thumbnailUrl: videoUrl
+      }
+    } catch (engineError) {
+      console.error(`Video engine ${engine} failed:`, engineError)
+      
+      const seed = Math.floor(Math.random() * 1000000)
+      const thumbnailUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=576&seed=${seed}&nologo=true&nofeed=true`
+      
+      return {
+        videoUrl: DEMO_VIDEOS[Math.floor(Math.random() * DEMO_VIDEOS.length)],
+        thumbnailUrl: thumbnailUrl
+      }
     }
   } catch (error) {
     console.error('Video generation error:', error)
     return {
       videoUrl: DEMO_VIDEOS[0],
-      thumbnailUrl: `https://image.pollinations.ai/prompt/video-thumbnail?width=1024&height=576&seed=${Date.now()}&nologo=true`
+      thumbnailUrl: `https://image.pollinations.ai/prompt/video-thumbnail?width=1024&height=576&seed=${Date.now()}&nologo=true&nofeed=true`
     }
   }
 }
@@ -389,8 +898,13 @@ Format: {"items": [{"id": "1", "name": "...", "category": "upper-body", "imageUr
   }
 }
 
-export function getEngineDisplayName(engine: ImageEngine): string {
-  const engineNames: Record<ImageEngine, string> = {
+export function getEngineDisplayName(engine: ImageEngine, customConnectors?: Array<{id: string; name: string}>): string {
+  if (customConnectors) {
+    const custom = customConnectors.find(c => c.id === engine)
+    if (custom) return custom.name
+  }
+  
+  const engineNames: Record<string, string> = {
     'pollinations-flux': 'Pollinations Flux Enhanced',
     'pollinations-turbo': 'Pollinations Flux Turbo',
     'pollinations-flux-realism': 'Pollinations Flux Realism',

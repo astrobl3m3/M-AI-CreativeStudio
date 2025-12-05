@@ -22,33 +22,51 @@ interface ImageDetailDialogProps {
 export function ImageDetailDialog({ image, open, onOpenChange }: ImageDetailDialogProps) {
   if (!image) return null
 
-  const handleDownload = () => {
-    if (image.url.startsWith('data:')) {
+  const handleDownload = async () => {
+    try {
+      if (image.url.startsWith('data:')) {
+        const link = document.createElement('a')
+        link.href = image.url
+        link.download = `generated-${image.id}.png`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        toast.success('Image downloaded')
+      } else {
+        const response = await fetch(image.url, {
+          mode: 'cors',
+        })
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch image')
+        }
+        
+        const blob = await response.blob()
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `generated-${image.id}.png`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+        toast.success('Image downloaded')
+      }
+    } catch (error) {
+      console.error('Download failed:', error)
+      
       const link = document.createElement('a')
       link.href = image.url
+      link.target = '_blank'
       link.download = `generated-${image.id}.png`
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
-    } else {
-      fetch(image.url)
-        .then(response => response.blob())
-        .then(blob => {
-          const url = window.URL.createObjectURL(blob)
-          const link = document.createElement('a')
-          link.href = url
-          link.download = `generated-${image.id}.png`
-          document.body.appendChild(link)
-          link.click()
-          document.body.removeChild(link)
-          window.URL.revokeObjectURL(url)
-        })
-        .catch(error => {
-          console.error('Download failed:', error)
-          toast.error('Failed to download image')
-        })
+      
+      toast.info('Image opened in new tab - right-click to save', {
+        description: 'Due to CORS restrictions, please save manually'
+      })
     }
-    toast.success('Image downloaded')
   }
 
   const handleOpen = () => {
