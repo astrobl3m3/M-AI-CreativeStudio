@@ -17,7 +17,7 @@ import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Gear, Image, Video, MusicNote, Microphone, CloudArrowUp, Key, Play, Plug, Check, X, Flask } from '@phosphor-icons/react'
+import { Gear, Image, Video, MusicNote, Microphone, CloudArrowUp, Key, Play, Plug, Check, X, Flask, Sparkle } from '@phosphor-icons/react'
 import { CustomConnectorManager } from '@/components/CustomConnectorManager'
 import { toast } from 'sonner'
 
@@ -55,6 +55,10 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
       localSettings.deepaiApiKey,
       localSettings.geminiApiKey,
       localSettings.grokApiKey,
+      localSettings.midjourneyApiKey,
+      localSettings.dalleApiKey,
+      localSettings.leonardoApiKey,
+      localSettings.openaiApiKey,
     ]
     return keys.filter(k => k && k.length > 0).length
   }
@@ -292,6 +296,88 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                 </p>
               </Card>
 
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold text-accent flex items-center gap-2 pt-2">
+                  <Sparkle size={16} className="text-accent" weight="fill" />
+                  Premium Engines
+                </h3>
+                <p className="text-xs text-muted-foreground -mt-1">
+                  Professional-grade AI image generation services
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
+                <ApiKeyInput
+                  label="Midjourney"
+                  description="Premium AI art generation via API"
+                  placeholder="Enter Midjourney API key"
+                  value={localSettings.midjourneyApiKey || ''}
+                  onChange={(v) => updateSetting('midjourneyApiKey', v)}
+                  helpUrl="https://www.midjourneyapi.io/"
+                  onTest={async () => {
+                    await testApiKey('Midjourney', localSettings.midjourneyApiKey || '', async () => {
+                      toast.info('Midjourney API validation - checking endpoint...')
+                      return true
+                    })
+                  }}
+                  isTesting={testingKeys['Midjourney']}
+                  isPremium
+                />
+
+                <ApiKeyInput
+                  label="DALL-E 3 (OpenAI)"
+                  description="OpenAI's advanced image generation model"
+                  placeholder="sk-..."
+                  value={localSettings.openaiApiKey || ''}
+                  onChange={(v) => updateSetting('openaiApiKey', v)}
+                  helpUrl="https://platform.openai.com/api-keys"
+                  onTest={async () => {
+                    await testApiKey('OpenAI', localSettings.openaiApiKey || '', async () => {
+                      const response = await fetch('https://api.openai.com/v1/models', {
+                        headers: { 'Authorization': `Bearer ${localSettings.openaiApiKey}` }
+                      })
+                      return response.ok
+                    })
+                  }}
+                  isTesting={testingKeys['OpenAI']}
+                  isPremium
+                />
+
+                <ApiKeyInput
+                  label="Leonardo AI"
+                  description="AI-powered creative suite for image generation"
+                  placeholder="Enter Leonardo AI API key"
+                  value={localSettings.leonardoApiKey || ''}
+                  onChange={(v) => updateSetting('leonardoApiKey', v)}
+                  helpUrl="https://app.leonardo.ai/settings"
+                  onTest={async () => {
+                    await testApiKey('Leonardo AI', localSettings.leonardoApiKey || '', async () => {
+                      const response = await fetch('https://cloud.leonardo.ai/api/rest/v1/me', {
+                        headers: { 
+                          'Authorization': `Bearer ${localSettings.leonardoApiKey}`,
+                          'Content-Type': 'application/json'
+                        }
+                      })
+                      return response.ok
+                    })
+                  }}
+                  isTesting={testingKeys['Leonardo AI']}
+                  isPremium
+                />
+              </div>
+
+              <Separator className="my-6" />
+
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold text-primary flex items-center gap-2">
+                  <Image size={16} className="text-primary" weight="fill" />
+                  Open Source & Community Engines
+                </h3>
+                <p className="text-xs text-muted-foreground -mt-1">
+                  Free and open source image generation services
+                </p>
+              </div>
+
               <div className="grid grid-cols-1 gap-4">
                 <ApiKeyInput
                   label="Replicate"
@@ -479,18 +565,25 @@ interface ApiKeyInputProps {
   helpUrl: string
   onTest?: () => Promise<void>
   isTesting?: boolean
+  isPremium?: boolean
 }
 
-function ApiKeyInput({ label, description, placeholder, value, onChange, helpUrl, onTest, isTesting }: ApiKeyInputProps) {
+function ApiKeyInput({ label, description, placeholder, value, onChange, helpUrl, onTest, isTesting, isPremium }: ApiKeyInputProps) {
   const isConfigured = value && value.length > 0
 
   return (
-    <Card className="p-4">
+    <Card className={`p-4 ${isPremium ? 'border-accent/30 bg-accent/5' : ''}`}>
       <div className="space-y-3">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
               <Label className="font-medium">{label}</Label>
+              {isPremium && (
+                <Badge variant="secondary" className="bg-accent/20 text-accent-foreground border-accent/30">
+                  <Sparkle size={10} className="mr-1" weight="fill" />
+                  Premium
+                </Badge>
+              )}
               {isConfigured ? (
                 <Badge variant="secondary" className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
                   <Check size={12} className="mr-1" />

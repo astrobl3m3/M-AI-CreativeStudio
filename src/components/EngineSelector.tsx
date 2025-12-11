@@ -7,7 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import { CaretDown, Engine, Trash } from '@phosphor-icons/react'
+import { CaretDown, Engine, Trash, Sparkle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
 interface EngineSelectorProps {
@@ -37,12 +37,18 @@ const AVAILABLE_ENGINES: ImageEngine[] = [
   'deepai-text2img',
 ]
 
+const PREMIUM_ENGINES: ImageEngine[] = [
+  'midjourney',
+  'dalle-3',
+  'leonardo-ai',
+]
+
 export function EngineSelector({ selectedEngines, onEnginesChange, customConnectors }: EngineSelectorProps) {
   const [open, setOpen] = useState(false)
   const [isClearing, setIsClearing] = useState(false)
 
   const imageConnectors = (customConnectors || []).filter(c => c.type === 'image')
-  const allEngines = [...AVAILABLE_ENGINES, ...imageConnectors.map(c => c.id)]
+  const allEngines = [...AVAILABLE_ENGINES, ...PREMIUM_ENGINES, ...imageConnectors.map(c => c.id)]
 
   const handleToggleEngine = (engine: ImageEngine) => {
     if (selectedEngines.includes(engine)) {
@@ -119,6 +125,9 @@ export function EngineSelector({ selectedEngines, onEnginesChange, customConnect
           </p>
         </div>
         <div className="p-2 max-h-[400px] overflow-y-auto">
+          <div className="px-3 py-1 mb-1">
+            <p className="text-xs font-medium text-primary">Free & Open Source</p>
+          </div>
           {AVAILABLE_ENGINES.map((engine) => (
             <div
               key={engine}
@@ -136,6 +145,35 @@ export function EngineSelector({ selectedEngines, onEnginesChange, customConnect
               >
                 {getDisplayName(engine)}
               </Label>
+            </div>
+          ))}
+          
+          <Separator className="my-2" />
+          <div className="px-3 py-1 mb-1">
+            <div className="flex items-center gap-1.5">
+              <Sparkle size={12} weight="fill" className="text-accent" />
+              <p className="text-xs font-medium text-accent">Premium Engines</p>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-0.5">Requires API keys in Settings</p>
+          </div>
+          {PREMIUM_ENGINES.map((engine) => (
+            <div
+              key={engine}
+              className="flex items-center space-x-3 rounded-md px-3 py-2.5 hover:bg-accent/50 transition-colors cursor-pointer bg-accent/5"
+              onClick={() => handleToggleEngine(engine)}
+            >
+              <Checkbox
+                id={engine}
+                checked={selectedEngines.includes(engine)}
+                onCheckedChange={() => handleToggleEngine(engine)}
+              />
+              <Label
+                htmlFor={engine}
+                className="flex-1 text-sm cursor-pointer"
+              >
+                {getDisplayName(engine)}
+              </Label>
+              <Sparkle size={12} weight="fill" className="text-accent" />
             </div>
           ))}
           

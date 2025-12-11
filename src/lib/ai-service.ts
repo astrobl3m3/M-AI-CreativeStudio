@@ -90,6 +90,15 @@ async function generateWithEngine(
       case 'deepai-text2img':
         return await generateWithDeepAI(prompt, settings)
       
+      case 'midjourney':
+        return await generateWithMidjourney(prompt, seed, settings)
+      
+      case 'dalle-3':
+        return await generateWithDALLE(prompt, settings)
+      
+      case 'leonardo-ai':
+        return await generateWithLeonardo(prompt, seed, settings)
+      
       default:
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&nofeed=true&cache=${cacheBust}`
     }
@@ -394,6 +403,151 @@ async function generateWithDeepAI(prompt: string, settings: AISettings): Promise
   } catch (error) {
     console.error('DeepAI error:', error)
     return generatePlaceholderImage('DeepAI', prompt, Math.random() * 1000000, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithMidjourney(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.midjourneyApiKey) {
+    return generatePlaceholderImage('Midjourney', prompt, seed, 1024, 1024, 'Add Midjourney API key in Settings → API Keys → Premium Engines')
+  }
+  
+  try {
+    const response = await fetch('https://api.midjourneyapi.io/v2/imagine', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.midjourneyApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        process_mode: 'fast',
+        aspect_ratio: '1:1'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Midjourney API failed')
+    
+    const result = await response.json()
+    
+    if (result.task_id) {
+      let attempts = 0
+      while (attempts < 60) {
+        await new Promise(resolve => setTimeout(resolve, 3000))
+        const statusResponse = await fetch(`https://api.midjourneyapi.io/v2/fetch/${result.task_id}`, {
+          headers: { 'Authorization': `Bearer ${settings.midjourneyApiKey}` }
+        })
+        const status = await statusResponse.json()
+        
+        if (status.status === 'completed' && status.result?.image_url) {
+          return status.result.image_url
+        }
+        if (status.status === 'failed') {
+          throw new Error('Generation failed')
+        }
+        attempts++
+      }
+      throw new Error('Generation timed out')
+    }
+    
+    throw new Error('No task ID returned')
+  } catch (error) {
+    console.error('Midjourney error:', error)
+    return generatePlaceholderImage('Midjourney', prompt, seed, 1024, 1024, 'API Error - Verify your Midjourney API key')
+  }
+}
+
+async function generateWithDALLE(prompt: string, settings: AISettings): Promise<string> {
+  if (!settings.openaiApiKey) {
+    return generatePlaceholderImage('DALL-E 3', prompt, Math.random() * 1000000, 1024, 1024, 'Add OpenAI API key in Settings → API Keys → Premium Engines')
+  }
+  
+  try {
+    const response = await fetch('https://api.openai.com/v1/images/generations', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.openaiApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'dall-e-3',
+        prompt,
+        n: 1,
+        size: '1024x1024',
+        quality: 'standard'
+      })
+    })
+    
+    if (!response.ok) {
+      const error = await response.json()
+      console.error('DALL-E error response:', error)
+      throw new Error(`DALL-E API failed: ${error.error?.message || response.statusText}`)
+    }
+    
+    const result = await response.json()
+    if (result.data && result.data[0] && result.data[0].url) {
+      return result.data[0].url
+    }
+    
+    throw new Error('No image URL in response')
+  } catch (error) {
+    console.error('DALL-E error:', error)
+    return generatePlaceholderImage('DALL-E 3', prompt, Math.random() * 1000000, 1024, 1024, 'API Error - Verify your OpenAI API key')
+  }
+}
+
+async function generateWithLeonardo(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.leonardoApiKey) {
+    return generatePlaceholderImage('Leonardo AI', prompt, seed, 1024, 1024, 'Add Leonardo AI API key in Settings → API Keys → Premium Engines')
+  }
+  
+  try {
+    const response = await fetch('https://cloud.leonardo.ai/api/rest/v1/generations', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.leonardoApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        num_images: 1,
+        width: 1024,
+        height: 1024,
+        modelId: '6bef9f1b-29cb-40c7-b9df-32b51c1f67d3',
+        sd_version: 'SDXL_1_0'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Leonardo API failed')
+    
+    const result = await response.json()
+    
+    if (result.sdGenerationJob?.generationId) {
+      const generationId = result.sdGenerationJob.generationId
+      
+      let attempts = 0
+      while (attempts < 60) {
+        await new Promise(resolve => setTimeout(resolve, 2000))
+        const statusResponse = await fetch(`https://cloud.leonardo.ai/api/rest/v1/generations/${generationId}`, {
+          headers: { 'Authorization': `Bearer ${settings.leonardoApiKey}` }
+        })
+        const status = await statusResponse.json()
+        
+        if (status.generations_by_pk?.status === 'COMPLETE' && 
+            status.generations_by_pk?.generated_images?.[0]?.url) {
+          return status.generations_by_pk.generated_images[0].url
+        }
+        if (status.generations_by_pk?.status === 'FAILED') {
+          throw new Error('Generation failed')
+        }
+        attempts++
+      }
+      throw new Error('Generation timed out')
+    }
+    
+    throw new Error('No generation ID returned')
+  } catch (error) {
+    console.error('Leonardo error:', error)
+    return generatePlaceholderImage('Leonardo AI', prompt, seed, 1024, 1024, 'API Error - Verify your Leonardo AI API key')
   }
 }
 
@@ -923,6 +1077,9 @@ export function getEngineDisplayName(engine: ImageEngine, customConnectors?: Arr
     'prodia-sdxl': 'Prodia SDXL',
     'prodia-sd15': 'Prodia SD 1.5',
     'deepai-text2img': 'DeepAI Text2Img',
+    'midjourney': 'Midjourney',
+    'dalle-3': 'DALL-E 3',
+    'leonardo-ai': 'Leonardo AI',
   }
   
   return engineNames[engine] || engine

@@ -137,6 +137,9 @@ export type ImageEngine =
   | 'prodia-sdxl'
   | 'prodia-sd15'
   | 'deepai-text2img'
+  | 'midjourney'
+  | 'dalle-3'
+  | 'leonardo-ai'
   | string
 
 export type VideoEngine = 
@@ -184,4 +187,8 @@ export interface AISettings {
   segmindApiKey?: string
   prodiaApiKey?: string
   deepaiApiKey?: string
+  midjourneyApiKey?: string
+  dalleApiKey?: string
+  leonardoApiKey?: string
+  openaiApiKey?: string
 }
