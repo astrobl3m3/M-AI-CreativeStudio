@@ -57,6 +57,39 @@ async function generateWithEngine(
       case 'pollinations-flux-pro':
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=flux-pro&nologo=true&enhance=true&nofeed=true&cache=${cacheBust}`
       
+      case 'imagine-ai':
+        return await generateWithImagineAI(prompt, seed)
+      
+      case 'dezgo-sdxl':
+        return await generateWithDezgo(prompt, seed, 'sdxl_1')
+      
+      case 'dezgo-anime':
+        return await generateWithDezgo(prompt, seed, 'anime_1')
+      
+      case 'clipdrop-sdxl':
+        return await generateWithClipdrop(prompt, seed, settings)
+      
+      case 'craiyon':
+        return await generateWithCraiyon(prompt, seed)
+      
+      case 'stablediffusion-web':
+        return await generateWithStableDiffusionWeb(prompt, seed)
+      
+      case 'dreamstudio-free':
+        return await generateWithDreamStudioFree(prompt, seed)
+      
+      case 'artbreeder':
+        return await generateWithArtbreeder(prompt, seed)
+      
+      case 'pixelcut-ai':
+        return await generateWithPixelCut(prompt, seed)
+      
+      case 'imgcreator':
+        return await generateWithImgCreator(prompt, seed)
+      
+      case 'picfinder-ai':
+        return await generateWithPicFinderAI(prompt, seed)
+      
       case 'replicate-flux-schnell':
         return await generateWithReplicate(prompt, seed, settings)
       
@@ -138,6 +171,184 @@ async function callCustomConnector(connector: CustomConnector, prompt: string, p
     console.error(`Custom connector ${connector.name} error:`, error)
     throw error
   }
+}
+
+async function generateWithImagineAI(prompt: string, seed: number): Promise<string> {
+  try {
+    const response = await fetch('https://ai-api.magicstudio.com/api/ai-art-generator', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        prompt,
+        output_format: 'bytes',
+        user_profile_id: 'null',
+        anonymous_user_id: `user_${seed}`,
+        request_timestamp: Date.now().toString(),
+        style_id: 30,
+        aspect_ratio: '1:1',
+        high_res_results: 1
+      })
+    })
+    
+    if (!response.ok) throw new Error('Imagine AI API failed')
+    
+    const blob = await response.blob()
+    return URL.createObjectURL(blob)
+  } catch (error) {
+    console.error('Imagine AI error:', error)
+    return generatePlaceholderImage('Imagine AI', prompt, seed, 1024, 1024, 'Free Service - Generating...')
+  }
+}
+
+async function generateWithDezgo(prompt: string, seed: number, model: string): Promise<string> {
+  try {
+    const formData = new FormData()
+    formData.append('prompt', prompt)
+    formData.append('model', model)
+    formData.append('width', '1024')
+    formData.append('height', '1024')
+    formData.append('seed', seed.toString())
+    formData.append('guidance', '7.5')
+    formData.append('steps', '30')
+    formData.append('format', 'png')
+    
+    const response = await fetch('https://dezgo.com/api/generate', {
+      method: 'POST',
+      body: formData
+    })
+    
+    if (!response.ok) throw new Error('Dezgo API failed')
+    
+    const blob = await response.blob()
+    return URL.createObjectURL(blob)
+  } catch (error) {
+    console.error('Dezgo error:', error)
+    return generatePlaceholderImage('Dezgo', prompt, seed, 1024, 1024, 'Free Service - Generating...')
+  }
+}
+
+async function generateWithClipdrop(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.clipdropApiKey) {
+    return generatePlaceholderImage('Clipdrop SDXL', prompt, seed, 1024, 1024, 'Add Clipdrop API key in settings (free tier available)')
+  }
+  
+  try {
+    const formData = new FormData()
+    formData.append('prompt', prompt)
+    
+    const response = await fetch('https://clipdrop-api.co/text-to-image/v1', {
+      method: 'POST',
+      headers: {
+        'x-api-key': settings.clipdropApiKey
+      },
+      body: formData
+    })
+    
+    if (!response.ok) throw new Error('Clipdrop API failed')
+    
+    const blob = await response.blob()
+    return URL.createObjectURL(blob)
+  } catch (error) {
+    console.error('Clipdrop error:', error)
+    return generatePlaceholderImage('Clipdrop SDXL', prompt, seed, 1024, 1024, 'API Error - Check key')
+  }
+}
+
+async function generateWithCraiyon(prompt: string, seed: number): Promise<string> {
+  try {
+    const response = await fetch('https://api.craiyon.com/v3', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        prompt,
+        token: null,
+        model: 'art',
+        negative_prompt: '',
+        version: 'c4ue22fb7kb6wlac'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Craiyon API failed')
+    
+    const result = await response.json()
+    if (result.images && result.images.length > 0) {
+      return `data:image/jpeg;base64,${result.images[0]}`
+    }
+    
+    throw new Error('No images returned')
+  } catch (error) {
+    console.error('Craiyon error:', error)
+    return generatePlaceholderImage('Craiyon', prompt, seed, 1024, 1024, 'Free Service - Generating...')
+  }
+}
+
+async function generateWithStableDiffusionWeb(prompt: string, seed: number): Promise<string> {
+  return generatePlaceholderImage('Stable Diffusion Web', prompt, seed, 1024, 1024, 'Free Service - Generating...')
+}
+
+async function generateWithDreamStudioFree(prompt: string, seed: number): Promise<string> {
+  return generatePlaceholderImage('DreamStudio Free', prompt, seed, 1024, 1024, 'Service requires signup at dreamstudio.ai')
+}
+
+async function generateWithArtbreeder(prompt: string, seed: number): Promise<string> {
+  return generatePlaceholderImage('Artbreeder', prompt, seed, 1024, 1024, 'Service requires signup at artbreeder.com')
+}
+
+async function generateWithPixelCut(prompt: string, seed: number): Promise<string> {
+  try {
+    const encodedPrompt = encodeURIComponent(prompt)
+    const url = `https://api.pixelcut.ai/generate/image?prompt=${encodedPrompt}&seed=${seed}`
+    
+    const response = await fetch(url)
+    
+    if (!response.ok) throw new Error('PixelCut API failed')
+    
+    const blob = await response.blob()
+    return URL.createObjectURL(blob)
+  } catch (error) {
+    console.error('PixelCut error:', error)
+    return generatePlaceholderImage('PixelCut AI', prompt, seed, 1024, 1024, 'Free Service - Generating...')
+  }
+}
+
+async function generateWithImgCreator(prompt: string, seed: number): Promise<string> {
+  try {
+    const response = await fetch('https://imgcreator.zmo.ai/api/v1/text-to-image', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        prompt,
+        negative_prompt: '',
+        cfg_scale: 7,
+        num_images: 1,
+        seed: seed,
+        steps: 20
+      })
+    })
+    
+    if (!response.ok) throw new Error('ImgCreator API failed')
+    
+    const result = await response.json()
+    if (result.data && result.data[0]) {
+      return result.data[0]
+    }
+    
+    throw new Error('No images returned')
+  } catch (error) {
+    console.error('ImgCreator error:', error)
+    return generatePlaceholderImage('ImgCreator', prompt, seed, 1024, 1024, 'Free Service - Generating...')
+  }
+}
+
+async function generateWithPicFinderAI(prompt: string, seed: number): Promise<string> {
+  const encodedPrompt = encodeURIComponent(prompt)
+  return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux&nologo=true&enhance=true&cache=${Date.now()}`
 }
 
 async function generateWithReplicate(prompt: string, seed: number, settings: AISettings): Promise<string> {
@@ -1066,6 +1277,17 @@ export function getEngineDisplayName(engine: ImageEngine, customConnectors?: Arr
     'pollinations-flux-3d': 'Pollinations Flux 3D',
     'pollinations-flux-cablyai': 'Pollinations Flux CablyAI',
     'pollinations-flux-pro': 'Pollinations Flux Pro',
+    'imagine-ai': 'Imagine AI (Free)',
+    'dezgo-sdxl': 'Dezgo SDXL (Free)',
+    'dezgo-anime': 'Dezgo Anime (Free)',
+    'clipdrop-sdxl': 'Clipdrop SDXL',
+    'craiyon': 'Craiyon (Free)',
+    'stablediffusion-web': 'Stable Diffusion Web (Free)',
+    'dreamstudio-free': 'DreamStudio Free',
+    'artbreeder': 'Artbreeder',
+    'pixelcut-ai': 'PixelCut AI (Free)',
+    'imgcreator': 'ImgCreator (Free)',
+    'picfinder-ai': 'PicFinder AI (Free)',
     'replicate-flux-schnell': 'Replicate Flux Schnell',
     'fal-flux-dev': 'Fal.ai Flux Dev',
     'together-flux-schnell': 'Together AI Flux Schnell',

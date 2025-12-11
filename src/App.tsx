@@ -37,7 +37,7 @@ function App() {
     musicModel: 'lyria',
     speechModel: 'chirp-3-hd',
     animationModel: 'grok-animation',
-    activeEngines: ['pollinations-flux', 'huggingface-sdxl', 'stability-sd3'],
+    activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
     useVertexAI: false,
   })
   
@@ -124,7 +124,7 @@ function App() {
           musicModel: 'lyria',
           speechModel: 'chirp-3-hd',
           animationModel: 'grok-animation',
-          activeEngines: ['pollinations-flux', 'huggingface-sdxl', 'stability-sd3'],
+          activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
           useVertexAI: false,
         })
         
@@ -155,7 +155,7 @@ function App() {
             musicModel: 'lyria',
             speechModel: 'chirp-3-hd',
             animationModel: 'grok-animation',
-            activeEngines: ['pollinations-flux', 'huggingface-sdxl', 'stability-sd3'],
+            activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
             useVertexAI: false,
           }
         )
@@ -190,7 +190,7 @@ function App() {
         musicModel: 'lyria',
         speechModel: 'chirp-3-hd',
         animationModel: 'grok-animation',
-        activeEngines: ['pollinations-flux', 'huggingface-sdxl', 'stability-sd3'],
+        activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
         useVertexAI: false,
       })
       
@@ -224,7 +224,7 @@ function App() {
         musicModel: 'lyria',
         speechModel: 'chirp-3-hd',
         animationModel: 'grok-animation',
-        activeEngines: ['pollinations-flux', 'huggingface-sdxl', 'stability-sd3'],
+        activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
         useVertexAI: false,
       })
       
@@ -258,7 +258,7 @@ function App() {
         musicModel: 'lyria',
         speechModel: 'chirp-3-hd',
         animationModel: 'grok-animation',
-        activeEngines: ['pollinations-flux', 'huggingface-sdxl', 'stability-sd3'],
+        activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
         useVertexAI: false,
       })
       
@@ -370,7 +370,7 @@ function App() {
               mode={generationMode}
               onModeChange={setGenerationMode}
               selectedCharacter={selectedCharacter}
-              activeEngines={settings?.activeEngines || ['pollinations-flux', 'huggingface-sdxl', 'stability-sd3']}
+              activeEngines={settings?.activeEngines || ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon']}
               onEnginesChange={(engines) => {
                 setSettings((current) => ({
                   ...(current || {
@@ -379,7 +379,7 @@ function App() {
                     musicModel: 'lyria',
                     speechModel: 'chirp-3-hd',
                     animationModel: 'grok-animation',
-                    activeEngines: ['pollinations-flux', 'huggingface-sdxl', 'stability-sd3'],
+                    activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
                     useVertexAI: false,
                   }),
                   activeEngines: engines
@@ -431,7 +431,7 @@ function App() {
           musicModel: 'lyria',
           speechModel: 'chirp-3-hd',
           animationModel: 'grok-animation',
-          activeEngines: ['pollinations-flux', 'huggingface-sdxl', 'stability-sd3'],
+          activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
           useVertexAI: false,
         }}
         onSave={setSettings}
@@ -446,7 +446,7 @@ function App() {
           musicModel: 'lyria',
           speechModel: 'chirp-3-hd',
           animationModel: 'grok-animation',
-          activeEngines: ['pollinations-flux', 'huggingface-sdxl', 'stability-sd3'],
+          activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
           useVertexAI: false,
         }}
       />

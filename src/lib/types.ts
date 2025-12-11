@@ -126,6 +126,17 @@ export type ImageEngine =
   | 'pollinations-flux-3d'
   | 'pollinations-flux-cablyai'
   | 'pollinations-flux-pro'
+  | 'imagine-ai'
+  | 'dezgo-sdxl'
+  | 'dezgo-anime'
+  | 'clipdrop-sdxl'
+  | 'craiyon'
+  | 'stablediffusion-web'
+  | 'dreamstudio-free'
+  | 'artbreeder'
+  | 'pixelcut-ai'
+  | 'imgcreator'
+  | 'picfinder-ai'
   | 'replicate-flux-schnell'
   | 'fal-flux-dev'
   | 'together-flux-schnell'
@@ -191,4 +202,5 @@ export interface AISettings {
   dalleApiKey?: string
   leonardoApiKey?: string
   openaiApiKey?: string
+  clipdropApiKey?: string
 }
