@@ -16,7 +16,8 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { Gear, Image, Video, MusicNote, Microphone, CloudArrowUp, Key, Play, Plug } from '@phosphor-icons/react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Gear, Image, Video, MusicNote, Microphone, CloudArrowUp, Key, Play, Plug, Check, X } from '@phosphor-icons/react'
 import { CustomConnectorManager } from '@/components/CustomConnectorManager'
 import { toast } from 'sonner'
 
@@ -29,6 +30,7 @@ interface SettingsDialogProps {
 
 export function SettingsDialog({ open, onOpenChange, settings, onSave }: SettingsDialogProps) {
   const [localSettings, setLocalSettings] = useState<AISettings>(settings)
+  const [activeTab, setActiveTab] = useState('models')
 
   const handleSave = () => {
     onSave(localSettings)
@@ -40,401 +42,335 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
     setLocalSettings(prev => ({ ...prev, [key]: value }))
   }
 
+  const getApiKeyCount = () => {
+    const keys = [
+      localSettings.replicateApiKey,
+      localSettings.falApiKey,
+      localSettings.togetherApiKey,
+      localSettings.huggingfaceApiKey,
+      localSettings.stabilityApiKey,
+      localSettings.segmindApiKey,
+      localSettings.prodiaApiKey,
+      localSettings.deepaiApiKey,
+      localSettings.geminiApiKey,
+      localSettings.grokApiKey,
+    ]
+    return keys.filter(k => k && k.length > 0).length
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[85vh] overflow-hidden flex flex-col">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <Gear size={24} className="text-primary" weight="fill" />
-            <DialogTitle>AI Model Settings</DialogTitle>
+            <DialogTitle>AI Model Settings & Configuration</DialogTitle>
           </div>
           <DialogDescription>
-            Configure AI models, engines, and API connections for content generation
+            Configure AI models, API keys, and custom connectors for content generation
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
-          <Card className="p-4 bg-accent/5 border-accent/20">
-            <div className="flex items-start gap-3">
-              <CloudArrowUp size={24} className="text-accent flex-shrink-0 mt-1" weight="fill" />
-              <div>
-                <h3 className="font-medium mb-1">Vertex AI Integration</h3>
-                <p className="text-sm text-muted-foreground mb-3">
-                  Connect to Google Cloud Vertex AI for production-grade generative AI models
-                </p>
-                <div className="flex items-center gap-3">
-                  <Switch
-                    id="vertex-ai"
-                    checked={localSettings.useVertexAI}
-                    onCheckedChange={(checked) => updateSetting('useVertexAI', checked)}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="models" className="gap-2">
+              <Gear size={16} weight="fill" />
+              Models
+            </TabsTrigger>
+            <TabsTrigger value="api-keys" className="gap-2">
+              <Key size={16} weight="fill" />
+              API Keys
+              {getApiKeyCount() > 0 && (
+                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">
+                  {getApiKeyCount()}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="connectors" className="gap-2">
+              <Plug size={16} weight="fill" />
+              Custom
+              {(localSettings.customConnectors?.length || 0) > 0 && (
+                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">
+                  {localSettings.customConnectors?.length}
+                </Badge>
+              )}
+            </TabsTrigger>
+          </TabsList>
+
+          <div className="flex-1 overflow-y-auto py-4">
+            <TabsContent value="models" className="space-y-6 mt-0">
+              <Card className="p-4 bg-accent/5 border-accent/20">
+                <div className="flex items-start gap-3">
+                  <CloudArrowUp size={24} className="text-accent flex-shrink-0 mt-1" weight="fill" />
+                  <div>
+                    <h3 className="font-medium mb-1">Vertex AI Integration</h3>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      Connect to Google Cloud Vertex AI for production-grade generative AI models
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <Switch
+                        id="vertex-ai"
+                        checked={localSettings.useVertexAI}
+                        onCheckedChange={(checked) => updateSetting('useVertexAI', checked)}
+                      />
+                      <Label htmlFor="vertex-ai" className="cursor-pointer">
+                        Enable Vertex AI
+                      </Label>
+                      {localSettings.useVertexAI && (
+                        <Badge variant="secondary" className="bg-accent/20 text-accent-foreground">
+                          Active
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </Card>
+
+              {localSettings.useVertexAI && (
+                <div className="space-y-2">
+                  <Label htmlFor="vertex-project">Vertex AI Project ID</Label>
+                  <Input
+                    id="vertex-project"
+                    type="text"
+                    placeholder="your-gcp-project-id"
+                    value={localSettings.vertexProjectId || ''}
+                    onChange={(e) => updateSetting('vertexProjectId', e.target.value)}
                   />
-                  <Label htmlFor="vertex-ai" className="cursor-pointer">
-                    Enable Vertex AI
-                  </Label>
-                  {localSettings.useVertexAI && (
-                    <Badge variant="secondary" className="bg-accent/20 text-accent-foreground">
-                      Active
-                    </Badge>
-                  )}
+                  <p className="text-xs text-muted-foreground">
+                    Your Google Cloud Platform project ID for Vertex AI
+                  </p>
+                </div>
+              )}
+
+              <Separator />
+
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <Image size={20} className="text-primary" weight="fill" />
+                  <h3 className="font-semibold">Image Generation Model</h3>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="image-model">Active Model</Label>
+                  <Select 
+                    value={localSettings.imageModel} 
+                    onValueChange={(value: ImageModel) => updateSetting('imageModel', value)}
+                  >
+                    <SelectTrigger id="image-model">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="imagen-3">Imagen 3 - Google's advanced image model</SelectItem>
+                      <SelectItem value="imagen-4">Imagen 4 - Latest generation (Beta)</SelectItem>
+                      <SelectItem value="gemini-2.5-flash">Gemini 2.5 Flash - Fast, multimodal</SelectItem>
+                      <SelectItem value="flux-1.1-pro">Flux 1.1 Pro - High-quality open model</SelectItem>
+                      <SelectItem value="flux-schnell">Flux Schnell - Fast generation</SelectItem>
+                      <SelectItem value="stable-diffusion-3">Stable Diffusion 3 - Community favorite</SelectItem>
+                      <SelectItem value="virtual-try-on">Virtual Try-On - Fashion visualization</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
-            </div>
-          </Card>
 
-          {localSettings.useVertexAI && (
-            <div className="space-y-2">
-              <Label htmlFor="vertex-project">Vertex AI Project ID</Label>
-              <Input
-                id="vertex-project"
-                type="text"
-                placeholder="your-gcp-project-id"
-                value={localSettings.vertexProjectId || ''}
-                onChange={(e) => updateSetting('vertexProjectId', e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">
-                Your Google Cloud Platform project ID for Vertex AI
-              </p>
-            </div>
-          )}
+              <Separator />
 
-          <Separator />
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Image size={20} className="text-primary" weight="fill" />
-              <h3 className="font-semibold">Image Generation Model</h3>
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="image-model">Active Model</Label>
-              <Select 
-                value={localSettings.imageModel} 
-                onValueChange={(value: ImageModel) => updateSetting('imageModel', value)}
-              >
-                <SelectTrigger id="image-model">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="imagen-3">
-                    <div className="flex flex-col items-start">
-                      <span>Imagen 3</span>
-                      <span className="text-xs text-muted-foreground">Google's advanced image model</span>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="imagen-4">
-                    <div className="flex flex-col items-start">
-                      <span>Imagen 4</span>
-                      <span className="text-xs text-muted-foreground">Latest generation (Beta)</span>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="gemini-2.5-flash">
-                    <div className="flex flex-col items-start">
-                      <span>Gemini 2.5 Flash</span>
-                      <span className="text-xs text-muted-foreground">Fast, multimodal generation</span>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="flux-1.1-pro">
-                    <div className="flex flex-col items-start">
-                      <span>Flux 1.1 Pro</span>
-                      <span className="text-xs text-muted-foreground">High-quality open model</span>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="flux-schnell">
-                    <div className="flex flex-col items-start">
-                      <span>Flux Schnell</span>
-                      <span className="text-xs text-muted-foreground">Fast generation</span>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="stable-diffusion-3">
-                    <div className="flex flex-col items-start">
-                      <span>Stable Diffusion 3</span>
-                      <span className="text-xs text-muted-foreground">Community favorite</span>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="virtual-try-on">
-                    <div className="flex flex-col items-start">
-                      <span>Virtual Try-On</span>
-                      <span className="text-xs text-muted-foreground">Fashion & product visualization</span>
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span>Currently using:</span>
-                <Badge variant="outline">{getModelDisplayName(localSettings.imageModel)}</Badge>
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <Video size={20} className="text-primary" weight="fill" />
+                  <h3 className="font-semibold">Video Generation Model</h3>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="video-model">Active Model</Label>
+                  <Select 
+                    value={localSettings.videoModel} 
+                    onValueChange={(value: VideoModel) => updateSetting('videoModel', value)}
+                  >
+                    <SelectTrigger id="video-model">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="veo-2">Veo 2 - High-quality video generation</SelectItem>
+                      <SelectItem value="veo-3">Veo 3 - Next-gen video (Beta)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <Separator />
+              <Separator />
 
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Video size={20} className="text-primary" weight="fill" />
-              <h3 className="font-semibold">Video Generation Model</h3>
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="video-model">Active Model</Label>
-              <Select 
-                value={localSettings.videoModel} 
-                onValueChange={(value: VideoModel) => updateSetting('videoModel', value)}
-              >
-                <SelectTrigger id="video-model">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="veo-2">
-                    <div className="flex flex-col items-start">
-                      <span>Veo 2</span>
-                      <span className="text-xs text-muted-foreground">High-quality video generation</span>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="veo-3">
-                    <div className="flex flex-col items-start">
-                      <span>Veo 3</span>
-                      <span className="text-xs text-muted-foreground">Next-gen video (Beta)</span>
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span>Currently using:</span>
-                <Badge variant="outline">{getModelDisplayName(localSettings.videoModel)}</Badge>
+              <div className="grid grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 mb-2">
+                    <MusicNote size={18} className="text-primary" weight="fill" />
+                    <Label className="font-semibold">Music</Label>
+                  </div>
+                  <Select 
+                    value={localSettings.musicModel} 
+                    onValueChange={(value: MusicModel) => updateSetting('musicModel', value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="lyria">Lyria</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Microphone size={18} className="text-primary" weight="fill" />
+                    <Label className="font-semibold">Speech</Label>
+                  </div>
+                  <Select 
+                    value={localSettings.speechModel} 
+                    onValueChange={(value: SpeechModel) => updateSetting('speechModel', value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="chirp-3-hd">Chirp 3 HD</SelectItem>
+                      <SelectItem value="gemini-tts">Gemini TTS</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Play size={18} className="text-primary" weight="fill" />
+                    <Label className="font-semibold">Animation</Label>
+                  </div>
+                  <Select 
+                    value={localSettings.animationModel} 
+                    onValueChange={(value: AnimationModel) => updateSetting('animationModel', value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="grok-animation">Grok Animation</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-            </div>
-          </div>
+            </TabsContent>
 
-          <Separator />
+            <TabsContent value="api-keys" className="space-y-4 mt-0">
+              <Card className="p-4 bg-primary/5 border-primary/20">
+                <h3 className="font-medium mb-2 flex items-center gap-2">
+                  <Key size={20} className="text-primary" weight="fill" />
+                  API Key Configuration
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Add API keys to enable premium AI engines. Without these keys, engines will generate placeholder images with instructions.
+                </p>
+              </Card>
 
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <MusicNote size={20} className="text-primary" weight="fill" />
-              <h3 className="font-semibold">Music Generation Model</h3>
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="music-model">Active Model</Label>
-              <Select 
-                value={localSettings.musicModel} 
-                onValueChange={(value: MusicModel) => updateSetting('musicModel', value)}
-              >
-                <SelectTrigger id="music-model">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="lyria">
-                    <div className="flex flex-col items-start">
-                      <span>Lyria</span>
-                      <span className="text-xs text-muted-foreground">Google DeepMind's music AI</span>
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <Separator />
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Microphone size={20} className="text-primary" weight="fill" />
-              <h3 className="font-semibold">Speech Generation Model</h3>
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="speech-model">Active Model</Label>
-              <Select 
-                value={localSettings.speechModel} 
-                onValueChange={(value: SpeechModel) => updateSetting('speechModel', value)}
-              >
-                <SelectTrigger id="speech-model">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="chirp-3-hd">
-                    <div className="flex flex-col items-start">
-                      <span>Chirp 3 HD</span>
-                      <span className="text-xs text-muted-foreground">High-fidelity voice synthesis</span>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="gemini-tts">
-                    <div className="flex flex-col items-start">
-                      <span>Gemini TTS</span>
-                      <span className="text-xs text-muted-foreground">Gemini text-to-speech</span>
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <Separator />
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Play size={20} className="text-primary" weight="fill" />
-              <h3 className="font-semibold">Animation Model</h3>
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="animation-model">Active Model</Label>
-              <Select 
-                value={localSettings.animationModel} 
-                onValueChange={(value: AnimationModel) => updateSetting('animationModel', value)}
-              >
-                <SelectTrigger id="animation-model">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="grok-animation">
-                    <div className="flex flex-col items-start">
-                      <span>Grok Animation</span>
-                      <span className="text-xs text-muted-foreground">Image-to-video animation</span>
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <Separator />
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Key size={20} className="text-primary" weight="fill" />
-              <h3 className="font-semibold">API Keys</h3>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Add API keys to enable additional image generation engines
-            </p>
-
-            <div className="grid grid-cols-1 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="replicate-key">Replicate API Key</Label>
-                <Input
-                  id="replicate-key"
-                  type="password"
+              <div className="grid grid-cols-1 gap-4">
+                <ApiKeyInput
+                  label="Replicate"
+                  description="For Flux Schnell and video models"
                   placeholder="r8_..."
                   value={localSettings.replicateApiKey || ''}
-                  onChange={(e) => updateSetting('replicateApiKey', e.target.value)}
+                  onChange={(v) => updateSetting('replicateApiKey', v)}
+                  helpUrl="https://replicate.com/account/api-tokens"
                 />
-              </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="fal-key">Fal.ai API Key</Label>
-                <Input
-                  id="fal-key"
-                  type="password"
-                  placeholder="Enter Fal.ai API key"
-                  value={localSettings.falApiKey || ''}
-                  onChange={(e) => updateSetting('falApiKey', e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="together-key">Together AI API Key</Label>
-                <Input
-                  id="together-key"
-                  type="password"
-                  placeholder="Enter Together AI API key"
-                  value={localSettings.togetherApiKey || ''}
-                  onChange={(e) => updateSetting('togetherApiKey', e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="huggingface-key">Hugging Face API Key</Label>
-                <Input
-                  id="huggingface-key"
-                  type="password"
-                  placeholder="hf_..."
-                  value={localSettings.huggingfaceApiKey || ''}
-                  onChange={(e) => updateSetting('huggingfaceApiKey', e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="stability-key">Stability AI API Key</Label>
-                <Input
-                  id="stability-key"
-                  type="password"
+                <ApiKeyInput
+                  label="Stability AI"
+                  description="For Stable Diffusion 3"
                   placeholder="sk-..."
                   value={localSettings.stabilityApiKey || ''}
-                  onChange={(e) => updateSetting('stabilityApiKey', e.target.value)}
+                  onChange={(v) => updateSetting('stabilityApiKey', v)}
+                  helpUrl="https://platform.stability.ai/account/keys"
                 />
-              </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="segmind-key">Segmind API Key</Label>
-                <Input
-                  id="segmind-key"
-                  type="password"
+                <ApiKeyInput
+                  label="Fal.ai"
+                  description="For Flux Dev model"
+                  placeholder="Enter Fal.ai API key"
+                  value={localSettings.falApiKey || ''}
+                  onChange={(v) => updateSetting('falApiKey', v)}
+                  helpUrl="https://fal.ai/dashboard/keys"
+                />
+
+                <ApiKeyInput
+                  label="Together AI"
+                  description="For Flux Schnell fast inference"
+                  placeholder="Enter Together AI API key"
+                  value={localSettings.togetherApiKey || ''}
+                  onChange={(v) => updateSetting('togetherApiKey', v)}
+                  helpUrl="https://api.together.xyz/settings/api-keys"
+                />
+
+                <ApiKeyInput
+                  label="Hugging Face"
+                  description="For SDXL and Playground models"
+                  placeholder="hf_..."
+                  value={localSettings.huggingfaceApiKey || ''}
+                  onChange={(v) => updateSetting('huggingfaceApiKey', v)}
+                  helpUrl="https://huggingface.co/settings/tokens"
+                />
+
+                <ApiKeyInput
+                  label="Segmind"
+                  description="For SDXL and SSD-1B models"
                   placeholder="Enter Segmind API key"
                   value={localSettings.segmindApiKey || ''}
-                  onChange={(e) => updateSetting('segmindApiKey', e.target.value)}
+                  onChange={(v) => updateSetting('segmindApiKey', v)}
+                  helpUrl="https://www.segmind.com/docs"
                 />
-              </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="prodia-key">Prodia API Key</Label>
-                <Input
-                  id="prodia-key"
-                  type="password"
+                <ApiKeyInput
+                  label="Prodia"
+                  description="For SDXL and SD 1.5 models"
                   placeholder="Enter Prodia API key"
                   value={localSettings.prodiaApiKey || ''}
-                  onChange={(e) => updateSetting('prodiaApiKey', e.target.value)}
+                  onChange={(v) => updateSetting('prodiaApiKey', v)}
+                  helpUrl="https://app.prodia.com/api"
                 />
-              </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="deepai-key">DeepAI API Key</Label>
-                <Input
-                  id="deepai-key"
-                  type="password"
+                <ApiKeyInput
+                  label="DeepAI"
+                  description="For Text2Img generation"
                   placeholder="Enter DeepAI API key"
                   value={localSettings.deepaiApiKey || ''}
-                  onChange={(e) => updateSetting('deepaiApiKey', e.target.value)}
+                  onChange={(v) => updateSetting('deepaiApiKey', v)}
+                  helpUrl="https://deepai.org/dashboard/profile"
                 />
-              </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="gemini-key">Gemini API Key</Label>
-                <Input
-                  id="gemini-key"
-                  type="password"
-                  placeholder="Enter your Gemini API key"
+                <Separator />
+
+                <ApiKeyInput
+                  label="Gemini"
+                  description="For Gemini TTS and multimodal AI"
+                  placeholder="Enter Gemini API key"
                   value={localSettings.geminiApiKey || ''}
-                  onChange={(e) => updateSetting('geminiApiKey', e.target.value)}
+                  onChange={(v) => updateSetting('geminiApiKey', v)}
+                  helpUrl="https://makersuite.google.com/app/apikey"
                 />
-              </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="grok-key">Grok API Key</Label>
-                <Input
-                  id="grok-key"
-                  type="password"
-                  placeholder="Enter your Grok API key"
+                <ApiKeyInput
+                  label="Grok (xAI)"
+                  description="For image animation capabilities"
+                  placeholder="Enter Grok API key"
                   value={localSettings.grokApiKey || ''}
-                  onChange={(e) => updateSetting('grokApiKey', e.target.value)}
+                  onChange={(v) => updateSetting('grokApiKey', v)}
+                  helpUrl="https://x.ai/api"
                 />
               </div>
-            </div>
-          </div>
+            </TabsContent>
 
-          <Separator />
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Plug size={20} className="text-primary" weight="fill" />
-              <h3 className="font-semibold">Custom Connectors</h3>
-            </div>
-            <CustomConnectorManager
-              connectors={localSettings.customConnectors || []}
-              onConnectorsChange={(connectors) => updateSetting('customConnectors', connectors)}
-            />
+            <TabsContent value="connectors" className="mt-0">
+              <CustomConnectorManager
+                connectors={localSettings.customConnectors || []}
+                onConnectorsChange={(connectors) => updateSetting('customConnectors', connectors)}
+              />
+            </TabsContent>
           </div>
-        </div>
+        </Tabs>
 
         <div className="flex justify-end gap-3 pt-4 border-t">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
@@ -446,5 +382,59 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
         </div>
       </DialogContent>
     </Dialog>
+  )
+}
+
+interface ApiKeyInputProps {
+  label: string
+  description: string
+  placeholder: string
+  value: string
+  onChange: (value: string) => void
+  helpUrl: string
+}
+
+function ApiKeyInput({ label, description, placeholder, value, onChange, helpUrl }: ApiKeyInputProps) {
+  const isConfigured = value && value.length > 0
+
+  return (
+    <Card className="p-4">
+      <div className="space-y-3">
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-1">
+              <Label className="font-medium">{label}</Label>
+              {isConfigured ? (
+                <Badge variant="secondary" className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
+                  <Check size={12} className="mr-1" />
+                  Configured
+                </Badge>
+              ) : (
+                <Badge variant="secondary" className="bg-muted/50 text-muted-foreground">
+                  <X size={12} className="mr-1" />
+                  Not Set
+                </Badge>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">{description}</p>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => window.open(helpUrl, '_blank')}
+          >
+            Get Key →
+          </Button>
+        </div>
+        <Input
+          type="password"
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="font-mono text-sm"
+        />
+      </div>
+    </Card>
   )
 }
