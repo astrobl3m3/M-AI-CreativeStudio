@@ -6,13 +6,48 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Plus, Trash, Pencil, Check, X } from '@phosphor-icons/react'
+import { Plus, Trash, Pencil, Check, X, Lightning } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
 interface CustomConnectorManagerProps {
   connectors: CustomConnector[]
   onConnectorsChange: (connectors: CustomConnector[]) => void
 }
+
+const PRESET_CONNECTORS = [
+  {
+    name: 'Midjourney (via GoAPI)',
+    type: 'image' as const,
+    endpoint: 'https://api.goapi.ai/mj/v2/imagine',
+    method: 'POST' as const,
+    description: 'Midjourney image generation via GoAPI proxy',
+    requiresApiKey: true
+  },
+  {
+    name: 'DALL-E 3 (OpenAI)',
+    type: 'image' as const,
+    endpoint: 'https://api.openai.com/v1/images/generations',
+    method: 'POST' as const,
+    description: 'OpenAI DALL-E 3 image generation',
+    requiresApiKey: true
+  },
+  {
+    name: 'Leonardo AI',
+    type: 'image' as const,
+    endpoint: 'https://cloud.leonardo.ai/api/rest/v1/generations',
+    method: 'POST' as const,
+    description: 'Leonardo AI image generation',
+    requiresApiKey: true
+  },
+  {
+    name: 'Ideogram',
+    type: 'image' as const,
+    endpoint: 'https://api.ideogram.ai/generate',
+    method: 'POST' as const,
+    description: 'Ideogram AI image generation',
+    requiresApiKey: true
+  },
+]
 
 export function CustomConnectorManager({ connectors, onConnectorsChange }: CustomConnectorManagerProps) {
   const [isAdding, setIsAdding] = useState(false)
@@ -97,6 +132,17 @@ export function CustomConnectorManager({ connectors, onConnectorsChange }: Custo
     toast.success('Connector removed')
   }
 
+  const handleAddPreset = (preset: typeof PRESET_CONNECTORS[0]) => {
+    setFormData({
+      name: preset.name,
+      type: preset.type,
+      endpoint: preset.endpoint,
+      method: preset.method,
+      apiKey: ''
+    })
+    setIsAdding(true)
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -109,10 +155,38 @@ export function CustomConnectorManager({ connectors, onConnectorsChange }: Custo
         {!isAdding && !editingId && (
           <Button onClick={handleStartAdd} size="sm" className="gap-2">
             <Plus size={16} weight="bold" />
-            Add Connector
+            Add Custom
           </Button>
         )}
       </div>
+
+      {!isAdding && !editingId && (
+        <div className="space-y-2">
+          <Label>Popular AI Services</Label>
+          <div className="grid grid-cols-2 gap-2">
+            {PRESET_CONNECTORS.map((preset, index) => (
+              <Card
+                key={index}
+                className="p-3 cursor-pointer hover:bg-accent/10 transition-colors"
+                onClick={() => handleAddPreset(preset)}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Lightning size={14} className="text-accent" weight="fill" />
+                      <span className="text-sm font-medium">{preset.name}</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground line-clamp-1">
+                      {preset.description}
+                    </p>
+                  </div>
+                  <Plus size={16} className="text-muted-foreground flex-shrink-0 mt-0.5" />
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
 
       {(isAdding || editingId) && (
         <Card className="p-4 space-y-4">

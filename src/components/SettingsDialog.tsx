@@ -17,7 +17,7 @@ import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Gear, Image, Video, MusicNote, Microphone, CloudArrowUp, Key, Play, Plug, Check, X } from '@phosphor-icons/react'
+import { Gear, Image, Video, MusicNote, Microphone, CloudArrowUp, Key, Play, Plug, Check, X, Flask } from '@phosphor-icons/react'
 import { CustomConnectorManager } from '@/components/CustomConnectorManager'
 import { toast } from 'sonner'
 
@@ -31,6 +31,7 @@ interface SettingsDialogProps {
 export function SettingsDialog({ open, onOpenChange, settings, onSave }: SettingsDialogProps) {
   const [localSettings, setLocalSettings] = useState<AISettings>(settings)
   const [activeTab, setActiveTab] = useState('models')
+  const [testingKeys, setTestingKeys] = useState<Record<string, boolean>>({})
 
   const handleSave = () => {
     onSave(localSettings)
@@ -56,6 +57,29 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
       localSettings.grokApiKey,
     ]
     return keys.filter(k => k && k.length > 0).length
+  }
+
+  const testApiKey = async (service: string, apiKey: string, testFunction: () => Promise<boolean>) => {
+    if (!apiKey || apiKey.trim().length === 0) {
+      toast.error('Please enter an API key first')
+      return
+    }
+
+    setTestingKeys(prev => ({ ...prev, [service]: true }))
+
+    try {
+      const isValid = await testFunction()
+      if (isValid) {
+        toast.success(`${service} API key is valid!`)
+      } else {
+        toast.error(`${service} API key validation failed`)
+      }
+    } catch (error) {
+      toast.error(`Failed to validate ${service} API key`)
+      console.error(`${service} validation error:`, error)
+    } finally {
+      setTestingKeys(prev => ({ ...prev, [service]: false }))
+    }
   }
 
   return (
@@ -276,6 +300,15 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   value={localSettings.replicateApiKey || ''}
                   onChange={(v) => updateSetting('replicateApiKey', v)}
                   helpUrl="https://replicate.com/account/api-tokens"
+                  onTest={async () => {
+                    await testApiKey('Replicate', localSettings.replicateApiKey || '', async () => {
+                      const response = await fetch('https://api.replicate.com/v1/models', {
+                        headers: { 'Authorization': `Token ${localSettings.replicateApiKey}` }
+                      })
+                      return response.ok
+                    })
+                  }}
+                  isTesting={testingKeys['Replicate']}
                 />
 
                 <ApiKeyInput
@@ -285,6 +318,15 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   value={localSettings.stabilityApiKey || ''}
                   onChange={(v) => updateSetting('stabilityApiKey', v)}
                   helpUrl="https://platform.stability.ai/account/keys"
+                  onTest={async () => {
+                    await testApiKey('Stability AI', localSettings.stabilityApiKey || '', async () => {
+                      const response = await fetch('https://api.stability.ai/v1/user/account', {
+                        headers: { 'Authorization': `Bearer ${localSettings.stabilityApiKey}` }
+                      })
+                      return response.ok
+                    })
+                  }}
+                  isTesting={testingKeys['Stability AI']}
                 />
 
                 <ApiKeyInput
@@ -294,6 +336,20 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   value={localSettings.falApiKey || ''}
                   onChange={(v) => updateSetting('falApiKey', v)}
                   helpUrl="https://fal.ai/dashboard/keys"
+                  onTest={async () => {
+                    await testApiKey('Fal.ai', localSettings.falApiKey || '', async () => {
+                      const response = await fetch('https://fal.run/fal-ai/fast-sdxl', {
+                        method: 'POST',
+                        headers: {
+                          'Authorization': `Key ${localSettings.falApiKey}`,
+                          'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ prompt: 'test' })
+                      })
+                      return response.status !== 401
+                    })
+                  }}
+                  isTesting={testingKeys['Fal.ai']}
                 />
 
                 <ApiKeyInput
@@ -303,6 +359,15 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   value={localSettings.togetherApiKey || ''}
                   onChange={(v) => updateSetting('togetherApiKey', v)}
                   helpUrl="https://api.together.xyz/settings/api-keys"
+                  onTest={async () => {
+                    await testApiKey('Together AI', localSettings.togetherApiKey || '', async () => {
+                      const response = await fetch('https://api.together.xyz/v1/models', {
+                        headers: { 'Authorization': `Bearer ${localSettings.togetherApiKey}` }
+                      })
+                      return response.ok
+                    })
+                  }}
+                  isTesting={testingKeys['Together AI']}
                 />
 
                 <ApiKeyInput
@@ -312,6 +377,15 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   value={localSettings.huggingfaceApiKey || ''}
                   onChange={(v) => updateSetting('huggingfaceApiKey', v)}
                   helpUrl="https://huggingface.co/settings/tokens"
+                  onTest={async () => {
+                    await testApiKey('Hugging Face', localSettings.huggingfaceApiKey || '', async () => {
+                      const response = await fetch('https://huggingface.co/api/whoami-v2', {
+                        headers: { 'Authorization': `Bearer ${localSettings.huggingfaceApiKey}` }
+                      })
+                      return response.ok
+                    })
+                  }}
+                  isTesting={testingKeys['Hugging Face']}
                 />
 
                 <ApiKeyInput
@@ -321,6 +395,7 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   value={localSettings.segmindApiKey || ''}
                   onChange={(v) => updateSetting('segmindApiKey', v)}
                   helpUrl="https://www.segmind.com/docs"
+                  isTesting={testingKeys['Segmind']}
                 />
 
                 <ApiKeyInput
@@ -330,6 +405,7 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   value={localSettings.prodiaApiKey || ''}
                   onChange={(v) => updateSetting('prodiaApiKey', v)}
                   helpUrl="https://app.prodia.com/api"
+                  isTesting={testingKeys['Prodia']}
                 />
 
                 <ApiKeyInput
@@ -339,6 +415,7 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   value={localSettings.deepaiApiKey || ''}
                   onChange={(v) => updateSetting('deepaiApiKey', v)}
                   helpUrl="https://deepai.org/dashboard/profile"
+                  isTesting={testingKeys['DeepAI']}
                 />
 
                 <Separator />
@@ -350,6 +427,13 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   value={localSettings.geminiApiKey || ''}
                   onChange={(v) => updateSetting('geminiApiKey', v)}
                   helpUrl="https://makersuite.google.com/app/apikey"
+                  onTest={async () => {
+                    await testApiKey('Gemini', localSettings.geminiApiKey || '', async () => {
+                      const response = await fetch(`https://generativelanguage.googleapis.com/v1/models?key=${localSettings.geminiApiKey}`)
+                      return response.ok
+                    })
+                  }}
+                  isTesting={testingKeys['Gemini']}
                 />
 
                 <ApiKeyInput
@@ -359,6 +443,7 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   value={localSettings.grokApiKey || ''}
                   onChange={(v) => updateSetting('grokApiKey', v)}
                   helpUrl="https://x.ai/api"
+                  isTesting={testingKeys['Grok']}
                 />
               </div>
             </TabsContent>
@@ -392,9 +477,11 @@ interface ApiKeyInputProps {
   value: string
   onChange: (value: string) => void
   helpUrl: string
+  onTest?: () => Promise<void>
+  isTesting?: boolean
 }
 
-function ApiKeyInput({ label, description, placeholder, value, onChange, helpUrl }: ApiKeyInputProps) {
+function ApiKeyInput({ label, description, placeholder, value, onChange, helpUrl, onTest, isTesting }: ApiKeyInputProps) {
   const isConfigured = value && value.length > 0
 
   return (
@@ -427,13 +514,27 @@ function ApiKeyInput({ label, description, placeholder, value, onChange, helpUrl
             Get Key →
           </Button>
         </div>
-        <Input
-          type="password"
-          placeholder={placeholder}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="font-mono text-sm"
-        />
+        <div className="flex gap-2">
+          <Input
+            type="password"
+            placeholder={placeholder}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className="font-mono text-sm flex-1"
+          />
+          {onTest && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onTest}
+              disabled={!isConfigured || isTesting}
+              className="gap-2 flex-shrink-0"
+            >
+              <Flask size={16} weight={isTesting ? 'fill' : 'regular'} />
+              {isTesting ? 'Testing...' : 'Test'}
+            </Button>
+          )}
+        </div>
       </div>
     </Card>
   )

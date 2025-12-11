@@ -19,8 +19,9 @@ import { GenerationPanel } from '@/components/generation/GenerationPanel'
 import { GenerationLoader } from '@/components/generation/GenerationLoader'
 import { Gallery } from '@/components/gallery/Gallery'
 import { SettingsDialog } from '@/components/SettingsDialog'
+import { ComparisonDialog } from '@/components/ComparisonDialog'
 import { Button } from '@/components/ui/button'
-import { Gear } from '@phosphor-icons/react'
+import { Gear, Sparkle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -46,6 +47,7 @@ function App() {
   const [showCharacterDialog, setShowCharacterDialog] = useState(false)
   const [editingCharacter, setEditingCharacter] = useState<Character | undefined>()
   const [showSettings, setShowSettings] = useState(false)
+  const [showComparison, setShowComparison] = useState(false)
 
   const selectedCharacter = (characters || []).find(c => c.id === selectedCharacterId)
 
@@ -340,15 +342,26 @@ function App() {
               <span className="text-muted-foreground">No character selected</span>
             )}
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowSettings(true)}
-            className="gap-2 hover:bg-accent/50"
-          >
-            <Gear size={18} weight="fill" />
-            Settings
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowComparison(true)}
+              className="gap-2 hover:bg-accent/50"
+            >
+              <Sparkle size={18} weight="fill" />
+              Compare Engines
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowSettings(true)}
+              className="gap-2 hover:bg-accent/50"
+            >
+              <Gear size={18} weight="fill" />
+              Settings
+            </Button>
+          </div>
         </div>
 
         <div className="flex-1 flex overflow-hidden">
@@ -422,6 +435,20 @@ function App() {
           useVertexAI: false,
         }}
         onSave={setSettings}
+      />
+
+      <ComparisonDialog
+        open={showComparison}
+        onOpenChange={setShowComparison}
+        settings={settings || {
+          imageModel: 'imagen-3',
+          videoModel: 'veo-2',
+          musicModel: 'lyria',
+          speechModel: 'chirp-3-hd',
+          animationModel: 'grok-animation',
+          activeEngines: ['pollinations-flux', 'huggingface-sdxl', 'stability-sd3'],
+          useVertexAI: false,
+        }}
       />
 
       <GenerationLoader 

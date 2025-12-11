@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { GenerationParameters, AISettings, ImageModel } from '@/lib/types'
-import { getModelDisplayName } from '@/lib/ai-service'
+import { GenerationParameters, AISettings, ImageEngine } from '@/lib/types'
+import { generateImage, getEngineDisplayName } from '@/lib/ai-service'
 import {
   Dialog,
   DialogContent,
@@ -15,29 +15,41 @@ import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Sparkle, Image as ImageIcon, CheckCircle, XCircle, Clock } from '@phosphor-icons/react'
+import { Sparkle, Image as ImageIcon, CheckCircle, XCircle, Clock, Download } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
 interface ComparisonDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   settings: AISettings
-  onSaveResults?: (results: Map<ImageModel, string>) => void
+  onSaveResults?: (results: Map<ImageEngine, string>) => void
 }
 
-export function ComparisonDialog({ open, onOpenChange }: ComparisonDialogProps) {
+export function ComparisonDialog({ open, onOpenChange, settings }: ComparisonDialogProps) {
   const [prompt, setPrompt] = useState('')
-  const [selectedModels, setSelectedModels] = useState<ImageModel[]>(['imagen-3', 'flux-1.1-pro'])
+  const [selectedEngines, setSelectedEngines] = useState<ImageEngine[]>(['pollinations-flux', 'pollinations-flux-realism'])
   const [isGenerating, setIsGenerating] = useState(false)
-  const [results, setResults] = useState<Map<ImageModel, { status: 'pending' | 'generating' | 'success' | 'error', result?: string, error?: string }>>(new Map())
+  const [results, setResults] = useState<Map<ImageEngine, { status: 'pending' | 'generating' | 'success' | 'error', result?: string, error?: string }>>(new Map())
 
-  const availableModels: ImageModel[] = ['imagen-3', 'imagen-4', 'gemini-2.5-flash', 'flux-1.1-pro', 'flux-schnell', 'stable-diffusion-3']
+  const availableEngines: ImageEngine[] = [
+    'pollinations-flux',
+    'pollinations-turbo',
+    'pollinations-flux-realism',
+    'pollinations-flux-anime',
+    'pollinations-flux-3d',
+    'pollinations-flux-pro',
+    'replicate-flux-schnell',
+    'fal-flux-dev',
+    'together-flux-schnell',
+    'huggingface-sdxl',
+    'stability-sd3',
+  ]
 
-  const toggleModel = (model: ImageModel) => {
-    setSelectedModels(prev => 
-      prev.includes(model)
-        ? prev.filter(m => m !== model)
-        : [...prev, model]
+  const toggleEngine = (engine: ImageEngine) => {
+    setSelectedEngines(prev => 
+      prev.includes(engine)
+        ? prev.filter(e => e !== engine)
+        : [...prev, engine]
     )
   }
 
@@ -47,13 +59,77 @@ export function ComparisonDialog({ open, onOpenChange }: ComparisonDialogProps) 
       return
     }
 
-    if (selectedModels.length === 0) {
-      toast.error('Please select at least one model')
+    if (selectedEngines.length === 0) {
+      toast.error('Please select at least one engine')
       return
     }
 
-    toast.info('Model comparison feature coming soon!')
-    setIsGenerating(false)
+    setIsGenerating(true)
+    const newResults = new Map<ImageEngine, { status: 'pending' | 'generating' | 'success' | 'error', result?: string, error?: string }>()
+    
+    selectedEngines.forEach(engine => {
+      newResults.set(engine, { status: 'generating' })
+    })
+    setResults(newResults)
+
+    const parameters: GenerationParameters = {
+      seed: Math.floor(Math.random() * 1000000),
+      steps: 30,
+      guidanceScale: 7.5
+    }
+
+    try {
+      const imageResults = await generateImage(prompt, parameters, {
+        ...settings,
+        activeEngines: selectedEngines
+      })
+
+      const finalResults = new Map(newResults)
+      
+      imageResults.forEach(({ url, engine }) => {
+        finalResults.set(engine, { status: 'success', result: url })
+      })
+
+      selectedEngines.forEach(engine => {
+        if (!finalResults.has(engine) || finalResults.get(engine)?.status === 'generating') {
+          finalResults.set(engine, { 
+            status: 'error', 
+            error: 'Generation timed out or failed' 
+          })
+        }
+      })
+
+      setResults(finalResults)
+      toast.success(`Generated ${imageResults.length} of ${selectedEngines.length} images`)
+    } catch (error) {
+      console.error('Comparison generation error:', error)
+      toast.error('Generation failed for all engines')
+      
+      const errorResults = new Map(newResults)
+      selectedEngines.forEach(engine => {
+        errorResults.set(engine, { 
+          status: 'error', 
+          error: 'Generation failed' 
+        })
+      })
+      setResults(errorResults)
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  const handleDownloadAll = () => {
+    results.forEach((result, engine) => {
+      if (result.status === 'success' && result.result) {
+        const link = document.createElement('a')
+        link.href = result.result
+        link.download = `${engine}-${Date.now()}.png`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+      }
+    })
+    toast.success('Downloading all successful results')
   }
 
   const getStatusIcon = (status: 'pending' | 'generating' | 'success' | 'error') => {
@@ -97,27 +173,27 @@ export function ComparisonDialog({ open, onOpenChange }: ComparisonDialogProps) 
             </div>
 
             <div className="space-y-3">
-              <Label>Select Models to Compare</Label>
+              <Label>Select Engines to Compare</Label>
               <div className="grid grid-cols-2 gap-3">
-                {availableModels.map(model => (
+                {availableEngines.map(engine => (
                   <Card 
-                    key={model} 
+                    key={engine} 
                     className={`p-3 cursor-pointer transition-colors ${
-                      selectedModels.includes(model) 
+                      selectedEngines.includes(engine) 
                         ? 'border-accent bg-accent/5' 
                         : 'hover:bg-muted/50'
                     }`}
-                    onClick={() => toggleModel(model)}
+                    onClick={() => toggleEngine(engine)}
                   >
                     <div className="flex items-start gap-3">
                       <Checkbox
-                        checked={selectedModels.includes(model)}
+                        checked={selectedEngines.includes(engine)}
                         disabled={isGenerating}
-                        onCheckedChange={() => toggleModel(model)}
+                        onCheckedChange={() => toggleEngine(engine)}
                       />
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="font-medium">{getModelDisplayName(model)}</span>
+                          <span className="font-medium text-sm">{getEngineDisplayName(engine, settings.customConnectors)}</span>
                         </div>
                       </div>
                     </div>
@@ -125,19 +201,32 @@ export function ComparisonDialog({ open, onOpenChange }: ComparisonDialogProps) 
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">
-                Selected: {selectedModels.length} model{selectedModels.length !== 1 ? 's' : ''}
+                Selected: {selectedEngines.length} engine{selectedEngines.length !== 1 ? 's' : ''}
               </p>
             </div>
 
             {results.size > 0 && (
               <div className="space-y-3">
-                <Label>Comparison Results</Label>
+                <div className="flex items-center justify-between">
+                  <Label>Comparison Results</Label>
+                  {Array.from(results.values()).some(r => r.status === 'success') && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleDownloadAll}
+                      className="gap-2"
+                    >
+                      <Download size={16} weight="bold" />
+                      Download All
+                    </Button>
+                  )}
+                </div>
                 <div className="grid grid-cols-2 gap-4">
-                  {Array.from(results.entries()).map(([model, result]) => (
-                    <Card key={model} className="p-4">
+                  {Array.from(results.entries()).map(([engine, result]) => (
+                    <Card key={engine} className="p-4">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium">{getModelDisplayName(model)}</span>
+                          <span className="font-medium text-sm">{getEngineDisplayName(engine, settings.customConnectors)}</span>
                           {getStatusIcon(result.status)}
                         </div>
                         {result.status === 'success' && (
@@ -155,7 +244,7 @@ export function ComparisonDialog({ open, onOpenChange }: ComparisonDialogProps) 
                         <div className="aspect-square rounded-lg overflow-hidden bg-muted">
                           <img 
                             src={result.result} 
-                            alt={`Generated by ${getModelDisplayName(model)}`}
+                            alt={`Generated by ${getEngineDisplayName(engine, settings.customConnectors)}`}
                             className="w-full h-full object-cover"
                           />
                         </div>
@@ -192,11 +281,11 @@ export function ComparisonDialog({ open, onOpenChange }: ComparisonDialogProps) 
           </Button>
           <Button 
             onClick={handleGenerate} 
-            disabled={isGenerating || selectedModels.length === 0 || !prompt.trim()}
+            disabled={isGenerating || selectedEngines.length === 0 || !prompt.trim()}
             className="gap-2"
           >
             <Sparkle size={18} weight="fill" />
-            {isGenerating ? 'Generating...' : `Generate with ${selectedModels.length} Model${selectedModels.length !== 1 ? 's' : ''}`}
+            {isGenerating ? 'Generating...' : `Generate with ${selectedEngines.length} Engine${selectedEngines.length !== 1 ? 's' : ''}`}
           </Button>
         </div>
       </DialogContent>
