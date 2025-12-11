@@ -1,23 +1,56 @@
 # AI Creative Studio
 
-A powerful web-based creative studio for AI-powered image and video generation with consistent character creation capabilities for digital storytelling.
+A powerful web-based creative studio for AI-powered image, video, music, and speech generation with consistent character creation capabilities for digital storytelling.
 
 ## 🎨 Features
 
 - **Character Library**: Create, manage, and reuse consistent characters across generations
-- **Image Generation**: Generate images using FLUX and Stable Diffusion models
-- **Video Generation**: Create short video clips using Stable Video Diffusion
+- **Multi-Engine Image Generation**: Generate images using 21+ AI engines including **DALL-E 3**, Midjourney, Leonardo AI, Pollinations Flux, Stable Diffusion, and more
+- **Video Generation**: Create short video clips using Veo 2/3 and Stable Video Diffusion
+- **Music Generation**: Generate background music with Lyria
+- **Speech Synthesis**: Convert text to speech with Chirp 3 HD and Gemini TTS
+- **Image Animation**: Animate static images with Grok Animation
 - **Image-to-Image**: Transform existing images with AI
+- **Premium Engine Support**: Full integration with OpenAI DALL-E 3, Midjourney, and Leonardo AI
 - **Dark Theme**: Professional dark interface optimized for creative work
-- **Persistent Storage**: All characters, images, and videos are saved locally
+- **Persistent Storage**: All characters, images, videos, music, and speech are saved locally
 
 ## 🚀 Getting Started
 
-### Required: API Key Configuration
+### API Key Configuration
 
-This application uses real AI models and **requires at least one API key** to function. Without an API key, generation will fail.
+This application supports both **free and premium AI engines**. Free engines work without API keys, while premium engines (DALL-E 3, Midjourney, Leonardo AI) require API keys for advanced features.
 
-#### Option 1: Replicate (Recommended)
+#### ⭐ Premium Option: DALL-E 3 by OpenAI (Recommended for Best Quality)
+
+**DALL-E 3** is OpenAI's most advanced image generation model, offering exceptional quality and prompt adherence.
+
+**Quick Setup:**
+1. Visit [OpenAI Platform](https://platform.openai.com/api-keys)
+2. Sign up and configure billing (pay-as-you-go)
+3. Create a new API key → Copy it (starts with `sk-proj-` or `sk-`)
+4. In the app: **Settings** → **API Keys** → **Premium Engines** → **DALL-E 3 (OpenAI)**
+5. Paste your key → Click **Test** → **Save Settings**
+6. Enable **DALL-E 3** in the engine selector dropdown
+7. Generate stunning images!
+
+**Cost**: ~$0.04 per image (1024x1024 standard quality)
+
+📖 **[Complete DALL-E 3 Setup Guide →](./DALLE3_SETUP.md)**
+
+---
+
+#### Free Option 1: Pollinations (No API Key Required)
+
+Multiple free Pollinations Flux engines are enabled by default:
+- Pollinations Flux Enhanced
+- Pollinations Flux Turbo
+- Pollinations Flux Realism
+- Pollinations Flux Anime, 3D, and more
+
+Simply select engines and start generating!
+
+#### Free Option 2: Replicate
 
 1. Visit [replicate.com](https://replicate.com)
 2. Sign up for an account (free tier available)
@@ -31,9 +64,9 @@ This application uses real AI models and **requires at least one API key** to fu
 - FLUX Pro (highest quality)
 - FLUX Dev (creative/experimental)
 - Stable Diffusion XL
-- Stable Video Diffusion
+- Stable Video Diffusion (for video generation)
 
-#### Option 2: Hugging Face
+#### Free Option 3: Hugging Face
 
 1. Visit [huggingface.co](https://huggingface.co)
 2. Sign up for an account
@@ -46,8 +79,28 @@ This application uses real AI models and **requires at least one API key** to fu
 - FLUX.1-schnell
 - FLUX.1-dev
 - Stable Diffusion XL
+- Playground v2.5
 
-#### Option 3: Segmind
+#### Additional Premium Engines
+
+##### Midjourney
+1. Get API key from [MidjourneyAPI.io](https://www.midjourneyapi.io/)
+2. In Settings → API Keys → Premium Engines → Midjourney
+3. Enable in engine selector
+
+##### Leonardo AI
+1. Get API key from [Leonardo AI Settings](https://app.leonardo.ai/settings)
+2. In Settings → API Keys → Premium Engines → Leonardo AI
+3. Enable in engine selector
+
+#### Free API Services
+
+##### Stability AI
+1. Get free API key from [Stability AI Platform](https://platform.stability.ai/account/keys)
+2. In Settings → API Keys → Stability AI
+3. Enable Stability SD3 engine
+
+##### Segmind
 
 1. Visit [segmind.com](https://www.segmind.com)
 2. Sign up for an account
@@ -62,6 +115,25 @@ This application uses real AI models and **requires at least one API key** to fu
 - flux-dev
 - sdxl1.0-txt2img
 
+## 🎯 Multi-Engine Comparison
+
+One of AI Creative Studio's most powerful features is **simultaneous multi-engine generation**:
+
+1. Open the **engine selector** dropdown in the generation panel
+2. Select multiple engines (e.g., DALL-E 3 + Pollinations Flux + Stability SD3)
+3. Click **Generate**
+4. Compare results side-by-side!
+
+Each engine generates an image with the same prompt, allowing you to:
+- Compare quality differences
+- Find the best engine for your style
+- Get multiple variations in one click
+- See which engine suits your project best
+
+**Pro Tip**: Combine free and premium engines to balance cost and quality!
+
+---
+
 ## 📋 How to Use
 
 ### 1. Create a Character (Optional)
@@ -72,17 +144,28 @@ This application uses real AI models and **requires at least one API key** to fu
 - Save to your library
 - Click the character to select it (click again to deselect)
 
-### 2. Generate Images
+### 2. Select AI Engines
+
+- Click the **engine selector** dropdown (shows "X Engines Selected")
+- Choose from:
+  - **Premium Engines** (marked with ✨): DALL-E 3, Midjourney, Leonardo AI
+  - **Free Engines**: 18+ options including Pollinations, Hugging Face, Stability AI
+  - **Custom Connectors**: Your own API endpoints
+- Select one or multiple engines for comparison
+- Close dropdown
+
+### 3. Generate Images
 
 - Select a character (optional)
 - Switch to **Image** mode
 - Enter your prompt describing the scene
 - Optionally attach a source image for image-to-image transformation
-- Adjust parameters (steps, guidance scale, etc.)
+- Adjust advanced parameters (optional)
 - Click **Generate**
-- Wait for the generation to complete (10-60 seconds depending on model)
+- Wait for generation (10-30 seconds per engine)
+- View results with engine badges in gallery
 
-### 3. Generate Videos
+### 4. Generate Videos
 
 - Switch to **Video** mode
 - Enter your motion description
@@ -91,20 +174,71 @@ This application uses real AI models and **requires at least one API key** to fu
 - Click **Generate**
 - Wait for video generation (can take 1-3 minutes)
 
-## 🔧 Model Selection
+### 5. Generate Music
 
-In **Settings**, you can choose between different AI models:
+- Switch to **Music** mode
+- Describe your desired music
+- Select mood, genre, tempo, and duration
+- Click **Generate**
+- Preview and download audio
 
-### Image Models
+### 6. Generate Speech
 
-- **FLUX Schnell (Fast)**: Quick 4-step generation, great for iteration
-- **FLUX Pro (High Quality)**: Best quality, slower generation
-- **Stable Diffusion XL**: Balanced speed and quality
-- **FLUX Dev (Development)**: Creative and experimental results
+- Switch to **Speech** mode
+- Enter text to speak
+- Select voice style, language, speed, and pitch
+- Click **Generate**
+- Preview and download audio
+
+### 7. Animate Images
+
+- Switch to **Animation** mode
+- Upload a static image
+- Describe desired motion
+- Select animation style and camera motion
+- Click **Animate**
+- Preview animated video
+
+---
+
+## 🔧 Available AI Engines
+
+### Premium Image Engines (Require API Keys)
+
+- **DALL-E 3** ⭐: OpenAI's most advanced model, exceptional quality
+- **Midjourney**: Artistic, aesthetic image generation
+- **Leonardo AI**: Game assets, character design, consistent style
+
+### Free Image Engines (No API Key Required)
+
+**Pollinations Flux Variants** (7 models):
+- Flux Enhanced, Turbo, Realism, Anime, 3D, CablyAI, Pro
+
+**API-Based Free Engines** (with optional API keys):
+- Replicate Flux Schnell
+- Fal.ai Flux Dev
+- Together AI Flux Schnell
+- Hugging Face SDXL & Playground
+- Stability AI SD3
+- Segmind SDXL & SSD-1B
+- Prodia SDXL & SD 1.5
+- DeepAI Text2Img
 
 ### Video Models
 
-- **Stable Video Diffusion**: Converts images to short videos with motion
+- **Veo 2**: High-quality video generation
+- **Veo 3**: Next-gen video (Beta)
+- **Stable Video Diffusion**: Converts images to videos
+
+### Audio Models
+
+- **Lyria**: Music generation
+- **Chirp 3 HD**: High-quality speech synthesis
+- **Gemini TTS**: Natural text-to-speech
+
+### Animation
+
+- **Grok Animation**: Animate static images with camera motion
 
 ## 💡 Tips for Best Results
 
@@ -130,36 +264,59 @@ In **Settings**, you can choose between different AI models:
 
 ## 🎯 Current Limitations
 
-- **API Keys Required**: You must add at least one API key for generation to work
-- **Generation Time**: Images take 10-60 seconds, videos take 1-3 minutes
-- **Rate Limits**: Free tiers have usage limits - check your provider's documentation
+- **Premium Engines**: DALL-E 3, Midjourney, and Leonardo AI require API keys and have per-image costs
+- **Free Engines**: Work without API keys but may have rate limits
+- **Generation Time**: Images take 10-60 seconds per engine, videos take 1-3 minutes
+- **Rate Limits**: Each provider has different usage limits - check their documentation
 - **Video Length**: Videos are limited to 2-10 seconds
 - **Internet Required**: All generation happens via API calls
+- **Costs**: Premium engines charge per generation (see provider pricing)
 
 ## 🐛 Troubleshooting
 
-### "No API key configured" Error
+### DALL-E 3 Issues
 
-→ Add an API key in Settings (see Getting Started above)
+**"Add OpenAI API key in Settings" placeholder**
+→ Go to Settings → API Keys → DALL-E 3 (OpenAI) → Add your key  
+→ Click Test to validate → Save Settings
 
-### Generation Fails / Timeout
+**"OpenAI API key validation failed"**
+→ Verify key format (starts with `sk-proj-` or `sk-`)  
+→ Check billing is configured at [OpenAI Platform](https://platform.openai.com/account/billing)  
+→ Ensure you have credits available
 
+📖 **[Complete DALL-E 3 Troubleshooting Guide →](./DALLE3_SETUP.md#troubleshooting)**
+
+### General Issues
+
+**Generation Fails / Timeout**
 → Check your API key is valid  
 → Ensure you have credits/quota remaining with your provider  
-→ Try a different model (FLUX Schnell is fastest)
+→ Try a different engine  
+→ Use free engines like Pollinations (no API key required)
 
-### "Rate limit exceeded"
-
-→ You've hit your API provider's rate limit  
+**"Rate limit exceeded" or "Queue full for IP"**
+→ Click **"Clear Queue & Cache"** button in engine selector  
 → Wait a few minutes and try again  
-→ Consider upgrading your plan for higher limits
+→ Try a different engine  
+→ Consider using premium engines with API keys
 
-### Prompts Not Being Followed
-
-→ Increase guidance scale (try 10-15)  
+**Prompts Not Being Followed**
+→ Try DALL-E 3 for best prompt adherence  
 → Be more specific in your prompt  
-→ Try a different model  
-→ Reduce negative prompt complexity
+→ Try a different engine  
+→ Compare results across multiple engines
+
+**Placeholder Images Instead of Real Content**
+→ Some engines require API keys (check Settings → API Keys)  
+→ Free engines like Pollinations work without keys  
+→ Premium engines (DALL-E 3, Midjourney, Leonardo) require API keys
+
+## 📖 Documentation
+
+- **[DALL-E 3 Setup Guide](./DALLE3_SETUP.md)**: Complete guide for configuring OpenAI DALL-E 3
+- **[PRD.md](./PRD.md)**: Full product requirements and feature documentation
+- **[FIXES.md](./FIXES.md)**: Change log and bug fixes
 
 ## 📦 Technical Stack
 
@@ -168,7 +325,7 @@ In **Settings**, you can choose between different AI models:
 - Tailwind CSS
 - shadcn/ui components
 - Spark KV (persistent storage)
-- Replicate / Hugging Face / Segmind APIs
+- 21+ AI API integrations (OpenAI, Pollinations, Replicate, Hugging Face, Stability AI, and more)
 
 ## 🔒 Privacy & Security
 

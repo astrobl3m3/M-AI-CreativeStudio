@@ -1,0 +1,93 @@
+# DALL-E 3 Quick Setup Card
+
+## 🚀 5-Minute Setup
+
+### Step 1: Get OpenAI API Key
+🔗 Visit: https://platform.openai.com/api-keys
+✅ Sign in or create account
+✅ Configure billing (required for API access)
+✅ Click "Create new secret key"
+✅ Copy key (starts with sk-proj- or sk-)
+⚠️  Save it immediately - you can't view it again!
+
+### Step 2: Add Key to AI Creative Studio
+1. Click ⚙️ Settings button (top-right)
+2. Go to "API Keys" tab
+3. Find "DALL-E 3 (OpenAI)" in Premium Engines section
+4. Paste your API key
+5. Click "Test" button (optional but recommended)
+6. Click "Save Settings"
+
+### Step 3: Enable DALL-E 3 Engine
+1. Click "Active AI Engines" dropdown (generation panel)
+2. Scroll to "Premium Engines" section (marked with ✨)
+3. Check the box next to "DALL-E 3"
+4. Close dropdown
+
+### Step 4: Generate!
+1. Enter your prompt
+2. Click "Generate"
+3. Wait 10-30 seconds
+4. View your DALL-E 3 image in the gallery!
+
+---
+
+## 💰 Pricing
+Standard Quality (1024x1024): $0.040 per image
+HD Quality (1024x1024): $0.080 per image
+
+## 🎯 Tips for Best Results
+✅ Be specific and detailed in prompts
+✅ Describe style, lighting, mood, composition
+✅ DALL-E 3 excels at text rendering in images
+✅ Use natural language - no special syntax needed
+✅ Enable multiple engines to compare with other AIs
+
+## 📊 Comparison Features
+Enable DALL-E 3 alongside other engines:
+- Click multiple checkboxes in engine selector
+- All selected engines generate simultaneously
+- Compare DALL-E 3 vs Pollinations vs Stability AI
+- Each image tagged with its source engine
+
+## ❓ Troubleshooting
+🔴 "Add OpenAI API key in Settings" placeholder?
+   → API key not configured - follow Step 2 above
+
+🔴 "OpenAI API key validation failed"?
+   → Check billing is configured: https://platform.openai.com/account/billing
+   → Verify key format (sk-proj- or sk-)
+   → Ensure you have credits available
+
+🔴 Generation takes a long time?
+   → Normal! DALL-E 3 takes 10-30 seconds for high quality
+   → Premium quality requires processing time
+
+🔴 Want to reduce costs?
+   → Combine DALL-E 3 with free engines (Pollinations, etc.)
+   → Use DALL-E 3 selectively for important generations
+   → Monitor usage: https://platform.openai.com/usage
+
+---
+
+## 🔗 Quick Links
+📖 Full Setup Guide: DALLE3_SETUP.md
+🔑 OpenAI API Keys: https://platform.openai.com/api-keys
+💳 Billing Dashboard: https://platform.openai.com/account/billing
+📊 Usage Tracking: https://platform.openai.com/usage
+📚 API Docs: https://platform.openai.com/docs/guides/images
+⚡ Status Page: https://status.openai.com
+
+---
+
+## ✨ Why DALL-E 3?
+✅ Exceptional prompt adherence
+✅ High-quality photorealistic images
+✅ Excellent text rendering in images
+✅ Professional-grade results
+✅ Wide range of artistic styles
+✅ From OpenAI (makers of ChatGPT)
+
+---
+
+🎉 You're ready to create stunning images with DALL-E 3!
