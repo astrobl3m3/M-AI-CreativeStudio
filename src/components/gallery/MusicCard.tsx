@@ -1,9 +1,10 @@
 import { GeneratedMusic } from '@/lib/types'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Play, Pause, DownloadSimple, Trash, MusicNotes } from '@phosphor-icons/react'
+import { Play, Pause, DownloadSimple, Trash, MusicNotes, ChartBar } from '@phosphor-icons/react'
 import { useState, useRef, useEffect } from 'react'
 import { AudioWaveform } from './AudioWaveform'
+import { AudioSpectrogram } from './AudioSpectrogram'
 
 interface MusicCardProps {
   music: GeneratedMusic
@@ -15,6 +16,7 @@ interface MusicCardProps {
 export function MusicCard({ music, onDownload, onDelete, onView }: MusicCardProps) {
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
+  const [showSpectrogram, setShowSpectrogram] = useState(false)
   const audioRef = useRef<HTMLAudioElement>(null)
 
   useEffect(() => {
@@ -73,6 +75,11 @@ export function MusicCard({ music, onDownload, onDelete, onView }: MusicCardProp
     onView?.(music)
   }
 
+  const toggleVisualization = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setShowSpectrogram(!showSpectrogram)
+  }
+
   const progress = music.duration > 0 ? (currentTime / music.duration) * 100 : 0
 
   return (
@@ -84,19 +91,39 @@ export function MusicCard({ music, onDownload, onDelete, onView }: MusicCardProp
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(120,119,198,0.3),transparent_70%)]" />
         
         <div className="absolute inset-0 p-8 flex items-center justify-center">
-          <AudioWaveform 
-            audioRef={audioRef} 
-            isPlaying={isPlaying}
-            color="rgba(168, 85, 247, 0.8)"
-            className="w-full h-full"
-          />
+          {showSpectrogram ? (
+            <AudioSpectrogram 
+              audioRef={audioRef} 
+              isPlaying={isPlaying}
+              color="rgba(168, 85, 247, 0.8)"
+              className="w-full h-full"
+            />
+          ) : (
+            <AudioWaveform 
+              audioRef={audioRef} 
+              isPlaying={isPlaying}
+              color="rgba(168, 85, 247, 0.8)"
+              className="w-full h-full"
+            />
+          )}
         </div>
         
-        <MusicNotes 
-          size={80} 
-          weight="thin" 
-          className={`text-purple-400/40 transition-all duration-300 ${isPlaying ? 'scale-110 opacity-70' : 'scale-100 opacity-40'}`} 
-        />
+        {!showSpectrogram && (
+          <MusicNotes 
+            size={80} 
+            weight="thin" 
+            className={`text-purple-400/40 transition-all duration-300 ${isPlaying ? 'scale-110 opacity-70' : 'scale-100 opacity-40'}`} 
+          />
+        )}
+        
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={toggleVisualization}
+          className="absolute top-2 right-2 w-8 h-8 bg-black/40 hover:bg-black/60 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
+        >
+          <ChartBar size={16} weight="bold" className="text-white" />
+        </Button>
         
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         

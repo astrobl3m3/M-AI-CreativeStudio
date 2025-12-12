@@ -1,10 +1,12 @@
 import { GeneratedMusic } from '@/lib/types'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { Play, Pause, DownloadSimple, MusicNotes } from '@phosphor-icons/react'
+import { Play, Pause, DownloadSimple, MusicNotes, Waveform, ChartBar } from '@phosphor-icons/react'
 import { useState, useRef, useEffect } from 'react'
 import { Separator } from '@/components/ui/separator'
 import { AudioWaveform } from './AudioWaveform'
+import { AudioSpectrogram } from './AudioSpectrogram'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 interface MusicDetailDialogProps {
   music: GeneratedMusic | null
@@ -16,6 +18,7 @@ export function MusicDetailDialog({ music, open, onOpenChange }: MusicDetailDial
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
+  const [visualizationType, setVisualizationType] = useState<'waveform' | 'spectrogram'>('waveform')
   const audioRef = useRef<HTMLAudioElement>(null)
 
   useEffect(() => {
@@ -99,23 +102,49 @@ export function MusicDetailDialog({ music, open, onOpenChange }: MusicDetailDial
         </DialogHeader>
 
         <div className="space-y-6">
-          <div className="relative aspect-video bg-gradient-to-br from-purple-500/20 via-pink-500/20 to-accent/20 rounded-lg flex items-center justify-center overflow-hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(120,119,198,0.4),transparent_70%)]" />
-            
-            <div className="absolute inset-0 p-12 flex items-center justify-center">
-              <AudioWaveform 
-                audioRef={audioRef} 
-                isPlaying={isPlaying}
-                color="rgba(168, 85, 247, 0.9)"
-                className="w-full h-full"
-              />
+          <div className="space-y-3">
+            <Tabs value={visualizationType} onValueChange={(v) => setVisualizationType(v as 'waveform' | 'spectrogram')}>
+              <TabsList className="grid w-full max-w-md grid-cols-2">
+                <TabsTrigger value="waveform" className="gap-2">
+                  <Waveform size={18} weight="bold" />
+                  Waveform
+                </TabsTrigger>
+                <TabsTrigger value="spectrogram" className="gap-2">
+                  <ChartBar size={18} weight="bold" />
+                  Spectrogram
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+
+            <div className="relative aspect-video bg-gradient-to-br from-purple-500/20 via-pink-500/20 to-accent/20 rounded-lg flex items-center justify-center overflow-hidden">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(120,119,198,0.4),transparent_70%)]" />
+              
+              <div className="absolute inset-0 p-12 flex items-center justify-center">
+                {visualizationType === 'waveform' ? (
+                  <AudioWaveform 
+                    audioRef={audioRef} 
+                    isPlaying={isPlaying}
+                    color="rgba(168, 85, 247, 0.9)"
+                    className="w-full h-full"
+                  />
+                ) : (
+                  <AudioSpectrogram 
+                    audioRef={audioRef} 
+                    isPlaying={isPlaying}
+                    color="rgba(168, 85, 247, 0.9)"
+                    className="w-full h-full"
+                  />
+                )}
+              </div>
+              
+              {visualizationType === 'waveform' && (
+                <MusicNotes 
+                  size={120} 
+                  weight="thin" 
+                  className={`text-purple-400/30 relative z-10 transition-all duration-300 ${isPlaying ? 'scale-110' : 'scale-100'}`}
+                />
+              )}
             </div>
-            
-            <MusicNotes 
-              size={120} 
-              weight="thin" 
-              className={`text-purple-400/30 relative z-10 transition-all duration-300 ${isPlaying ? 'scale-110' : 'scale-100'}`}
-            />
           </div>
 
           <div className="space-y-4">
