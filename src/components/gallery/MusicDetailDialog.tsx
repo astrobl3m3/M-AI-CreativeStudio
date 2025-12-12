@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Play, Pause, DownloadSimple, MusicNotes } from '@phosphor-icons/react'
 import { useState, useRef, useEffect } from 'react'
 import { Separator } from '@/components/ui/separator'
+import { AudioWaveform } from './AudioWaveform'
 
 interface MusicDetailDialogProps {
   music: GeneratedMusic | null
@@ -100,7 +101,21 @@ export function MusicDetailDialog({ music, open, onOpenChange }: MusicDetailDial
         <div className="space-y-6">
           <div className="relative aspect-video bg-gradient-to-br from-purple-500/20 via-pink-500/20 to-accent/20 rounded-lg flex items-center justify-center overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(120,119,198,0.4),transparent_70%)]" />
-            <MusicNotes size={120} weight="thin" className="text-primary/30 relative z-10" />
+            
+            <div className="absolute inset-0 p-12 flex items-center justify-center">
+              <AudioWaveform 
+                audioRef={audioRef} 
+                isPlaying={isPlaying}
+                color="rgba(168, 85, 247, 0.9)"
+                className="w-full h-full"
+              />
+            </div>
+            
+            <MusicNotes 
+              size={120} 
+              weight="thin" 
+              className={`text-purple-400/30 relative z-10 transition-all duration-300 ${isPlaying ? 'scale-110' : 'scale-100'}`}
+            />
           </div>
 
           <div className="space-y-4">

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Play, Pause, DownloadSimple, Microphone } from '@phosphor-icons/react'
 import { useState, useRef, useEffect } from 'react'
 import { Separator } from '@/components/ui/separator'
+import { AudioWaveform } from './AudioWaveform'
 
 interface SpeechDetailDialogProps {
   speech: GeneratedSpeech | null
@@ -100,7 +101,21 @@ export function SpeechDetailDialog({ speech, open, onOpenChange }: SpeechDetailD
         <div className="space-y-6">
           <div className="relative aspect-video bg-gradient-to-br from-blue-500/20 via-cyan-500/20 to-teal-500/20 rounded-lg flex items-center justify-center overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(96,165,250,0.4),transparent_70%)]" />
-            <Microphone size={120} weight="thin" className="text-primary/30 relative z-10" />
+            
+            <div className="absolute inset-0 p-12 flex items-center justify-center">
+              <AudioWaveform 
+                audioRef={audioRef} 
+                isPlaying={isPlaying}
+                color="rgba(34, 211, 238, 0.9)"
+                className="w-full h-full"
+              />
+            </div>
+            
+            <Microphone 
+              size={120} 
+              weight="thin" 
+              className={`text-cyan-400/30 relative z-10 transition-all duration-300 ${isPlaying ? 'scale-110' : 'scale-100'}`}
+            />
           </div>
 
           <div className="space-y-4">

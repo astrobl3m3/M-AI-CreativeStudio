@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Play, Pause, DownloadSimple, Trash, MusicNotes } from '@phosphor-icons/react'
 import { useState, useRef, useEffect } from 'react'
+import { AudioWaveform } from './AudioWaveform'
 
 interface MusicCardProps {
   music: GeneratedMusic
@@ -79,9 +80,23 @@ export function MusicCard({ music, onDownload, onDelete, onView }: MusicCardProp
       className="group overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer border-border/50 bg-card/80 backdrop-blur-sm"
       onClick={handleView}
     >
-      <div className="relative aspect-square bg-gradient-to-br from-purple-500/20 via-pink-500/20 to-accent/20 flex items-center justify-center">
+      <div className="relative aspect-square bg-gradient-to-br from-purple-500/20 via-pink-500/20 to-accent/20 flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(120,119,198,0.3),transparent_70%)]" />
-        <MusicNotes size={80} weight="thin" className="text-primary/40 group-hover:scale-110 transition-transform duration-300" />
+        
+        <div className="absolute inset-0 p-8 flex items-center justify-center">
+          <AudioWaveform 
+            audioRef={audioRef} 
+            isPlaying={isPlaying}
+            color="rgba(168, 85, 247, 0.8)"
+            className="w-full h-full"
+          />
+        </div>
+        
+        <MusicNotes 
+          size={80} 
+          weight="thin" 
+          className={`text-purple-400/40 transition-all duration-300 ${isPlaying ? 'scale-110 opacity-70' : 'scale-100 opacity-40'}`} 
+        />
         
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         
