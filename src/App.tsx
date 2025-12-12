@@ -562,9 +562,19 @@ function App() {
               <Gallery
                 images={images || []}
                 videos={videos || []}
+                music={music || []}
+                speech={speech || []}
                 onCreateVariation={handleCreateVariation}
                 onDeleteImage={handleDeleteImage}
                 onDeleteVideo={handleDeleteVideo}
+                onDeleteMusic={(musicId) => {
+                  setMusic(current => (current || []).filter(m => m.id !== musicId))
+                  toast.success('Music deleted')
+                }}
+                onDeleteSpeech={(speechId) => {
+                  setSpeech(current => (current || []).filter(s => s.id !== speechId))
+                  toast.success('Speech deleted')
+                }}
                 onUpscaleImage={handleOpenUpscale}
                 onEnhanceImage={handleEnhanceImage}
               />
