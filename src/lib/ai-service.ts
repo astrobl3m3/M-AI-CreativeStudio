@@ -983,8 +983,46 @@ async function generateVideoWithEngine(
       if (!settings.replicateApiKey) {
         throw new Error('Replicate API key required')
       }
-      return await generateVideoReplicate(prompt, settings)
+      return await generateVideoReplicateZeroscope(prompt, settings)
     
+    case 'replicate-stable-video':
+      if (!settings.replicateApiKey) {
+        throw new Error('Replicate API key required')
+      }
+      return await generateVideoReplicateStableVideo(prompt, settings)
+    
+    case 'stability-stable-video':
+      if (!settings.stabilityApiKey) {
+        throw new Error('Stability AI API key required')
+      }
+      return await generateVideoStability(prompt, settings)
+    
+    case 'runway-gen2':
+      if (!settings.runwayApiKey) {
+        throw new Error('Runway API key required')
+      }
+      return await generateVideoRunway(prompt, settings)
+    
+    case 'luma-dream-machine':
+      if (!settings.lumaApiKey) {
+        throw new Error('Luma API key required')
+      }
+      return await generateVideoLuma(prompt, duration, settings)
+    
+    case 'haiper-video':
+      if (!settings.haiperApiKey) {
+        throw new Error('Haiper API key required')
+      }
+      return await generateVideoHaiper(prompt, duration, settings)
+    
+    case 'fal-animatediff':
+      if (!settings.falApiKey) {
+        throw new Error('Fal.ai API key required')
+      }
+      return await generateVideoFalAnimateDiff(prompt, settings)
+    
+    case 'pika-labs':
+    case 'genmo-replay':
     default:
       return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=576&seed=${seed}&model=flux&nologo=true&nofeed=true`
   }
@@ -1023,6 +1061,10 @@ async function callCustomVideoConnector(connector: CustomConnector, prompt: stri
 }
 
 async function generateVideoReplicate(prompt: string, settings: AISettings): Promise<string> {
+  return await generateVideoReplicateZeroscope(prompt, settings)
+}
+
+async function generateVideoReplicateZeroscope(prompt: string, settings: AISettings): Promise<string> {
   try {
     const response = await fetch('https://api.replicate.com/v1/predictions', {
       method: 'POST',
@@ -1061,7 +1103,253 @@ async function generateVideoReplicate(prompt: string, settings: AISettings): Pro
     
     throw new Error('Video generation timed out or failed')
   } catch (error) {
-    console.error('Replicate video error:', error)
+    console.error('Replicate Zeroscope video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoReplicateStableVideo(prompt: string, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://api.replicate.com/v1/predictions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Token ${settings.replicateApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        version: 'stability-ai/stable-video-diffusion',
+        input: {
+          input_image: `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=576&nologo=true`,
+          num_frames: 25,
+          motion_bucket_id: 127
+        }
+      })
+    })
+    
+    if (!response.ok) throw new Error('Replicate Stable Video API failed')
+    
+    const prediction = await response.json()
+    
+    let finalPrediction = prediction
+    let attempts = 0
+    while (finalPrediction.status !== 'succeeded' && finalPrediction.status !== 'failed' && attempts < 60) {
+      await new Promise(resolve => setTimeout(resolve, 2000))
+      const statusResponse = await fetch(`https://api.replicate.com/v1/predictions/${prediction.id}`, {
+        headers: { 'Authorization': `Token ${settings.replicateApiKey}` }
+      })
+      finalPrediction = await statusResponse.json()
+      attempts++
+    }
+    
+    if (finalPrediction.status === 'succeeded' && finalPrediction.output) {
+      return Array.isArray(finalPrediction.output) ? finalPrediction.output[0] : finalPrediction.output
+    }
+    
+    throw new Error('Video generation timed out or failed')
+  } catch (error) {
+    console.error('Replicate Stable Video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoStability(prompt: string, settings: AISettings): Promise<string> {
+  try {
+    const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=576&nologo=true`
+    
+    const response = await fetch('https://api.stability.ai/v2alpha/generation/image-to-video', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.stabilityApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        image: imageUrl,
+        seed: Math.floor(Math.random() * 1000000),
+        cfg_scale: 1.8,
+        motion_bucket_id: 127
+      })
+    })
+    
+    if (!response.ok) throw new Error('Stability AI video API failed')
+    
+    const result = await response.json()
+    
+    if (result.id) {
+      let attempts = 0
+      while (attempts < 60) {
+        await new Promise(resolve => setTimeout(resolve, 3000))
+        const statusResponse = await fetch(`https://api.stability.ai/v2alpha/generation/image-to-video/result/${result.id}`, {
+          headers: { 'Authorization': `Bearer ${settings.stabilityApiKey}` }
+        })
+        
+        if (statusResponse.status === 200) {
+          const statusResult = await statusResponse.json()
+          if (statusResult.video) {
+            return statusResult.video
+          }
+        }
+        attempts++
+      }
+    }
+    
+    throw new Error('Video generation timed out')
+  } catch (error) {
+    console.error('Stability AI video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoRunway(prompt: string, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://api.runwayml.com/v1/generate', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.runwayApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        model: 'gen2',
+        duration: 4,
+        resolution: '1280x768'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Runway API failed')
+    
+    const result = await response.json()
+    
+    if (result.id) {
+      let attempts = 0
+      while (attempts < 60) {
+        await new Promise(resolve => setTimeout(resolve, 3000))
+        const statusResponse = await fetch(`https://api.runwayml.com/v1/tasks/${result.id}`, {
+          headers: { 'Authorization': `Bearer ${settings.runwayApiKey}` }
+        })
+        const status = await statusResponse.json()
+        
+        if (status.status === 'SUCCEEDED' && status.output) {
+          return Array.isArray(status.output) ? status.output[0] : status.output
+        }
+        if (status.status === 'FAILED') throw new Error('Generation failed')
+        attempts++
+      }
+    }
+    
+    throw new Error('Video generation timed out')
+  } catch (error) {
+    console.error('Runway video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoLuma(prompt: string, duration: number, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://api.lumalabs.ai/dream-machine/v1/generations', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.lumaApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        aspect_ratio: '16:9',
+        loop: false
+      })
+    })
+    
+    if (!response.ok) throw new Error('Luma API failed')
+    
+    const result = await response.json()
+    
+    if (result.id) {
+      let attempts = 0
+      while (attempts < 60) {
+        await new Promise(resolve => setTimeout(resolve, 3000))
+        const statusResponse = await fetch(`https://api.lumalabs.ai/dream-machine/v1/generations/${result.id}`, {
+          headers: { 'Authorization': `Bearer ${settings.lumaApiKey}` }
+        })
+        const status = await statusResponse.json()
+        
+        if (status.state === 'completed' && status.assets?.video) {
+          return status.assets.video
+        }
+        if (status.state === 'failed') throw new Error('Generation failed')
+        attempts++
+      }
+    }
+    
+    throw new Error('Video generation timed out')
+  } catch (error) {
+    console.error('Luma video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoHaiper(prompt: string, duration: number, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://api.haiper.ai/v1/video/generate', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.haiperApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        duration: Math.min(duration, 4),
+        resolution: '1280x720'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Haiper API failed')
+    
+    const result = await response.json()
+    
+    if (result.job_id) {
+      let attempts = 0
+      while (attempts < 60) {
+        await new Promise(resolve => setTimeout(resolve, 3000))
+        const statusResponse = await fetch(`https://api.haiper.ai/v1/video/status/${result.job_id}`, {
+          headers: { 'Authorization': `Bearer ${settings.haiperApiKey}` }
+        })
+        const status = await statusResponse.json()
+        
+        if (status.status === 'completed' && status.video_url) {
+          return status.video_url
+        }
+        if (status.status === 'failed') throw new Error('Generation failed')
+        attempts++
+      }
+    }
+    
+    throw new Error('Video generation timed out')
+  } catch (error) {
+    console.error('Haiper video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoFalAnimateDiff(prompt: string, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://fal.run/fal-ai/animatediff', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Key ${settings.falApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        num_frames: 16,
+        num_inference_steps: 25
+      })
+    })
+    
+    if (!response.ok) throw new Error('Fal AnimateDiff API failed')
+    
+    const result = await response.json()
+    return result.video?.url || result.video
+  } catch (error) {
+    console.error('Fal AnimateDiff video error:', error)
     throw error
   }
 }
@@ -1326,3 +1614,221 @@ export function getModelDisplayName(model: ImageModel | VideoModel | string): st
   
   return modelNames[model] || model
 }
+
+export function getVideoEngineDisplayName(engine: VideoEngine): string {
+  const engineNames: Record<string, string> = {
+    'pollinations-video': 'Pollinations Video',
+    'replicate-zeroscope': 'Replicate Zeroscope',
+    'replicate-stable-video': 'Replicate Stable Video',
+    'stability-stable-video': 'Stability AI Video',
+    'runway-gen2': 'Runway Gen-2',
+    'luma-dream-machine': 'Luma Dream Machine',
+    'haiper-video': 'Haiper AI',
+    'genmo-replay': 'Genmo Replay',
+    'fal-animatediff': 'Fal.ai AnimateDiff',
+    'pika-labs': 'Pika Labs',
+  }
+  
+  return engineNames[engine] || engine
+}
+
+export async function upscaleImage(
+  imageUrl: string,
+  scale: number,
+  model: 'esrgan' | 'realesrgan' | 'swinir',
+  settings: AISettings
+): Promise<string> {
+  try {
+    if (settings.replicateApiKey) {
+      return await upscaleWithReplicate(imageUrl, scale, model, settings)
+    }
+    
+    if (settings.stabilityApiKey) {
+      return await upscaleWithStability(imageUrl, settings)
+    }
+    
+    if (settings.clipdropApiKey) {
+      return await upscaleWithClipdrop(imageUrl, settings)
+    }
+    
+    throw new Error('Please add an API key (Replicate, Stability AI, or Clipdrop) in Settings to use upscaling')
+  } catch (error) {
+    console.error('Upscaling error:', error)
+    throw error
+  }
+}
+
+async function upscaleWithReplicate(
+  imageUrl: string,
+  scale: number,
+  model: string,
+  settings: AISettings
+): Promise<string> {
+  try {
+    const modelVersion = model === 'esrgan' 
+      ? 'nightmareai/real-esrgan'
+      : model === 'realesrgan'
+      ? 'cjwbw/real-esrgan'
+      : 'jingyunliang/swinir'
+    
+    const response = await fetch('https://api.replicate.com/v1/predictions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Token ${settings.replicateApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        version: modelVersion,
+        input: {
+          image: imageUrl,
+          scale: scale
+        }
+      })
+    })
+    
+    if (!response.ok) throw new Error('Replicate upscale API failed')
+    
+    const prediction = await response.json()
+    
+    let finalPrediction = prediction
+    let attempts = 0
+    while (finalPrediction.status !== 'succeeded' && finalPrediction.status !== 'failed' && attempts < 60) {
+      await new Promise(resolve => setTimeout(resolve, 2000))
+      const statusResponse = await fetch(`https://api.replicate.com/v1/predictions/${prediction.id}`, {
+        headers: { 'Authorization': `Token ${settings.replicateApiKey}` }
+      })
+      finalPrediction = await statusResponse.json()
+      attempts++
+    }
+    
+    if (finalPrediction.status === 'succeeded' && finalPrediction.output) {
+      return Array.isArray(finalPrediction.output) ? finalPrediction.output[0] : finalPrediction.output
+    }
+    
+    throw new Error('Upscaling timed out or failed')
+  } catch (error) {
+    console.error('Replicate upscale error:', error)
+    throw error
+  }
+}
+
+async function upscaleWithStability(imageUrl: string, settings: AISettings): Promise<string> {
+  try {
+    const imageBlob = await fetch(imageUrl).then(r => r.blob())
+    const formData = new FormData()
+    formData.append('image', imageBlob)
+    formData.append('output_format', 'png')
+    
+    const response = await fetch('https://api.stability.ai/v2beta/stable-image/upscale/creative', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.stabilityApiKey}`,
+        'Accept': 'image/*'
+      },
+      body: formData
+    })
+    
+    if (!response.ok) throw new Error('Stability upscale API failed')
+    
+    const blob = await response.blob()
+    return URL.createObjectURL(blob)
+  } catch (error) {
+    console.error('Stability upscale error:', error)
+    throw error
+  }
+}
+
+async function upscaleWithClipdrop(imageUrl: string, settings: AISettings): Promise<string> {
+  try {
+    const imageBlob = await fetch(imageUrl).then(r => r.blob())
+    const formData = new FormData()
+    formData.append('image_file', imageBlob)
+    formData.append('target_width', '2048')
+    formData.append('target_height', '2048')
+    
+    const response = await fetch('https://clipdrop-api.co/image-upscaling/v1/upscale', {
+      method: 'POST',
+      headers: {
+        'x-api-key': settings.clipdropApiKey || ''
+      },
+      body: formData
+    })
+    
+    if (!response.ok) throw new Error('Clipdrop upscale API failed')
+    
+    const blob = await response.blob()
+    return URL.createObjectURL(blob)
+  } catch (error) {
+    console.error('Clipdrop upscale error:', error)
+    throw error
+  }
+}
+
+export async function enhanceImage(
+  imageUrl: string,
+  settings: AISettings
+): Promise<string> {
+  try {
+    if (settings.clipdropApiKey) {
+      return await enhanceWithClipdrop(imageUrl, settings)
+    }
+    
+    if (settings.stabilityApiKey) {
+      return await upscaleWithStability(imageUrl, settings)
+    }
+    
+    throw new Error('Please add an API key (Clipdrop or Stability AI) in Settings to use enhancement')
+  } catch (error) {
+    console.error('Enhancement error:', error)
+    throw error
+  }
+}
+
+async function enhanceWithClipdrop(imageUrl: string, settings: AISettings): Promise<string> {
+  try {
+    const imageBlob = await fetch(imageUrl).then(r => r.blob())
+    const formData = new FormData()
+    formData.append('image_file', imageBlob)
+    
+    const response = await fetch('https://clipdrop-api.co/image-enhancement/v1/enhance', {
+      method: 'POST',
+      headers: {
+        'x-api-key': settings.clipdropApiKey || ''
+      },
+      body: formData
+    })
+    
+    if (!response.ok) throw new Error('Clipdrop enhance API failed')
+    
+    const blob = await response.blob()
+    return URL.createObjectURL(blob)
+  } catch (error) {
+    console.error('Clipdrop enhance error:', error)
+    throw error
+  }
+}
+
+export async function generateBatch(
+  prompts: string[],
+  parameters: GenerationParameters,
+  settings: AISettings
+): Promise<Array<{ url: string; engine: ImageEngine; prompt: string }>> {
+  const results: Array<{ url: string; engine: ImageEngine; prompt: string }> = []
+  
+  for (const prompt of prompts) {
+    try {
+      const imageResults = await generateImage(prompt, parameters, settings)
+      for (const result of imageResults) {
+        results.push({
+          ...result,
+          prompt
+        })
+      }
+    } catch (error) {
+      console.error(`Batch generation failed for prompt: ${prompt}`, error)
+    }
+  }
+  
+  return results
+}
+

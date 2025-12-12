@@ -16,6 +16,8 @@ interface GalleryProps {
   onDownloadVideo?: (video: GeneratedVideo) => void
   onDeleteImage?: (imageId: string) => void
   onDeleteVideo?: (videoId: string) => void
+  onUpscaleImage?: (image: GeneratedImage) => void
+  onEnhanceImage?: (imageId: string) => void
 }
 
 export function Gallery({
@@ -26,6 +28,8 @@ export function Gallery({
   onDownloadVideo,
   onDeleteImage,
   onDeleteVideo,
+  onUpscaleImage,
+  onEnhanceImage,
 }: GalleryProps) {
   const [selectedImage, setSelectedImage] = useState<GeneratedImage | null>(null)
   const [selectedVideo, setSelectedVideo] = useState<GeneratedVideo | null>(null)
@@ -74,6 +78,8 @@ export function Gallery({
                       onDownload={onDownloadImage}
                       onDelete={onDeleteImage}
                       onView={setSelectedImage}
+                      onUpscale={onUpscaleImage}
+                      onEnhance={onEnhanceImage}
                     />
                   ))}
                 </div>
@@ -114,6 +120,8 @@ export function Gallery({
         image={selectedImage}
         open={selectedImage !== null}
         onOpenChange={(open) => !open && setSelectedImage(null)}
+        onUpscale={onUpscaleImage}
+        onEnhance={onEnhanceImage}
       />
 
       <VideoDetailDialog

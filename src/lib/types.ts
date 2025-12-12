@@ -156,8 +156,14 @@ export type ImageEngine =
 export type VideoEngine = 
   | 'pollinations-video'
   | 'replicate-zeroscope'
+  | 'replicate-stable-video'
+  | 'stability-stable-video'
   | 'runway-gen2'
   | 'pika-labs'
+  | 'luma-dream-machine'
+  | 'haiper-video'
+  | 'genmo-replay'
+  | 'fal-animatediff'
   | string
 
 export type ImageModel = 'imagen-3' | 'imagen-4' | 'gemini-2.5-flash' | 'flux-1.1-pro' | 'flux-schnell' | 'stable-diffusion-3' | 'virtual-try-on'
@@ -175,6 +181,18 @@ export interface CustomConnector {
   method?: 'GET' | 'POST'
   headers?: Record<string, string>
   createdAt: number
+}
+
+export interface BatchPrompt {
+  id: string
+  prompt: string
+  enabled: boolean
+}
+
+export interface UpscaleParameters {
+  scale: number
+  model: 'esrgan' | 'realesrgan' | 'swinir'
+  denoiseStrength?: number
 }
 
 export interface AISettings {
@@ -203,4 +221,7 @@ export interface AISettings {
   leonardoApiKey?: string
   openaiApiKey?: string
   clipdropApiKey?: string
+  runwayApiKey?: string
+  lumaApiKey?: string
+  haiperApiKey?: string
 }

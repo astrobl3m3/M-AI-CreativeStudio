@@ -3,7 +3,7 @@ import { getEngineDisplayName } from '@/lib/ai-service'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Download, ArrowClockwise, Trash, MagnifyingGlass } from '@phosphor-icons/react'
+import { Download, ArrowClockwise, Trash, MagnifyingGlass, ArrowsOut, Sparkle } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 
 interface ImageCardProps {
@@ -12,9 +12,11 @@ interface ImageCardProps {
   onDownload?: (image: GeneratedImage) => void
   onDelete?: (imageId: string) => void
   onView?: (image: GeneratedImage) => void
+  onUpscale?: (image: GeneratedImage) => void
+  onEnhance?: (imageId: string) => void
 }
 
-export function ImageCard({ image, onCreateVariation, onDownload, onDelete, onView }: ImageCardProps) {
+export function ImageCard({ image, onCreateVariation, onDownload, onDelete, onView, onUpscale, onEnhance }: ImageCardProps) {
   const handleDownload = async () => {
     try {
       if (image.url.startsWith('data:')) {

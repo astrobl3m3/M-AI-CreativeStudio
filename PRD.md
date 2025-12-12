@@ -118,6 +118,27 @@ A powerful web-based creative studio for AI-powered image, video, music, speech 
 - **Progression**: Browse history → Select image → Click variation options or use as source image → Adjust parameters and strength → Generate alternatives
 - **Success criteria**: Full history maintained, variations link to originals, can reuse prompts, source images can be used for transformations
 
+### Extended Video Generation Engines
+- **Functionality**: Support for 10+ video generation engines including Replicate (Zeroscope, Stable Video), Stability AI Video, Runway Gen-2, Luma Dream Machine, Haiper AI, Genmo Replay, Fal AnimateDiff, and Pika Labs
+- **Purpose**: Provide diverse video generation options with different quality levels, styles, and pricing structures to meet various creative needs
+- **Trigger**: User switches to Video mode and selects video engines in dropdown selector
+- **Progression**: Switch to Video mode → Click video engine selector → Choose from free and API-based engines → Configure API keys for premium engines in Settings → Generate video → Results display in gallery
+- **Success criteria**: Multiple video engines selectable, API-based engines clearly marked, helpful error messages for missing API keys, generated videos maintain quality, engine selection persists between sessions
+
+### Image Upscaling & Enhancement
+- **Functionality**: AI-powered image upscaling (2x-4x) using Real-ESRGAN, ESRGAN, or SwinIR models, plus general image enhancement for quality improvement
+- **Purpose**: Enhance image resolution and quality of generated images for print, detailed work, or improved visual fidelity
+- **Trigger**: User clicks upscale button on image card or in image detail dialog
+- **Progression**: Select image → Click upscale → Choose model (Real-ESRGAN/ESRGAN/SwinIR) → Select scale factor (2x-4x) → Process → Enhanced image saved to gallery with original prompt + metadata
+- **Success criteria**: Upscaled images maintain quality, processing completes in reasonable time (10-30s), enhanced images clearly labeled, original images preserved, requires API key (Replicate/Stability AI/Clipdrop)
+
+### Batch Generation with Multiple Prompts
+- **Functionality**: Generate images from multiple prompts simultaneously, with bulk paste support for quick setup and individual prompt management
+- **Purpose**: Enable efficient bulk content creation for projects requiring multiple variations, testing prompt sets, or generating diverse content libraries
+- **Trigger**: User clicks "Batch Generate" button in top toolbar
+- **Progression**: Click Batch Generate → Enter prompts individually or paste bulk (one per line) → Enable/disable individual prompts → System shows count of active prompts → Click Generate → All prompts processed with all selected engines → Results appear in gallery
+- **Success criteria**: Multiple prompts can be entered efficiently, bulk paste parses line-by-line, prompts can be toggled on/off, count shows active prompts, all enabled prompts generate with all selected engines, results tagged with source prompts, batch generation can be cancelled
+
 ## Edge Case Handling
 - **Empty States**: Welcoming onboarding for first-time users with guided character creation flow
 - **Generation Failures**: Clear error messages with retry options and prompt suggestions, automatic fallback between multiple AI engines
@@ -125,7 +146,7 @@ A powerful web-based creative studio for AI-powered image, video, music, speech 
 - **Large File Handling**: Progress indicators for uploads, compression for storage optimization, 10MB limit for source images
 - **Invalid Image Formats**: Validation to accept only image files for source image attachment
 - **Concurrent Generations**: Queue system with status updates for multiple simultaneous requests
-- **Missing API Keys**: Graceful degradation to demo mode when no API keys configured, clear messaging in settings
+- **Missing API Keys**: Graceful degradation to demo mode when no API keys configured, clear messaging in settings with instructions for video engines and upscaling services
 - **API Rate Limits**: Handle rate limit errors gracefully with user-friendly messages and retry suggestions, automatically tries next engine in list
 - **Character Deselection**: Clicking selected character deselects it, allowing generation without character context
 - **No Engines Selected**: Prevent generation if no engines are active, display warning message prompting user to select at least one engine
@@ -133,6 +154,10 @@ A powerful web-based creative studio for AI-powered image, video, music, speech 
 - **All Engines Failing**: If all selected engines fail, display comprehensive error message with details about which engines were attempted and suggestion to try different engines or prompts
 - **IP Queue Limits**: Handle "Queue full for IP" errors with clear messaging and prominent "Clear Queue & Cache" button in engine selector to reset IP tracking and enable continued generation
 - **Cache Invalidation**: Automatic timestamp-based cache busting on all generation requests to prevent stale results and bypass queue limits
+- **Batch Generation Empty**: Prevent batch generation if no prompts are enabled or all are empty, show active prompt count
+- **Upscaling Without API Key**: Display helpful error message indicating which API keys can be used (Replicate, Stability AI, or Clipdrop) and link to settings
+- **Video Engine Failures**: Handle individual video engine failures gracefully, show which engine failed and why, provide fallback to basic video generation
+- **Large Batch Requests**: Show progress during batch generation, allow cancellation mid-process, handle timeouts for individual prompts gracefully
 
 ## Design Direction
 The design should feel professional and powerful - like a professional creative tool with dark theme aesthetic, Apple-like polish, and studio-grade organization. A minimal dark interface that emphasizes the generated content while providing powerful AI configuration and generation controls.

@@ -12,7 +12,7 @@ import {
   SpeechParameters,
   AISettings 
 } from '@/lib/types'
-import { generateImage, generateVideo, generateMusic, generateSpeech, animateImage } from '@/lib/ai-service'
+import { generateImage, generateVideo, generateMusic, generateSpeech, animateImage, upscaleImage, enhanceImage, generateBatch } from '@/lib/ai-service'
 import { CharacterLibrary } from '@/components/character/CharacterLibrary'
 import { CharacterDialog } from '@/components/character/CharacterDialog'
 import { GenerationPanel } from '@/components/generation/GenerationPanel'
@@ -20,8 +20,10 @@ import { GenerationLoader } from '@/components/generation/GenerationLoader'
 import { Gallery } from '@/components/gallery/Gallery'
 import { SettingsDialog } from '@/components/SettingsDialog'
 import { ComparisonDialog } from '@/components/ComparisonDialog'
+import { BatchGenerationDialog } from '@/components/BatchGenerationDialog'
+import { UpscaleDialog } from '@/components/UpscaleDialog'
 import { Button } from '@/components/ui/button'
-import { Gear, Sparkle } from '@phosphor-icons/react'
+import { Gear, Sparkle, Stack, ArrowsOut } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -48,6 +50,9 @@ function App() {
   const [editingCharacter, setEditingCharacter] = useState<Character | undefined>()
   const [showSettings, setShowSettings] = useState(false)
   const [showComparison, setShowComparison] = useState(false)
+  const [showBatchGeneration, setShowBatchGeneration] = useState(false)
+  const [showUpscale, setShowUpscale] = useState(false)
+  const [upscalingImage, setUpscalingImage] = useState<GeneratedImage | null>(null)
 
   const selectedCharacter = (characters || []).find(c => c.id === selectedCharacterId)
 
@@ -298,6 +303,136 @@ function App() {
     toast.success('Video deleted')
   }
 
+  const handleBatchGenerate = async (prompts: string[]) => {
+    setIsGenerating(true)
+    
+    try {
+      const parameters: GenerationParameters = {
+        steps: 30,
+        guidanceScale: 7.5,
+        seed: Math.floor(Math.random() * 1000000),
+      }
+
+      const results = await generateBatch(prompts, parameters, settings || {
+        imageModel: 'imagen-3',
+        videoModel: 'veo-2',
+        musicModel: 'lyria',
+        speechModel: 'chirp-3-hd',
+        animationModel: 'grok-animation',
+        activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
+        useVertexAI: false,
+      })
+      
+      const newImages: GeneratedImage[] = results.map((result, index) => ({
+        id: `${Date.now()}-${index}`,
+        url: result.url,
+        prompt: result.prompt,
+        characterId: selectedCharacterId,
+        parameters,
+        createdAt: Date.now() + index,
+        engine: result.engine,
+      }))
+      
+      setImages(current => [...(current || []), ...newImages])
+      setShowBatchGeneration(false)
+      toast.success(`${newImages.length} images generated from ${prompts.length} prompts!`)
+    } catch (error) {
+      toast.error('Batch generation failed. Please try again.')
+      console.error('Batch generation error:', error)
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  const handleUpscaleImage = async (imageId: string, scale: number, model: 'esrgan' | 'realesrgan' | 'swinir') => {
+    const image = (images || []).find(img => img.id === imageId)
+    if (!image) return
+
+    setIsGenerating(true)
+    
+    try {
+      const upscaledUrl = await upscaleImage(
+        image.url,
+        scale,
+        model,
+        settings || {
+          imageModel: 'imagen-3',
+          videoModel: 'veo-2',
+          musicModel: 'lyria',
+          speechModel: 'chirp-3-hd',
+          animationModel: 'grok-animation',
+          activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
+          useVertexAI: false,
+        }
+      )
+      
+      const newImage: GeneratedImage = {
+        id: Date.now().toString(),
+        url: upscaledUrl,
+        prompt: `${image.prompt} (Upscaled ${scale}x with ${model})`,
+        characterId: image.characterId,
+        parameters: image.parameters,
+        createdAt: Date.now(),
+        engine: image.engine,
+      }
+      
+      setImages(current => [...(current || []), newImage])
+      setShowUpscale(false)
+      setUpscalingImage(null)
+      toast.success(`Image upscaled ${scale}x successfully!`)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Upscaling failed. Please try again.')
+      console.error('Upscaling error:', error)
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  const handleEnhanceImage = async (imageId: string) => {
+    const image = (images || []).find(img => img.id === imageId)
+    if (!image) return
+
+    setIsGenerating(true)
+    
+    try {
+      const enhancedUrl = await enhanceImage(
+        image.url,
+        settings || {
+          imageModel: 'imagen-3',
+          videoModel: 'veo-2',
+          musicModel: 'lyria',
+          speechModel: 'chirp-3-hd',
+          animationModel: 'grok-animation',
+          activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
+          useVertexAI: false,
+        }
+      )
+      
+      const newImage: GeneratedImage = {
+        id: Date.now().toString(),
+        url: enhancedUrl,
+        prompt: `${image.prompt} (Enhanced)`,
+        characterId: image.characterId,
+        parameters: image.parameters,
+        createdAt: Date.now(),
+        engine: image.engine,
+      }
+      
+      setImages(current => [...(current || []), newImage])
+      toast.success('Image enhanced successfully!')
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Enhancement failed. Please try again.')
+      console.error('Enhancement error:', error)
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  const handleOpenUpscale = (image: GeneratedImage) => {
+    setUpscalingImage(image)
+    setShowUpscale(true)
+  }
+
   return (
     <div className="h-screen flex bg-background overflow-hidden" style={{ fontFamily: 'Inter, sans-serif' }}>
       <div className="w-80 border-r border-border/50 bg-card/50 backdrop-blur-sm flex-shrink-0 flex flex-col">
@@ -346,6 +481,15 @@ function App() {
             <Button
               variant="outline"
               size="sm"
+              onClick={() => setShowBatchGeneration(true)}
+              className="gap-2 hover:bg-accent/50"
+            >
+              <Stack size={18} weight="fill" />
+              Batch Generate
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setShowComparison(true)}
               className="gap-2 hover:bg-accent/50"
             >
@@ -385,6 +529,21 @@ function App() {
                   activeEngines: engines
                 }))
               }}
+              activeVideoEngines={settings?.activeVideoEngines || ['pollinations-video']}
+              onVideoEnginesChange={(engines) => {
+                setSettings((current) => ({
+                  ...(current || {
+                    imageModel: 'imagen-3',
+                    videoModel: 'veo-2',
+                    musicModel: 'lyria',
+                    speechModel: 'chirp-3-hd',
+                    animationModel: 'grok-animation',
+                    activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
+                    useVertexAI: false,
+                  }),
+                  activeVideoEngines: engines
+                }))
+              }}
               customConnectors={settings?.customConnectors}
               onGenerate={handleGenerate}
               onGenerateMusic={handleGenerateMusic}
@@ -406,6 +565,8 @@ function App() {
                 onCreateVariation={handleCreateVariation}
                 onDeleteImage={handleDeleteImage}
                 onDeleteVideo={handleDeleteVideo}
+                onUpscaleImage={handleOpenUpscale}
+                onEnhanceImage={handleEnhanceImage}
               />
             </div>
           </div>
@@ -449,6 +610,21 @@ function App() {
           activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
           useVertexAI: false,
         }}
+      />
+
+      <BatchGenerationDialog
+        open={showBatchGeneration}
+        onOpenChange={setShowBatchGeneration}
+        onGenerate={handleBatchGenerate}
+        isGenerating={isGenerating}
+      />
+
+      <UpscaleDialog
+        open={showUpscale}
+        onOpenChange={setShowUpscale}
+        image={upscalingImage}
+        onUpscale={handleUpscaleImage}
+        isProcessing={isGenerating}
       />
 
       <GenerationLoader 

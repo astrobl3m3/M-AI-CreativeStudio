@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { GenerationMode, GenerationParameters, Character, MusicParameters, SpeechParameters, ImageEngine, CustomConnector } from '@/lib/types'
+import { GenerationMode, GenerationParameters, Character, MusicParameters, SpeechParameters, ImageEngine, VideoEngine, CustomConnector } from '@/lib/types'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -14,6 +14,7 @@ import { MusicPanel } from './MusicPanel'
 import { SpeechPanel } from './SpeechPanel'
 import { AnimationPanel } from './AnimationPanel'
 import { EngineSelector } from '@/components/EngineSelector'
+import { VideoEngineSelector } from '@/components/VideoEngineSelector'
 
 interface GenerationPanelProps {
   mode: GenerationMode
@@ -21,6 +22,8 @@ interface GenerationPanelProps {
   selectedCharacter?: Character
   activeEngines: ImageEngine[]
   onEnginesChange: (engines: ImageEngine[]) => void
+  activeVideoEngines?: VideoEngine[]
+  onVideoEnginesChange?: (engines: VideoEngine[]) => void
   customConnectors?: CustomConnector[]
   onGenerate: (prompt: string, parameters: GenerationParameters) => void
   onGenerateMusic?: (prompt: string, parameters: MusicParameters) => void
@@ -35,6 +38,8 @@ export function GenerationPanel({
   selectedCharacter,
   activeEngines,
   onEnginesChange,
+  activeVideoEngines,
+  onVideoEnginesChange,
   customConnectors,
   onGenerate,
   onGenerateMusic,
@@ -118,12 +123,21 @@ export function GenerationPanel({
         </div>
 
         <div className="mb-4">
-          <Label className="text-xs text-muted-foreground mb-2 block">Active AI Engines</Label>
-          <EngineSelector 
-            selectedEngines={activeEngines}
-            onEnginesChange={onEnginesChange}
-            customConnectors={customConnectors}
-          />
+          <Label className="text-xs text-muted-foreground mb-2 block">
+            {mode === 'video' ? 'Active Video Engines' : 'Active AI Engines'}
+          </Label>
+          {mode === 'video' && onVideoEnginesChange ? (
+            <VideoEngineSelector
+              selectedEngines={activeVideoEngines || ['pollinations-video']}
+              onEnginesChange={onVideoEnginesChange}
+            />
+          ) : (
+            <EngineSelector 
+              selectedEngines={activeEngines}
+              onEnginesChange={onEnginesChange}
+              customConnectors={customConnectors}
+            />
+          )}
         </div>
 
         <Tabs value={mode} onValueChange={(v) => onModeChange(v as GenerationMode)}>

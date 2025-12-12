@@ -10,16 +10,18 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import { Download, ArrowSquareOut, Copy } from '@phosphor-icons/react'
+import { Download, ArrowSquareOut, Copy, ArrowsOut, Sparkle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
 interface ImageDetailDialogProps {
   image: GeneratedImage | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  onUpscale?: (image: GeneratedImage) => void
+  onEnhance?: (imageId: string) => void
 }
 
-export function ImageDetailDialog({ image, open, onOpenChange }: ImageDetailDialogProps) {
+export function ImageDetailDialog({ image, open, onOpenChange, onUpscale, onEnhance }: ImageDetailDialogProps) {
   if (!image) return null
 
   const handleDownload = async () => {
