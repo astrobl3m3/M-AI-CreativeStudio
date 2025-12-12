@@ -95,6 +95,30 @@ export function ImageCard({ image, onCreateVariation, onDownload, onDelete, onVi
               variant="secondary"
               onClick={(e) => {
                 e.stopPropagation()
+                onUpscale?.(image)
+              }}
+              className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
+              title="Upscale Image"
+            >
+              <ArrowsOut size={16} weight="bold" />
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={(e) => {
+                e.stopPropagation()
+                onEnhance?.(image.id)
+              }}
+              className="bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg"
+              title="Enhance Image"
+            >
+              <Sparkle size={16} weight="bold" />
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={(e) => {
+                e.stopPropagation()
                 onCreateVariation?.(image)
               }}
               className="bg-white text-black hover:bg-white/90 shadow-lg"
