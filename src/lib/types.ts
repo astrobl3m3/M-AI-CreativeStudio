@@ -161,6 +161,12 @@ export type ImageEngine =
   | 'krea-ai'
   | 'freepik-mystic'
   | 'black-forest-flux-pro'
+  | 'google-imagen-3'
+  | 'google-gemini-imagen'
+  | 'meta-emu'
+  | 'grok-imagen'
+  | 'wombo-dream'
+  | 'artbreeder-composer'
   | string
 
 export type VideoEngine = 
@@ -183,6 +189,9 @@ export type VideoEngine =
   | 'fal-ltx-video'
   | 'kling-ai'
   | 'minimax-video'
+  | 'cogvideox-5b'
+  | 'google-veo-2'
+  | 'meta-make-a-video'
   | string
 
 export type ImageModel = 'imagen-3' | 'imagen-4' | 'gemini-2.5-flash' | 'flux-1.1-pro' | 'flux-schnell' | 'stable-diffusion-3' | 'virtual-try-on'
@@ -224,6 +233,8 @@ export interface AISettings {
   activeVideoEngines?: VideoEngine[]
   grokApiKey?: string
   geminiApiKey?: string
+  metaAiApiKey?: string
+  googleAiApiKey?: string
   useVertexAI: boolean
   vertexProjectId?: string
   customConnectors?: CustomConnector[]
@@ -250,4 +261,5 @@ export interface AISettings {
   blackForestApiKey?: string
   klingApiKey?: string
   minimaxApiKey?: string
+  womboApiKey?: string
 }

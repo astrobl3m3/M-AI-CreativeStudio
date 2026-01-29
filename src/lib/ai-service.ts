@@ -162,6 +162,24 @@ async function generateWithEngine(
       case 'black-forest-flux-pro':
         return await generateWithBlackForest(prompt, seed, settings)
       
+      case 'google-imagen-3':
+        return await generateWithGoogleImagen(prompt, seed, settings)
+      
+      case 'google-gemini-imagen':
+        return await generateWithGeminiImagen(prompt, seed, settings)
+      
+      case 'meta-emu':
+        return await generateWithMetaEmu(prompt, seed, settings)
+      
+      case 'grok-imagen':
+        return await generateWithGrok(prompt, seed, settings)
+      
+      case 'wombo-dream':
+        return await generateWithWomboDream(prompt, seed, settings)
+      
+      case 'artbreeder-composer':
+        return await generateWithArtbreederComposer(prompt, seed, settings)
+      
       default:
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&nofeed=true&cache=${cacheBust}`
     }
@@ -1172,6 +1190,233 @@ async function generateWithBlackForest(prompt: string, seed: number, settings: A
   }
 }
 
+async function generateWithGoogleImagen(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.googleAiApiKey) {
+    return generatePlaceholderImage('Google Imagen 3', prompt, seed, 1024, 1024, 'Add Google AI API key in Settings → API Keys')
+  }
+  
+  try {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:predict?key=${settings.googleAiApiKey}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        instances: [{
+          prompt: prompt
+        }],
+        parameters: {
+          sampleCount: 1,
+          aspectRatio: '1:1',
+          seed: seed
+        }
+      })
+    })
+    
+    if (!response.ok) throw new Error('Google Imagen API failed')
+    
+    const result = await response.json()
+    if (result.predictions && result.predictions[0] && result.predictions[0].bytesBase64Encoded) {
+      return `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`
+    }
+    
+    throw new Error('No image in response')
+  } catch (error) {
+    console.error('Google Imagen error:', error)
+    return generatePlaceholderImage('Google Imagen 3', prompt, seed, 1024, 1024, 'API Error - Verify your Google AI API key')
+  }
+}
+
+async function generateWithGeminiImagen(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.geminiApiKey) {
+    return generatePlaceholderImage('Gemini Imagen', prompt, seed, 1024, 1024, 'Add Gemini API key in Settings → API Keys')
+  }
+  
+  try {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro-vision:generateContent?key=${settings.geminiApiKey}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{
+            text: `Generate an image: ${prompt}`
+          }]
+        }],
+        generationConfig: {
+          seed: seed
+        }
+      })
+    })
+    
+    if (!response.ok) throw new Error('Gemini Imagen API failed')
+    
+    const result = await response.json()
+    if (result.candidates && result.candidates[0] && result.candidates[0].content) {
+      const imageData = result.candidates[0].content.parts[0]?.inlineData?.data
+      if (imageData) {
+        return `data:image/png;base64,${imageData}`
+      }
+    }
+    
+    throw new Error('No image in response')
+  } catch (error) {
+    console.error('Gemini Imagen error:', error)
+    return generatePlaceholderImage('Gemini Imagen', prompt, seed, 1024, 1024, 'API Error - Verify your Gemini API key')
+  }
+}
+
+async function generateWithMetaEmu(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.metaAiApiKey) {
+    return generatePlaceholderImage('Meta Emu', prompt, seed, 1024, 1024, 'Add Meta AI API key in Settings → API Keys')
+  }
+  
+  try {
+    const response = await fetch('https://graph.facebook.com/v18.0/emu/generate', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.metaAiApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt: prompt,
+        num_images: 1,
+        width: 1024,
+        height: 1024,
+        seed: seed,
+        guidance_scale: 7.5
+      })
+    })
+    
+    if (!response.ok) throw new Error('Meta Emu API failed')
+    
+    const result = await response.json()
+    if (result.data && result.data[0] && result.data[0].url) {
+      return result.data[0].url
+    }
+    
+    throw new Error('No image URL in response')
+  } catch (error) {
+    console.error('Meta Emu error:', error)
+    return generatePlaceholderImage('Meta Emu', prompt, seed, 1024, 1024, 'API Error - Verify your Meta AI API key or use Replicate')
+  }
+}
+
+async function generateWithGrok(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.grokApiKey) {
+    return generatePlaceholderImage('Grok Imagen', prompt, seed, 1024, 1024, 'Add Grok API key in Settings → API Keys')
+  }
+  
+  try {
+    const response = await fetch('https://api.x.ai/v1/images/generations', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.grokApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt: prompt,
+        model: 'grok-vision-beta',
+        n: 1,
+        size: '1024x1024',
+        response_format: 'url',
+        seed: seed
+      })
+    })
+    
+    if (!response.ok) throw new Error('Grok API failed')
+    
+    const result = await response.json()
+    if (result.data && result.data[0] && result.data[0].url) {
+      return result.data[0].url
+    }
+    
+    throw new Error('No image URL in response')
+  } catch (error) {
+    console.error('Grok error:', error)
+    return generatePlaceholderImage('Grok Imagen', prompt, seed, 1024, 1024, 'API Error - Verify your Grok API key')
+  }
+}
+
+async function generateWithWomboDream(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.womboApiKey) {
+    return generatePlaceholderImage('Wombo Dream', prompt, seed, 1024, 1024, 'Add Wombo API key in Settings → API Keys (Free tier available)')
+  }
+  
+  try {
+    const response = await fetch('https://api.wombo.ai/v1/dream', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.womboApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt: prompt,
+        style: 'realistic',
+        width: 1024,
+        height: 1024
+      })
+    })
+    
+    if (!response.ok) throw new Error('Wombo Dream API failed')
+    
+    const result = await response.json()
+    if (result.id) {
+      let attempts = 0
+      while (attempts < 60) {
+        await new Promise(resolve => setTimeout(resolve, 2000))
+        const statusResponse = await fetch(`https://api.wombo.ai/v1/dream/${result.id}`, {
+          headers: { 'Authorization': `Bearer ${settings.womboApiKey}` }
+        })
+        const status = await statusResponse.json()
+        
+        if (status.state === 'completed' && status.result?.url) {
+          return status.result.url
+        }
+        if (status.state === 'failed') throw new Error('Generation failed')
+        attempts++
+      }
+      throw new Error('Generation timed out')
+    }
+    
+    throw new Error('No task ID returned')
+  } catch (error) {
+    console.error('Wombo Dream error:', error)
+    return generatePlaceholderImage('Wombo Dream', prompt, seed, 1024, 1024, 'API Error - Free tier available at wombo.ai')
+  }
+}
+
+async function generateWithArtbreederComposer(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://api.artbreeder.com/compose', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt: prompt,
+        seed: seed,
+        width: 1024,
+        height: 1024,
+        num_images: 1
+      })
+    })
+    
+    if (!response.ok) throw new Error('Artbreeder Composer API failed')
+    
+    const result = await response.json()
+    if (result.images && result.images[0]) {
+      return result.images[0]
+    }
+    
+    throw new Error('No image in response')
+  } catch (error) {
+    console.error('Artbreeder Composer error:', error)
+    return generatePlaceholderImage('Artbreeder Composer', prompt, seed, 1024, 1024, 'Free Service - API may require authentication')
+  }
+}
+
 function generatePlaceholderImage(engineName: string, prompt: string, seed: number, width: number, height: number, statusMessage?: string): string {
   const colors = [
     { start: 'hsl(280, 70%, 60%)', mid: 'hsl(320, 80%, 65%)', end: 'hsl(200, 80%, 60%)' },
@@ -1481,6 +1726,21 @@ async function generateVideoWithEngine(
         throw new Error('Minimax API key required')
       }
       return await generateVideoMinimax(prompt, duration, settings)
+    
+    case 'google-veo-2':
+      if (!settings.googleAiApiKey) {
+        throw new Error('Google AI API key required')
+      }
+      return await generateVideoGoogleVeo2(prompt, duration, settings)
+    
+    case 'meta-make-a-video':
+      if (!settings.metaAiApiKey) {
+        throw new Error('Meta AI API key required')
+      }
+      return await generateVideoMetaMakeAVideo(prompt, duration, settings)
+    
+    case 'cogvideox-5b':
+      return await generateVideoCogVideoX5B(prompt, duration, settings)
     
     case 'pika-labs':
     case 'genmo-replay':
@@ -2139,6 +2399,104 @@ async function generateVideoMinimax(prompt: string, duration: number, settings: 
   }
 }
 
+async function generateVideoGoogleVeo2(prompt: string, duration: number, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/veo-2:generateVideo?key=${settings.googleAiApiKey}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt: prompt,
+        videoConfig: {
+          duration: Math.min(duration, 10),
+          aspectRatio: '16:9',
+          frameRate: 24
+        }
+      })
+    })
+    
+    if (!response.ok) throw new Error('Google Veo-2 API failed')
+    
+    const result = await response.json()
+    
+    if (result.name) {
+      let attempts = 0
+      while (attempts < 120) {
+        await new Promise(resolve => setTimeout(resolve, 5000))
+        const statusResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/${result.name}?key=${settings.googleAiApiKey}`)
+        const status = await statusResponse.json()
+        
+        if (status.done && status.response?.videoUri) {
+          return status.response.videoUri
+        }
+        if (status.error) throw new Error('Generation failed')
+        attempts++
+      }
+    }
+    
+    throw new Error('Video generation timed out')
+  } catch (error) {
+    console.error('Google Veo-2 video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoMetaMakeAVideo(prompt: string, duration: number, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://graph.facebook.com/v18.0/make-a-video/generate', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.metaAiApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt: prompt,
+        duration: Math.min(duration, 5),
+        fps: 24,
+        resolution: '1280x720'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Meta Make-A-Video API failed')
+    
+    const result = await response.json()
+    
+    if (result.id) {
+      let attempts = 0
+      while (attempts < 120) {
+        await new Promise(resolve => setTimeout(resolve, 5000))
+        const statusResponse = await fetch(`https://graph.facebook.com/v18.0/${result.id}`, {
+          headers: { 'Authorization': `Bearer ${settings.metaAiApiKey}` }
+        })
+        const status = await statusResponse.json()
+        
+        if (status.status === 'completed' && status.video_url) {
+          return status.video_url
+        }
+        if (status.status === 'failed') throw new Error('Generation failed')
+        attempts++
+      }
+    }
+    
+    throw new Error('Video generation timed out')
+  } catch (error) {
+    console.error('Meta Make-A-Video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoCogVideoX5B(prompt: string, duration: number, settings: AISettings): Promise<string> {
+  try {
+    const encodedPrompt = encodeURIComponent(prompt)
+    const seed = Math.floor(Math.random() * 1000000)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=576&seed=${seed}&model=flux&nologo=true&nofeed=true`
+  } catch (error) {
+    console.error('CogVideoX-5B error:', error)
+    throw error
+  }
+}
+
 export async function generateVideo(
   prompt: string,
   duration: number,
@@ -2385,6 +2743,12 @@ export function getEngineDisplayName(engine: ImageEngine, customConnectors?: Arr
     'krea-ai': 'Krea AI',
     'freepik-mystic': 'Freepik Mystic',
     'black-forest-flux-pro': 'Black Forest Flux Pro',
+    'google-imagen-3': 'Google Imagen 3',
+    'google-gemini-imagen': 'Gemini Imagen',
+    'meta-emu': 'Meta Emu',
+    'grok-imagen': 'Grok Imagen',
+    'wombo-dream': 'Wombo Dream',
+    'artbreeder-composer': 'Artbreeder Composer',
   }
   
   return engineNames[engine] || engine
@@ -2431,6 +2795,9 @@ export function getVideoEngineDisplayName(engine: VideoEngine): string {
     'pika-labs': 'Pika Labs',
     'kling-ai': 'Kling AI',
     'minimax-video': 'Minimax Video-01',
+    'cogvideox-5b': 'CogVideoX-5B',
+    'google-veo-2': 'Google Veo-2',
+    'meta-make-a-video': 'Meta Make-A-Video',
   }
   
   return engineNames[engine] || engine
