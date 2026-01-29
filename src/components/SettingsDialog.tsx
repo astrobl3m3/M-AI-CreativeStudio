@@ -17,8 +17,9 @@ import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Gear, Image, Video, MusicNote, Microphone, CloudArrowUp, Key, Play, Plug, Check, X, Flask, Sparkle } from '@phosphor-icons/react'
+import { Gear, Image, Video, MusicNote, Microphone, CloudArrowUp, Key, Play, Plug, Check, X, Flask, Sparkle, Info, Question } from '@phosphor-icons/react'
 import { CustomConnectorManager } from '@/components/CustomConnectorManager'
+import { ApiKeyHelpDialog } from '@/components/ApiKeyHelpDialog'
 import { toast } from 'sonner'
 
 interface SettingsDialogProps {
@@ -32,6 +33,7 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
   const [localSettings, setLocalSettings] = useState<AISettings>(settings)
   const [activeTab, setActiveTab] = useState('models')
   const [testingKeys, setTestingKeys] = useState<Record<string, boolean>>({})
+  const [showApiKeyHelp, setShowApiKeyHelp] = useState(false)
 
   const handleSave = () => {
     onSave(localSettings)
@@ -310,13 +312,36 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
 
             <TabsContent value="api-keys" className="space-y-4 mt-0">
               <Card className="p-4 bg-primary/5 border-primary/20">
-                <h3 className="font-medium mb-2 flex items-center gap-2">
-                  <Key size={20} className="text-primary" weight="fill" />
-                  API Key Configuration
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Add API keys to enable premium AI engines. Without these keys, engines will generate placeholder images with instructions.
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <Key size={20} className="text-primary" weight="fill" />
+                    <h3 className="font-medium">API Key Configuration</h3>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 gap-2 text-xs"
+                    onClick={() => setShowApiKeyHelp(true)}
+                  >
+                    <Question size={16} weight="fill" />
+                    Setup Guide
+                  </Button>
+                </div>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Add API keys to enable premium AI engines. Without these keys, engines will generate placeholder images with instructions on how to get started.
                 </p>
+                <div className="flex items-start gap-2 p-3 bg-accent/10 border border-accent/20 rounded-lg">
+                  <Info size={18} className="text-accent flex-shrink-0 mt-0.5" weight="fill" />
+                  <div className="text-xs text-muted-foreground">
+                    <p className="font-medium text-foreground mb-1">Quick Start Guide:</p>
+                    <ul className="space-y-1">
+                      <li>• <strong>Free engines</strong> (Pollinations) work immediately - no setup required</li>
+                      <li>• <strong>Premium engines</strong> need your own API keys - click "Get Key →" buttons</li>
+                      <li>• Use the <strong>Test</strong> button to verify your keys before saving</li>
+                      <li>• API keys are stored locally in your browser and never shared</li>
+                    </ul>
+                  </div>
+                </div>
               </Card>
 
               <div className="space-y-3">
@@ -885,6 +910,11 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
           </Button>
         </div>
       </DialogContent>
+
+      <ApiKeyHelpDialog
+        open={showApiKeyHelp}
+        onOpenChange={setShowApiKeyHelp}
+      />
     </Dialog>
   )
 }

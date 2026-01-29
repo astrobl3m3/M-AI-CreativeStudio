@@ -26,6 +26,7 @@ import { BatchGenerationDialog } from '@/components/BatchGenerationDialog'
 import { UpscaleDialog } from '@/components/UpscaleDialog'
 import { BatchProgressDialog } from '@/components/BatchProgressDialog'
 import { AnalyticsDashboard } from '@/components/AnalyticsDashboard'
+import { ApiKeyOnboarding } from '@/components/ApiKeyOnboarding'
 import { Button } from '@/components/ui/button'
 import { Gear, Sparkle, Stack, ArrowsOut, ChartBar } from '@phosphor-icons/react'
 import { toast } from 'sonner'
@@ -63,6 +64,19 @@ function App() {
   const [analytics, setAnalytics] = useKV<EngineAnalytics[]>('engine-analytics', [])
 
   const selectedCharacter = (characters || []).find(c => c.id === selectedCharacterId)
+
+  const hasConfiguredApiKeys = () => {
+    return !!(
+      settings?.openaiApiKey ||
+      settings?.midjourneyApiKey ||
+      settings?.leonardoApiKey ||
+      settings?.replicateApiKey ||
+      settings?.stabilityApiKey ||
+      settings?.falApiKey ||
+      settings?.togetherApiKey ||
+      settings?.huggingfaceApiKey
+    )
+  }
 
   const updateAnalytics = (engine: string, success: boolean, responseTime: number) => {
     setAnalytics((current) => {
@@ -570,30 +584,37 @@ function App() {
         </div>
 
         <div className="flex-1 flex overflow-hidden">
-          <div className="w-[500px] border-r border-border/50 flex-shrink-0 bg-card/30 backdrop-blur-sm">
-            <GenerationPanel
-              mode={generationMode}
-              onModeChange={setGenerationMode}
-              selectedCharacter={selectedCharacter}
-              activeEngines={settings?.activeEngines || ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon']}
-              onEnginesChange={(engines) => {
-                setSettings((current) => ({
-                  ...(current || {
-                    imageModel: 'imagen-3',
-                    videoModel: 'veo-2',
-                    musicModel: 'lyria',
-                    speechModel: 'chirp-3-hd',
-                    animationModel: 'grok-animation',
-                    activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
-                    useVertexAI: false,
-                  }),
-                  activeEngines: engines
-                }))
-              }}
-              activeVideoEngines={settings?.activeVideoEngines || ['pollinations-video']}
-              onVideoEnginesChange={(engines) => {
-                setSettings((current) => ({
-                  ...(current || {
+          <div className="w-[500px] border-r border-border/50 flex-shrink-0 bg-card/30 backdrop-blur-sm flex flex-col">
+            <div className="p-4 space-y-3">
+              <ApiKeyOnboarding
+                onOpenSettings={() => setShowSettings(true)}
+                hasConfiguredKeys={hasConfiguredApiKeys()}
+              />
+            </div>
+            <div className="flex-1 min-h-0">
+              <GenerationPanel
+                mode={generationMode}
+                onModeChange={setGenerationMode}
+                selectedCharacter={selectedCharacter}
+                activeEngines={settings?.activeEngines || ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon']}
+                onEnginesChange={(engines) => {
+                  setSettings((current) => ({
+                    ...(current || {
+                      imageModel: 'imagen-3',
+                      videoModel: 'veo-2',
+                      musicModel: 'lyria',
+                      speechModel: 'chirp-3-hd',
+                      animationModel: 'grok-animation',
+                      activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
+                      useVertexAI: false,
+                    }),
+                    activeEngines: engines
+                  }))
+                }}
+                activeVideoEngines={settings?.activeVideoEngines || ['pollinations-video']}
+                onVideoEnginesChange={(engines) => {
+                  setSettings((current) => ({
+                    ...(current || {
                     imageModel: 'imagen-3',
                     videoModel: 'veo-2',
                     musicModel: 'lyria',
@@ -612,6 +633,7 @@ function App() {
               onAnimate={handleAnimate}
               isGenerating={isGenerating}
             />
+            </div>
           </div>
 
           <div className="flex-1 bg-gradient-to-br from-background via-muted/5 to-background overflow-hidden relative">
