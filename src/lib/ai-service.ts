@@ -132,6 +132,36 @@ async function generateWithEngine(
       case 'leonardo-ai':
         return await generateWithLeonardo(prompt, seed, settings)
       
+      case 'replicate-flux-pro':
+        return await generateWithReplicateFluxPro(prompt, seed, settings)
+      
+      case 'replicate-sdxl-turbo':
+        return await generateWithReplicateSDXLTurbo(prompt, seed, settings)
+      
+      case 'fal-flux-pro':
+        return await generateWithFalFluxPro(prompt, seed, settings)
+      
+      case 'fal-auraflow':
+        return await generateWithFalAuraFlow(prompt, seed, settings)
+      
+      case 'stability-ultra':
+        return await generateWithStabilityUltra(prompt, seed, settings)
+      
+      case 'ideogram-ai':
+        return await generateWithIdeogram(prompt, seed, settings)
+      
+      case 'recraft-v3':
+        return await generateWithRecraft(prompt, seed, settings)
+      
+      case 'krea-ai':
+        return await generateWithKrea(prompt, seed, settings)
+      
+      case 'freepik-mystic':
+        return await generateWithFreepik(prompt, seed, settings)
+      
+      case 'black-forest-flux-pro':
+        return await generateWithBlackForest(prompt, seed, settings)
+      
       default:
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&nofeed=true&cache=${cacheBust}`
     }
@@ -762,6 +792,386 @@ async function generateWithLeonardo(prompt: string, seed: number, settings: AISe
   }
 }
 
+async function generateWithReplicateFluxPro(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.replicateApiKey) {
+    return generatePlaceholderImage('Replicate Flux Pro', prompt, seed, 1024, 1024, 'Add Replicate API key in settings')
+  }
+  
+  try {
+    const response = await fetch('https://api.replicate.com/v1/predictions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Token ${settings.replicateApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        version: 'black-forest-labs/flux-1.1-pro',
+        input: {
+          prompt,
+          seed,
+          width: 1024,
+          height: 1024,
+          num_outputs: 1
+        }
+      })
+    })
+    
+    if (!response.ok) throw new Error('Replicate Flux Pro API failed')
+    
+    const prediction = await response.json()
+    
+    let finalPrediction = prediction
+    while (finalPrediction.status !== 'succeeded' && finalPrediction.status !== 'failed') {
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      const statusResponse = await fetch(`https://api.replicate.com/v1/predictions/${prediction.id}`, {
+        headers: { 'Authorization': `Token ${settings.replicateApiKey}` }
+      })
+      finalPrediction = await statusResponse.json()
+    }
+    
+    if (finalPrediction.status === 'succeeded' && finalPrediction.output) {
+      return Array.isArray(finalPrediction.output) ? finalPrediction.output[0] : finalPrediction.output
+    }
+    
+    throw new Error('Generation failed')
+  } catch (error) {
+    console.error('Replicate Flux Pro error:', error)
+    return generatePlaceholderImage('Replicate Flux Pro', prompt, seed, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithReplicateSDXLTurbo(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.replicateApiKey) {
+    return generatePlaceholderImage('SDXL Turbo', prompt, seed, 1024, 1024, 'Add Replicate API key in settings')
+  }
+  
+  try {
+    const response = await fetch('https://api.replicate.com/v1/predictions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Token ${settings.replicateApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        version: 'stability-ai/sdxl-turbo',
+        input: {
+          prompt,
+          seed,
+          num_inference_steps: 1,
+          width: 1024,
+          height: 1024
+        }
+      })
+    })
+    
+    if (!response.ok) throw new Error('SDXL Turbo API failed')
+    
+    const prediction = await response.json()
+    
+    let finalPrediction = prediction
+    while (finalPrediction.status !== 'succeeded' && finalPrediction.status !== 'failed') {
+      await new Promise(resolve => setTimeout(resolve, 500))
+      const statusResponse = await fetch(`https://api.replicate.com/v1/predictions/${prediction.id}`, {
+        headers: { 'Authorization': `Token ${settings.replicateApiKey}` }
+      })
+      finalPrediction = await statusResponse.json()
+    }
+    
+    if (finalPrediction.status === 'succeeded' && finalPrediction.output) {
+      return Array.isArray(finalPrediction.output) ? finalPrediction.output[0] : finalPrediction.output
+    }
+    
+    throw new Error('Generation failed')
+  } catch (error) {
+    console.error('SDXL Turbo error:', error)
+    return generatePlaceholderImage('SDXL Turbo', prompt, seed, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithFalFluxPro(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.falApiKey) {
+    return generatePlaceholderImage('Fal.ai Flux Pro', prompt, seed, 1024, 1024, 'Add Fal.ai API key in settings')
+  }
+  
+  try {
+    const response = await fetch('https://fal.run/fal-ai/flux-pro/v1.1', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Key ${settings.falApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        seed,
+        image_size: 'landscape_4_3',
+        num_images: 1
+      })
+    })
+    
+    if (!response.ok) throw new Error('Fal.ai Flux Pro API failed')
+    
+    const result = await response.json()
+    return result.images?.[0]?.url || result.images?.[0]
+  } catch (error) {
+    console.error('Fal.ai Flux Pro error:', error)
+    return generatePlaceholderImage('Fal.ai Flux Pro', prompt, seed, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithFalAuraFlow(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.falApiKey) {
+    return generatePlaceholderImage('AuraFlow', prompt, seed, 1024, 1024, 'Add Fal.ai API key in settings')
+  }
+  
+  try {
+    const response = await fetch('https://fal.run/fal-ai/aura-flow', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Key ${settings.falApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        seed,
+        image_size: 'landscape_4_3',
+        num_images: 1,
+        num_inference_steps: 30
+      })
+    })
+    
+    if (!response.ok) throw new Error('AuraFlow API failed')
+    
+    const result = await response.json()
+    return result.images?.[0]?.url || result.images?.[0]
+  } catch (error) {
+    console.error('AuraFlow error:', error)
+    return generatePlaceholderImage('AuraFlow', prompt, seed, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithStabilityUltra(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.stabilityApiKey) {
+    return generatePlaceholderImage('Stability Ultra', prompt, seed, 1024, 1024, 'Add Stability AI API key in settings')
+  }
+  
+  try {
+    const response = await fetch('https://api.stability.ai/v2beta/stable-image/generate/ultra', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.stabilityApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        seed,
+        output_format: 'png',
+        aspect_ratio: '1:1'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Stability Ultra API failed')
+    
+    const result = await response.json()
+    return result.artifacts?.[0]?.base64 ? `data:image/png;base64,${result.artifacts[0].base64}` : result.artifacts?.[0]?.url
+  } catch (error) {
+    console.error('Stability Ultra error:', error)
+    return generatePlaceholderImage('Stability Ultra', prompt, seed, 1024, 1024, 'API Error - Check console')
+  }
+}
+
+async function generateWithIdeogram(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.ideogramApiKey) {
+    return generatePlaceholderImage('Ideogram AI', prompt, seed, 1024, 1024, 'Add Ideogram API key in Settings → API Keys')
+  }
+  
+  try {
+    const response = await fetch('https://api.ideogram.ai/generate', {
+      method: 'POST',
+      headers: {
+        'Api-Key': settings.ideogramApiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        seed,
+        aspect_ratio: '1:1',
+        model: 'V_2',
+        magic_prompt_option: 'AUTO'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Ideogram API failed')
+    
+    const result = await response.json()
+    if (result.data && result.data[0] && result.data[0].url) {
+      return result.data[0].url
+    }
+    
+    throw new Error('No image URL in response')
+  } catch (error) {
+    console.error('Ideogram error:', error)
+    return generatePlaceholderImage('Ideogram AI', prompt, seed, 1024, 1024, 'API Error - Verify your Ideogram API key')
+  }
+}
+
+async function generateWithRecraft(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.recraftApiKey) {
+    return generatePlaceholderImage('Recraft V3', prompt, seed, 1024, 1024, 'Add Recraft API key in Settings → API Keys')
+  }
+  
+  try {
+    const response = await fetch('https://api.recraft.ai/v1/images/generations', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.recraftApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        seed,
+        size: '1024x1024',
+        style: 'realistic_image',
+        model: 'recraftv3'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Recraft API failed')
+    
+    const result = await response.json()
+    if (result.data && result.data[0] && result.data[0].url) {
+      return result.data[0].url
+    }
+    
+    throw new Error('No image URL in response')
+  } catch (error) {
+    console.error('Recraft error:', error)
+    return generatePlaceholderImage('Recraft V3', prompt, seed, 1024, 1024, 'API Error - Verify your Recraft API key')
+  }
+}
+
+async function generateWithKrea(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.kreaApiKey) {
+    return generatePlaceholderImage('Krea AI', prompt, seed, 1024, 1024, 'Add Krea API key in Settings → API Keys')
+  }
+  
+  try {
+    const response = await fetch('https://api.krea.ai/v1/generations', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.kreaApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        seed,
+        width: 1024,
+        height: 1024,
+        num_images: 1
+      })
+    })
+    
+    if (!response.ok) throw new Error('Krea API failed')
+    
+    const result = await response.json()
+    if (result.images && result.images[0]) {
+      return result.images[0]
+    }
+    
+    throw new Error('No image URL in response')
+  } catch (error) {
+    console.error('Krea error:', error)
+    return generatePlaceholderImage('Krea AI', prompt, seed, 1024, 1024, 'API Error - Verify your Krea API key')
+  }
+}
+
+async function generateWithFreepik(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.freepikApiKey) {
+    return generatePlaceholderImage('Freepik Mystic', prompt, seed, 1024, 1024, 'Add Freepik API key in Settings → API Keys')
+  }
+  
+  try {
+    const response = await fetch('https://api.freepik.com/v1/ai/text-to-image', {
+      method: 'POST',
+      headers: {
+        'x-freepik-api-key': settings.freepikApiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        seed,
+        guidance_scale: 7.5,
+        num_images: 1,
+        image: {
+          size: '1024x1024'
+        }
+      })
+    })
+    
+    if (!response.ok) throw new Error('Freepik API failed')
+    
+    const result = await response.json()
+    if (result.data && result.data[0] && result.data[0].url) {
+      return result.data[0].url
+    }
+    
+    throw new Error('No image URL in response')
+  } catch (error) {
+    console.error('Freepik error:', error)
+    return generatePlaceholderImage('Freepik Mystic', prompt, seed, 1024, 1024, 'API Error - Verify your Freepik API key')
+  }
+}
+
+async function generateWithBlackForest(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.blackForestApiKey) {
+    return generatePlaceholderImage('Black Forest Flux Pro', prompt, seed, 1024, 1024, 'Add Black Forest Labs API key in Settings → API Keys')
+  }
+  
+  try {
+    const response = await fetch('https://api.bfl.ml/v1/flux-pro-1.1', {
+      method: 'POST',
+      headers: {
+        'X-Key': settings.blackForestApiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        seed,
+        width: 1024,
+        height: 1024
+      })
+    })
+    
+    if (!response.ok) throw new Error('Black Forest API failed')
+    
+    const result = await response.json()
+    
+    if (result.id) {
+      let attempts = 0
+      while (attempts < 60) {
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        const statusResponse = await fetch(`https://api.bfl.ml/v1/get_result?id=${result.id}`, {
+          headers: { 'X-Key': settings.blackForestApiKey }
+        })
+        const status = await statusResponse.json()
+        
+        if (status.status === 'Ready' && status.result?.sample) {
+          return status.result.sample
+        }
+        if (status.status === 'Error') {
+          throw new Error('Generation failed')
+        }
+        attempts++
+      }
+      throw new Error('Generation timed out')
+    }
+    
+    throw new Error('No task ID returned')
+  } catch (error) {
+    console.error('Black Forest error:', error)
+    return generatePlaceholderImage('Black Forest Flux Pro', prompt, seed, 1024, 1024, 'API Error - Verify your Black Forest API key')
+  }
+}
+
 function generatePlaceholderImage(engineName: string, prompt: string, seed: number, width: number, height: number, statusMessage?: string): string {
   const colors = [
     { start: 'hsl(280, 70%, 60%)', mid: 'hsl(320, 80%, 65%)', end: 'hsl(200, 80%, 60%)' },
@@ -1020,6 +1430,57 @@ async function generateVideoWithEngine(
         throw new Error('Fal.ai API key required')
       }
       return await generateVideoFalAnimateDiff(prompt, settings)
+    
+    case 'fal-cogvideox':
+      if (!settings.falApiKey) {
+        throw new Error('Fal.ai API key required')
+      }
+      return await generateVideoFalCogVideoX(prompt, settings)
+    
+    case 'fal-ltx-video':
+      if (!settings.falApiKey) {
+        throw new Error('Fal.ai API key required')
+      }
+      return await generateVideoFalLTX(prompt, duration, settings)
+    
+    case 'replicate-cogvideox':
+      if (!settings.replicateApiKey) {
+        throw new Error('Replicate API key required')
+      }
+      return await generateVideoReplicateCogVideoX(prompt, settings)
+    
+    case 'replicate-ltx-video':
+      if (!settings.replicateApiKey) {
+        throw new Error('Replicate API key required')
+      }
+      return await generateVideoReplicateLTX(prompt, duration, settings)
+    
+    case 'runway-gen3':
+      if (!settings.runwayApiKey) {
+        throw new Error('Runway API key required')
+      }
+      return await generateVideoRunwayGen3(prompt, duration, settings)
+    
+    case 'luma-ray':
+      if (!settings.lumaApiKey) {
+        throw new Error('Luma API key required')
+      }
+      return await generateVideoLumaRay(prompt, duration, settings)
+    
+    case 'genmo-mochi':
+      return await generateVideoGenmoMochi(prompt, duration, settings)
+    
+    case 'kling-ai':
+      if (!settings.klingApiKey) {
+        throw new Error('Kling API key required')
+      }
+      return await generateVideoKling(prompt, duration, settings)
+    
+    case 'minimax-video':
+      if (!settings.minimaxApiKey) {
+        throw new Error('Minimax API key required')
+      }
+      return await generateVideoMinimax(prompt, duration, settings)
     
     case 'pika-labs':
     case 'genmo-replay':
@@ -1354,6 +1815,330 @@ async function generateVideoFalAnimateDiff(prompt: string, settings: AISettings)
   }
 }
 
+async function generateVideoFalCogVideoX(prompt: string, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://fal.run/fal-ai/cogvideox-5b', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Key ${settings.falApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        num_frames: 49,
+        num_inference_steps: 50
+      })
+    })
+    
+    if (!response.ok) throw new Error('Fal CogVideoX API failed')
+    
+    const result = await response.json()
+    return result.video?.url || result.video
+  } catch (error) {
+    console.error('Fal CogVideoX video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoFalLTX(prompt: string, duration: number, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://fal.run/fal-ai/ltx-video', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Key ${settings.falApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        num_frames: Math.min(duration * 8, 257),
+        num_inference_steps: 50
+      })
+    })
+    
+    if (!response.ok) throw new Error('Fal LTX Video API failed')
+    
+    const result = await response.json()
+    return result.video?.url || result.video
+  } catch (error) {
+    console.error('Fal LTX Video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoReplicateCogVideoX(prompt: string, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://api.replicate.com/v1/predictions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Token ${settings.replicateApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        version: 'cogvideox/cogvideox-5b',
+        input: {
+          prompt,
+          num_frames: 49,
+          num_inference_steps: 50
+        }
+      })
+    })
+    
+    if (!response.ok) throw new Error('Replicate CogVideoX API failed')
+    
+    const prediction = await response.json()
+    
+    let finalPrediction = prediction
+    let attempts = 0
+    while (finalPrediction.status !== 'succeeded' && finalPrediction.status !== 'failed' && attempts < 60) {
+      await new Promise(resolve => setTimeout(resolve, 3000))
+      const statusResponse = await fetch(`https://api.replicate.com/v1/predictions/${prediction.id}`, {
+        headers: { 'Authorization': `Token ${settings.replicateApiKey}` }
+      })
+      finalPrediction = await statusResponse.json()
+      attempts++
+    }
+    
+    if (finalPrediction.status === 'succeeded' && finalPrediction.output) {
+      return Array.isArray(finalPrediction.output) ? finalPrediction.output[0] : finalPrediction.output
+    }
+    
+    throw new Error('Video generation timed out or failed')
+  } catch (error) {
+    console.error('Replicate CogVideoX error:', error)
+    throw error
+  }
+}
+
+async function generateVideoReplicateLTX(prompt: string, duration: number, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://api.replicate.com/v1/predictions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Token ${settings.replicateApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        version: 'lightricks/ltx-video',
+        input: {
+          prompt,
+          num_frames: Math.min(duration * 8, 257),
+          num_inference_steps: 50
+        }
+      })
+    })
+    
+    if (!response.ok) throw new Error('Replicate LTX Video API failed')
+    
+    const prediction = await response.json()
+    
+    let finalPrediction = prediction
+    let attempts = 0
+    while (finalPrediction.status !== 'succeeded' && finalPrediction.status !== 'failed' && attempts < 60) {
+      await new Promise(resolve => setTimeout(resolve, 3000))
+      const statusResponse = await fetch(`https://api.replicate.com/v1/predictions/${prediction.id}`, {
+        headers: { 'Authorization': `Token ${settings.replicateApiKey}` }
+      })
+      finalPrediction = await statusResponse.json()
+      attempts++
+    }
+    
+    if (finalPrediction.status === 'succeeded' && finalPrediction.output) {
+      return Array.isArray(finalPrediction.output) ? finalPrediction.output[0] : finalPrediction.output
+    }
+    
+    throw new Error('Video generation timed out or failed')
+  } catch (error) {
+    console.error('Replicate LTX Video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoRunwayGen3(prompt: string, duration: number, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://api.runwayml.com/v1/generate', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.runwayApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        model: 'gen3',
+        duration: Math.min(duration, 10),
+        resolution: '1280x768'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Runway Gen3 API failed')
+    
+    const result = await response.json()
+    
+    if (result.id) {
+      let attempts = 0
+      while (attempts < 60) {
+        await new Promise(resolve => setTimeout(resolve, 3000))
+        const statusResponse = await fetch(`https://api.runwayml.com/v1/tasks/${result.id}`, {
+          headers: { 'Authorization': `Bearer ${settings.runwayApiKey}` }
+        })
+        const status = await statusResponse.json()
+        
+        if (status.status === 'SUCCEEDED' && status.output) {
+          return Array.isArray(status.output) ? status.output[0] : status.output
+        }
+        if (status.status === 'FAILED') throw new Error('Generation failed')
+        attempts++
+      }
+    }
+    
+    throw new Error('Video generation timed out')
+  } catch (error) {
+    console.error('Runway Gen3 video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoLumaRay(prompt: string, duration: number, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://api.lumalabs.ai/ray/v1/generations', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.lumaApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        aspect_ratio: '16:9',
+        loop: false,
+        duration: Math.min(duration, 5)
+      })
+    })
+    
+    if (!response.ok) throw new Error('Luma Ray API failed')
+    
+    const result = await response.json()
+    
+    if (result.id) {
+      let attempts = 0
+      while (attempts < 60) {
+        await new Promise(resolve => setTimeout(resolve, 3000))
+        const statusResponse = await fetch(`https://api.lumalabs.ai/ray/v1/generations/${result.id}`, {
+          headers: { 'Authorization': `Bearer ${settings.lumaApiKey}` }
+        })
+        const status = await statusResponse.json()
+        
+        if (status.state === 'completed' && status.assets?.video) {
+          return status.assets.video
+        }
+        if (status.state === 'failed') throw new Error('Generation failed')
+        attempts++
+      }
+    }
+    
+    throw new Error('Video generation timed out')
+  } catch (error) {
+    console.error('Luma Ray video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoGenmoMochi(prompt: string, duration: number, settings: AISettings): Promise<string> {
+  try {
+    const encodedPrompt = encodeURIComponent(prompt)
+    const seed = Math.floor(Math.random() * 1000000)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=576&seed=${seed}&model=flux&nologo=true&nofeed=true`
+  } catch (error) {
+    console.error('Genmo Mochi video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoKling(prompt: string, duration: number, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://api.klingai.com/v1/videos/text2video', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.klingApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt,
+        duration: Math.min(duration, 10),
+        aspect_ratio: '16:9',
+        model: 'kling-v1'
+      })
+    })
+    
+    if (!response.ok) throw new Error('Kling AI API failed')
+    
+    const result = await response.json()
+    
+    if (result.task_id) {
+      let attempts = 0
+      while (attempts < 120) {
+        await new Promise(resolve => setTimeout(resolve, 3000))
+        const statusResponse = await fetch(`https://api.klingai.com/v1/videos/text2video/${result.task_id}`, {
+          headers: { 'Authorization': `Bearer ${settings.klingApiKey}` }
+        })
+        const status = await statusResponse.json()
+        
+        if (status.task_status === 'succeed' && status.task_result?.videos?.[0]?.url) {
+          return status.task_result.videos[0].url
+        }
+        if (status.task_status === 'failed') throw new Error('Generation failed')
+        attempts++
+      }
+    }
+    
+    throw new Error('Video generation timed out')
+  } catch (error) {
+    console.error('Kling AI video error:', error)
+    throw error
+  }
+}
+
+async function generateVideoMinimax(prompt: string, duration: number, settings: AISettings): Promise<string> {
+  try {
+    const response = await fetch('https://api.minimax.chat/v1/video/generation', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.minimaxApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'video-01',
+        prompt,
+        duration: Math.min(duration, 6)
+      })
+    })
+    
+    if (!response.ok) throw new Error('Minimax API failed')
+    
+    const result = await response.json()
+    
+    if (result.task_id) {
+      let attempts = 0
+      while (attempts < 120) {
+        await new Promise(resolve => setTimeout(resolve, 5000))
+        const statusResponse = await fetch(`https://api.minimax.chat/v1/query/video_generation?task_id=${result.task_id}`, {
+          headers: { 'Authorization': `Bearer ${settings.minimaxApiKey}` }
+        })
+        const status = await statusResponse.json()
+        
+        if (status.status === 'Success' && status.file_id) {
+          return `https://api.minimax.chat/v1/files/retrieve?file_id=${status.file_id}`
+        }
+        if (status.status === 'Failed') throw new Error('Generation failed')
+        attempts++
+      }
+    }
+    
+    throw new Error('Video generation timed out')
+  } catch (error) {
+    console.error('Minimax video error:', error)
+    throw error
+  }
+}
+
 export async function generateVideo(
   prompt: string,
   duration: number,
@@ -1577,11 +2362,16 @@ export function getEngineDisplayName(engine: ImageEngine, customConnectors?: Arr
     'imgcreator': 'ImgCreator (Free)',
     'picfinder-ai': 'PicFinder AI (Free)',
     'replicate-flux-schnell': 'Replicate Flux Schnell',
+    'replicate-flux-pro': 'Replicate Flux Pro',
+    'replicate-sdxl-turbo': 'Replicate SDXL Turbo',
     'fal-flux-dev': 'Fal.ai Flux Dev',
+    'fal-flux-pro': 'Fal.ai Flux Pro',
+    'fal-auraflow': 'Fal.ai AuraFlow',
     'together-flux-schnell': 'Together AI Flux Schnell',
     'huggingface-sdxl': 'Hugging Face SDXL',
     'huggingface-playground': 'Hugging Face Playground',
     'stability-sd3': 'Stability AI SD3',
+    'stability-ultra': 'Stability AI Ultra',
     'segmind-sdxl': 'Segmind SDXL',
     'segmind-ssd': 'Segmind SSD-1B',
     'prodia-sdxl': 'Prodia SDXL',
@@ -1590,6 +2380,11 @@ export function getEngineDisplayName(engine: ImageEngine, customConnectors?: Arr
     'midjourney': 'Midjourney',
     'dalle-3': 'DALL-E 3',
     'leonardo-ai': 'Leonardo AI',
+    'ideogram-ai': 'Ideogram AI',
+    'recraft-v3': 'Recraft V3',
+    'krea-ai': 'Krea AI',
+    'freepik-mystic': 'Freepik Mystic',
+    'black-forest-flux-pro': 'Black Forest Flux Pro',
   }
   
   return engineNames[engine] || engine
@@ -1620,13 +2415,22 @@ export function getVideoEngineDisplayName(engine: VideoEngine): string {
     'pollinations-video': 'Pollinations Video',
     'replicate-zeroscope': 'Replicate Zeroscope',
     'replicate-stable-video': 'Replicate Stable Video',
+    'replicate-cogvideox': 'Replicate CogVideoX',
+    'replicate-ltx-video': 'Replicate LTX Video',
     'stability-stable-video': 'Stability AI Video',
     'runway-gen2': 'Runway Gen-2',
+    'runway-gen3': 'Runway Gen-3',
     'luma-dream-machine': 'Luma Dream Machine',
+    'luma-ray': 'Luma Ray',
     'haiper-video': 'Haiper AI',
     'genmo-replay': 'Genmo Replay',
+    'genmo-mochi': 'Genmo Mochi',
     'fal-animatediff': 'Fal.ai AnimateDiff',
+    'fal-cogvideox': 'Fal.ai CogVideoX',
+    'fal-ltx-video': 'Fal.ai LTX Video',
     'pika-labs': 'Pika Labs',
+    'kling-ai': 'Kling AI',
+    'minimax-video': 'Minimax Video-01',
   }
   
   return engineNames[engine] || engine

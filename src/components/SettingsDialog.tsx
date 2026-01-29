@@ -59,6 +59,17 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
       localSettings.dalleApiKey,
       localSettings.leonardoApiKey,
       localSettings.openaiApiKey,
+      localSettings.clipdropApiKey,
+      localSettings.runwayApiKey,
+      localSettings.lumaApiKey,
+      localSettings.haiperApiKey,
+      localSettings.ideogramApiKey,
+      localSettings.recraftApiKey,
+      localSettings.kreaApiKey,
+      localSettings.freepikApiKey,
+      localSettings.blackForestApiKey,
+      localSettings.klingApiKey,
+      localSettings.minimaxApiKey,
     ]
     return keys.filter(k => k && k.length > 0).length
   }
@@ -370,6 +381,75 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
 
               <div className="space-y-3">
                 <h3 className="text-sm font-semibold text-primary flex items-center gap-2">
+                  <Flask size={18} className="text-primary" weight="fill" />
+                  Frontier Models
+                </h3>
+                <p className="text-xs text-muted-foreground -mt-1">
+                  Latest cutting-edge AI models - highest quality and most advanced
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
+                <ApiKeyInput
+                  label="Ideogram AI"
+                  description="Advanced text-to-image with typography"
+                  placeholder="Enter Ideogram API key"
+                  value={localSettings.ideogramApiKey || ''}
+                  onChange={(v) => updateSetting('ideogramApiKey', v)}
+                  helpUrl="https://ideogram.ai/api"
+                  isTesting={testingKeys['Ideogram']}
+                  isFrontier
+                />
+
+                <ApiKeyInput
+                  label="Recraft V3"
+                  description="High-quality realistic image generation"
+                  placeholder="Enter Recraft API key"
+                  value={localSettings.recraftApiKey || ''}
+                  onChange={(v) => updateSetting('recraftApiKey', v)}
+                  helpUrl="https://www.recraft.ai/docs"
+                  isTesting={testingKeys['Recraft']}
+                  isFrontier
+                />
+
+                <ApiKeyInput
+                  label="Krea AI"
+                  description="Advanced creative AI generation"
+                  placeholder="Enter Krea API key"
+                  value={localSettings.kreaApiKey || ''}
+                  onChange={(v) => updateSetting('kreaApiKey', v)}
+                  helpUrl="https://www.krea.ai/api"
+                  isTesting={testingKeys['Krea']}
+                  isFrontier
+                />
+
+                <ApiKeyInput
+                  label="Freepik Mystic"
+                  description="Professional image generation"
+                  placeholder="Enter Freepik API key"
+                  value={localSettings.freepikApiKey || ''}
+                  onChange={(v) => updateSetting('freepikApiKey', v)}
+                  helpUrl="https://www.freepik.com/api"
+                  isTesting={testingKeys['Freepik']}
+                  isFrontier
+                />
+
+                <ApiKeyInput
+                  label="Black Forest Labs"
+                  description="Flux Pro 1.1 - Ultra high quality"
+                  placeholder="Enter Black Forest API key"
+                  value={localSettings.blackForestApiKey || ''}
+                  onChange={(v) => updateSetting('blackForestApiKey', v)}
+                  helpUrl="https://api.bfl.ml/"
+                  isTesting={testingKeys['BlackForest']}
+                  isFrontier
+                />
+              </div>
+
+              <Separator className="my-6" />
+
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold text-primary flex items-center gap-2">
                   <Image size={16} className="text-primary" weight="fill" />
                   Open Source & Community Engines
                 </h3>
@@ -531,6 +611,70 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   helpUrl="https://x.ai/api"
                   isTesting={testingKeys['Grok']}
                 />
+
+                <Separator />
+
+                <div className="space-y-3 pt-2">
+                  <h3 className="text-sm font-semibold text-primary flex items-center gap-2">
+                    <Video size={16} className="text-primary" weight="fill" />
+                    Video Generation Engines
+                  </h3>
+                  <p className="text-xs text-muted-foreground -mt-1">
+                    API keys for advanced video generation services
+                  </p>
+                </div>
+
+                <ApiKeyInput
+                  label="Runway"
+                  description="For Gen-2 and Gen-3 video models"
+                  placeholder="Enter Runway API key"
+                  value={localSettings.runwayApiKey || ''}
+                  onChange={(v) => updateSetting('runwayApiKey', v)}
+                  helpUrl="https://app.runwayml.com/account"
+                  isTesting={testingKeys['Runway']}
+                />
+
+                <ApiKeyInput
+                  label="Luma Labs"
+                  description="For Dream Machine and Ray video"
+                  placeholder="Enter Luma API key"
+                  value={localSettings.lumaApiKey || ''}
+                  onChange={(v) => updateSetting('lumaApiKey', v)}
+                  helpUrl="https://lumalabs.ai/api"
+                  isTesting={testingKeys['Luma']}
+                />
+
+                <ApiKeyInput
+                  label="Haiper AI"
+                  description="For Haiper video generation"
+                  placeholder="Enter Haiper API key"
+                  value={localSettings.haiperApiKey || ''}
+                  onChange={(v) => updateSetting('haiperApiKey', v)}
+                  helpUrl="https://haiper.ai/api"
+                  isTesting={testingKeys['Haiper']}
+                />
+
+                <ApiKeyInput
+                  label="Kling AI"
+                  description="Frontier video model - up to 10s"
+                  placeholder="Enter Kling API key"
+                  value={localSettings.klingApiKey || ''}
+                  onChange={(v) => updateSetting('klingApiKey', v)}
+                  helpUrl="https://klingai.com/api"
+                  isTesting={testingKeys['Kling']}
+                  isFrontier
+                />
+
+                <ApiKeyInput
+                  label="Minimax"
+                  description="Video-01 frontier model - up to 6s"
+                  placeholder="Enter Minimax API key"
+                  value={localSettings.minimaxApiKey || ''}
+                  onChange={(v) => updateSetting('minimaxApiKey', v)}
+                  helpUrl="https://www.minimax.chat/platform"
+                  isTesting={testingKeys['Minimax']}
+                  isFrontier
+                />
               </div>
             </TabsContent>
 
@@ -566,13 +710,14 @@ interface ApiKeyInputProps {
   onTest?: () => Promise<void>
   isTesting?: boolean
   isPremium?: boolean
+  isFrontier?: boolean
 }
 
-function ApiKeyInput({ label, description, placeholder, value, onChange, helpUrl, onTest, isTesting, isPremium }: ApiKeyInputProps) {
+function ApiKeyInput({ label, description, placeholder, value, onChange, helpUrl, onTest, isTesting, isPremium, isFrontier }: ApiKeyInputProps) {
   const isConfigured = value && value.length > 0
 
   return (
-    <Card className={`p-4 ${isPremium ? 'border-accent/30 bg-accent/5' : ''}`}>
+    <Card className={`p-4 ${isPremium ? 'border-accent/30 bg-accent/5' : ''} ${isFrontier ? 'border-primary/30 bg-primary/5' : ''}`}>
       <div className="space-y-3">
         <div className="flex items-start justify-between">
           <div className="flex-1">
@@ -582,6 +727,12 @@ function ApiKeyInput({ label, description, placeholder, value, onChange, helpUrl
                 <Badge variant="secondary" className="bg-accent/20 text-accent-foreground border-accent/30">
                   <Sparkle size={10} className="mr-1" weight="fill" />
                   Premium
+                </Badge>
+              )}
+              {isFrontier && (
+                <Badge variant="secondary" className="bg-primary/20 text-primary-foreground border-primary/30">
+                  <Flask size={10} className="mr-1" weight="fill" />
+                  Frontier
                 </Badge>
               )}
               {isConfigured ? (

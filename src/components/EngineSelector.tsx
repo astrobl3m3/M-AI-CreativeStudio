@@ -34,7 +34,9 @@ const AVAILABLE_ENGINES: ImageEngine[] = [
   'stablediffusion-web',
   'clipdrop-sdxl',
   'replicate-flux-schnell',
+  'replicate-sdxl-turbo',
   'fal-flux-dev',
+  'fal-auraflow',
   'together-flux-schnell',
   'huggingface-sdxl',
   'huggingface-playground',
@@ -52,12 +54,23 @@ const PREMIUM_ENGINES: ImageEngine[] = [
   'leonardo-ai',
 ]
 
+const FRONTIER_ENGINES: ImageEngine[] = [
+  'replicate-flux-pro',
+  'fal-flux-pro',
+  'stability-ultra',
+  'ideogram-ai',
+  'recraft-v3',
+  'krea-ai',
+  'freepik-mystic',
+  'black-forest-flux-pro',
+]
+
 export function EngineSelector({ selectedEngines, onEnginesChange, customConnectors }: EngineSelectorProps) {
   const [open, setOpen] = useState(false)
   const [isClearing, setIsClearing] = useState(false)
 
   const imageConnectors = (customConnectors || []).filter(c => c.type === 'image')
-  const allEngines = [...AVAILABLE_ENGINES, ...PREMIUM_ENGINES, ...imageConnectors.map(c => c.id)]
+  const allEngines = [...AVAILABLE_ENGINES, ...PREMIUM_ENGINES, ...FRONTIER_ENGINES, ...imageConnectors.map(c => c.id)]
 
   const handleToggleEngine = (engine: ImageEngine) => {
     if (selectedEngines.includes(engine)) {
@@ -183,6 +196,35 @@ export function EngineSelector({ selectedEngines, onEnginesChange, customConnect
                 {getDisplayName(engine)}
               </Label>
               <Sparkle size={12} weight="fill" className="text-accent" />
+            </div>
+          ))}
+          
+          <Separator className="my-2" />
+          <div className="px-3 py-1 mb-1">
+            <div className="flex items-center gap-1.5">
+              <Sparkle size={14} weight="fill" className="text-primary" />
+              <p className="text-xs font-medium text-primary">Frontier Models</p>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-0.5">Latest advanced AI models - API keys required</p>
+          </div>
+          {FRONTIER_ENGINES.map((engine) => (
+            <div
+              key={engine}
+              className="flex items-center space-x-3 rounded-md px-3 py-2.5 hover:bg-primary/10 transition-colors cursor-pointer bg-primary/5 border border-primary/20"
+              onClick={() => handleToggleEngine(engine)}
+            >
+              <Checkbox
+                id={engine}
+                checked={selectedEngines.includes(engine)}
+                onCheckedChange={() => handleToggleEngine(engine)}
+              />
+              <Label
+                htmlFor={engine}
+                className="flex-1 text-sm cursor-pointer font-medium"
+              >
+                {getDisplayName(engine)}
+              </Label>
+              <Sparkle size={14} weight="fill" className="text-primary" />
             </div>
           ))}
           

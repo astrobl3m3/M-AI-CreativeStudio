@@ -138,11 +138,16 @@ export type ImageEngine =
   | 'imgcreator'
   | 'picfinder-ai'
   | 'replicate-flux-schnell'
+  | 'replicate-flux-pro'
+  | 'replicate-sdxl-turbo'
   | 'fal-flux-dev'
+  | 'fal-flux-pro'
+  | 'fal-auraflow'
   | 'together-flux-schnell'
   | 'huggingface-sdxl'
   | 'huggingface-playground'
   | 'stability-sd3'
+  | 'stability-ultra'
   | 'segmind-sdxl'
   | 'segmind-ssd'
   | 'prodia-sdxl'
@@ -151,19 +156,33 @@ export type ImageEngine =
   | 'midjourney'
   | 'dalle-3'
   | 'leonardo-ai'
+  | 'ideogram-ai'
+  | 'recraft-v3'
+  | 'krea-ai'
+  | 'freepik-mystic'
+  | 'black-forest-flux-pro'
   | string
 
 export type VideoEngine = 
   | 'pollinations-video'
   | 'replicate-zeroscope'
   | 'replicate-stable-video'
+  | 'replicate-cogvideox'
+  | 'replicate-ltx-video'
   | 'stability-stable-video'
   | 'runway-gen2'
+  | 'runway-gen3'
   | 'pika-labs'
   | 'luma-dream-machine'
+  | 'luma-ray'
   | 'haiper-video'
   | 'genmo-replay'
+  | 'genmo-mochi'
   | 'fal-animatediff'
+  | 'fal-cogvideox'
+  | 'fal-ltx-video'
+  | 'kling-ai'
+  | 'minimax-video'
   | string
 
 export type ImageModel = 'imagen-3' | 'imagen-4' | 'gemini-2.5-flash' | 'flux-1.1-pro' | 'flux-schnell' | 'stable-diffusion-3' | 'virtual-try-on'
@@ -224,4 +243,11 @@ export interface AISettings {
   runwayApiKey?: string
   lumaApiKey?: string
   haiperApiKey?: string
+  ideogramApiKey?: string
+  recraftApiKey?: string
+  kreaApiKey?: string
+  freepikApiKey?: string
+  blackForestApiKey?: string
+  klingApiKey?: string
+  minimaxApiKey?: string
 }

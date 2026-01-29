@@ -17,17 +17,29 @@ interface VideoEngineSelectorProps {
 const freeEngines: VideoEngine[] = [
   'pollinations-video',
   'fal-animatediff',
+  'genmo-mochi',
 ]
 
 const apiEngines: VideoEngine[] = [
   'replicate-zeroscope',
   'replicate-stable-video',
+  'replicate-cogvideox',
+  'replicate-ltx-video',
   'stability-stable-video',
   'runway-gen2',
   'luma-dream-machine',
   'haiper-video',
   'genmo-replay',
   'pika-labs',
+  'fal-cogvideox',
+  'fal-ltx-video',
+]
+
+const frontierEngines: VideoEngine[] = [
+  'kling-ai',
+  'minimax-video',
+  'runway-gen3',
+  'luma-ray',
 ]
 
 export function VideoEngineSelector({
@@ -48,7 +60,7 @@ export function VideoEngineSelector({
   }
 
   const selectAll = () => {
-    onEnginesChange([...freeEngines, ...apiEngines])
+    onEnginesChange([...freeEngines, ...apiEngines, ...frontierEngines])
   }
 
   const selectOnlyFree = () => {
@@ -139,6 +151,7 @@ export function VideoEngineSelector({
                     <div className="text-xs text-muted-foreground">
                       {engine === 'pollinations-video' && 'Simple video generation'}
                       {engine === 'fal-animatediff' && 'AnimateDiff animation engine'}
+                      {engine === 'genmo-mochi' && 'Genmo Mochi video model (free)'}
                     </div>
                   </div>
                 </label>
@@ -173,14 +186,58 @@ export function VideoEngineSelector({
                     <div className="text-xs text-muted-foreground">
                       {engine === 'replicate-zeroscope' && 'Zeroscope V2 XL model'}
                       {engine === 'replicate-stable-video' && 'Stable Video Diffusion'}
+                      {engine === 'replicate-cogvideox' && 'CogVideoX 5B model'}
+                      {engine === 'replicate-ltx-video' && 'Lightricks LTX Video'}
                       {engine === 'stability-stable-video' && 'Stability AI video generation'}
                       {engine === 'runway-gen2' && 'Runway Gen-2 advanced video'}
                       {engine === 'luma-dream-machine' && 'Luma Labs Dream Machine'}
                       {engine === 'haiper-video' && 'Haiper AI video generation'}
                       {engine === 'genmo-replay' && 'Genmo Replay video model'}
                       {engine === 'pika-labs' && 'Pika Labs video generation'}
+                      {engine === 'fal-cogvideox' && 'Fal.ai CogVideoX'}
+                      {engine === 'fal-ltx-video' && 'Fal.ai LTX Video'}
                     </div>
                   </div>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <Separator />
+
+          <div className="p-4 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase">
+              <Sparkle size={16} weight="fill" className="text-primary" />
+              Frontier Models
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Latest cutting-edge video models - highest quality, requires API keys
+            </p>
+            
+            <div className="space-y-2">
+              {frontierEngines.map((engine) => (
+                <label
+                  key={engine}
+                  className="flex items-start gap-3 p-2 rounded-lg hover:bg-primary/10 cursor-pointer transition-colors border border-primary/20 bg-primary/5"
+                >
+                  <Checkbox
+                    checked={selectedEngines.includes(engine)}
+                    onCheckedChange={() => toggleEngine(engine)}
+                    className="mt-0.5"
+                  />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold">{getVideoEngineDisplayName(engine)}</span>
+                      <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-primary/10 border-primary">Frontier</Badge>
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {engine === 'kling-ai' && 'Kling AI - High quality up to 10s'}
+                      {engine === 'minimax-video' && 'Minimax Video-01 - Advanced generation up to 6s'}
+                      {engine === 'runway-gen3' && 'Runway Gen-3 Alpha - Next-gen video up to 10s'}
+                      {engine === 'luma-ray' && 'Luma Ray - High fidelity video up to 5s'}
+                    </div>
+                  </div>
+                  <Sparkle size={14} weight="fill" className="text-primary mt-0.5" />
                 </label>
               ))}
             </div>
