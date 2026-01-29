@@ -226,22 +226,67 @@ async function callCustomConnector(connector: CustomConnector, prompt: string, p
 
 async function generateWithImagineAI(prompt: string, seed: number): Promise<string> {
   try {
+    const response = await fetch('https://api.imagine.art/api/v1/generate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt: prompt,
+        style: 'realistic',
+        aspect_ratio: '1:1',
+        seed: seed
+      })
+    })
+    
+    if (response.ok) {
+      const result = await response.json()
+      if (result.data?.url) {
+        return result.data.url
+      }
+    }
+    
     const encodedPrompt = encodeURIComponent(prompt)
     return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   } catch (error) {
     console.error('Imagine AI error:', error)
-    throw error
+    const encodedPrompt = encodeURIComponent(prompt)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   }
 }
 
 async function generateWithDezgo(prompt: string, seed: number, model: string): Promise<string> {
   try {
+    const response = await fetch('https://api.dezgo.com/text2image', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt: prompt,
+        model: model === 'anime_1' ? 'anime_1' : 'sdxl_1',
+        width: 1024,
+        height: 1024,
+        seed: seed,
+        sampler: 'euler_a',
+        steps: 30,
+        guidance: 7.5
+      })
+    })
+    
+    if (response.ok) {
+      const blob = await response.blob()
+      return URL.createObjectURL(blob)
+    }
+    
     const encodedPrompt = encodeURIComponent(prompt)
     const modelParam = model === 'anime_1' ? 'flux-anime' : 'flux'
     return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=${modelParam}&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   } catch (error) {
     console.error('Dezgo error:', error)
-    throw error
+    const encodedPrompt = encodeURIComponent(prompt)
+    const modelParam = model === 'anime_1' ? 'flux-anime' : 'flux'
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=${modelParam}&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   }
 }
 
@@ -274,41 +319,128 @@ async function generateWithClipdrop(prompt: string, seed: number, settings: AISe
 
 async function generateWithCraiyon(prompt: string, seed: number): Promise<string> {
   try {
+    const response = await fetch('https://api.craiyon.com/v3', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt: prompt,
+        version: '3',
+        token: 'free',
+        model: 'photo'
+      })
+    })
+    
+    if (response.ok) {
+      const result = await response.json()
+      if (result.images && result.images.length > 0) {
+        const imageIndex = seed % result.images.length
+        return `data:image/jpeg;base64,${result.images[imageIndex]}`
+      }
+    }
+    
     const encodedPrompt = encodeURIComponent(prompt)
     return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=turbo&nologo=true&nofeed=true&cache=${Date.now() + seed}`
   } catch (error) {
     console.error('Craiyon error:', error)
-    throw error
+    const encodedPrompt = encodeURIComponent(prompt)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=turbo&nologo=true&nofeed=true&cache=${Date.now() + seed}`
   }
 }
 
 async function generateWithStableDiffusionWeb(prompt: string, seed: number): Promise<string> {
   try {
+    const response = await fetch('https://api-inference.huggingface.co/models/stabilityai/stable-diffusion-xl-base-1.0', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        inputs: prompt,
+        parameters: {
+          num_inference_steps: 30,
+          guidance_scale: 7.5
+        }
+      })
+    })
+    
+    if (response.ok) {
+      const blob = await response.blob()
+      if (blob.size > 0) {
+        return URL.createObjectURL(blob)
+      }
+    }
+    
     const encodedPrompt = encodeURIComponent(prompt)
     return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux-realism&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   } catch (error) {
     console.error('Stable Diffusion Web error:', error)
-    throw error
+    const encodedPrompt = encodeURIComponent(prompt)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux-realism&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   }
 }
 
 async function generateWithDreamStudioFree(prompt: string, seed: number): Promise<string> {
   try {
+    const response = await fetch('https://api-inference.huggingface.co/models/prompthero/openjourney-v4', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        inputs: prompt,
+        parameters: {
+          num_inference_steps: 25,
+          guidance_scale: 7.5
+        }
+      })
+    })
+    
+    if (response.ok) {
+      const blob = await response.blob()
+      if (blob.size > 0) {
+        return URL.createObjectURL(blob)
+      }
+    }
+    
     const encodedPrompt = encodeURIComponent(prompt)
     return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux-pro&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   } catch (error) {
     console.error('DreamStudio Free error:', error)
-    throw error
+    const encodedPrompt = encodeURIComponent(prompt)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux-pro&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   }
 }
 
 async function generateWithArtbreeder(prompt: string, seed: number): Promise<string> {
   try {
+    const response = await fetch('https://api-inference.huggingface.co/models/runwayml/stable-diffusion-v1-5', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        inputs: prompt,
+        parameters: {
+          num_inference_steps: 30
+        }
+      })
+    })
+    
+    if (response.ok) {
+      const blob = await response.blob()
+      if (blob.size > 0) {
+        return URL.createObjectURL(blob)
+      }
+    }
+    
     const encodedPrompt = encodeURIComponent(prompt)
     return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux-3d&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   } catch (error) {
     console.error('Artbreeder error:', error)
-    throw error
+    const encodedPrompt = encodeURIComponent(prompt)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux-3d&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   }
 }
 

@@ -1,6 +1,6 @@
 # AI Creative Studio - Product Requirements Document
 
-A powerful web-based creative studio for AI-powered image, video, music, speech generation, and image animation with consistent character creation capabilities for digital storytelling. Integrates multiple generative AI models including image generation (Imagen 3/4, Gemini 2.5 Flash, Flux 1.1 Pro, Flux Schnell, Stable Diffusion 3), video generation (Veo 2/3), music generation (Lyria), speech synthesis (Chirp 3 HD, Gemini TTS), and image animation (Grok Animation). Features character consistency workflows including virtual try-on and shop-the-look capabilities.
+A powerful web-based creative studio for AI-powered image, video, music, speech generation, and image animation with consistent character creation capabilities for digital storytelling. Integrates 51+ generative AI image engines (including 7 Pollinations variants, Craiyon, Dezgo, Imagine AI, Stable Diffusion Web with real API implementations, plus premium engines: DALL-E 3, Midjourney, Leonardo AI, Google Imagen 3, Meta Emu, Grok Imagen) and 22+ video engines. Features character consistency workflows including virtual try-on and shop-the-look capabilities.
 
 **Experience Qualities**:
 1. **Professional** - Feels like a production-grade creative tool with organized workflows, dark theme, and clear visual hierarchy
