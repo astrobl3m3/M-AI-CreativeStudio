@@ -102,6 +102,7 @@ export function EngineTesterDialog({ open, onOpenChange, settings, onSaveResults
       .filter(e => e.category === category && (!e.requiresApiKey || hasApiKey(e.engine)))
       .map(e => e.engine)
     setSelectedEngines(engines)
+    toast.success(`Selected ${engines.length} ${category} engines`)
   }
 
   const selectAll = () => {
@@ -109,6 +110,7 @@ export function EngineTesterDialog({ open, onOpenChange, settings, onSaveResults
       .filter(e => !e.requiresApiKey || hasApiKey(e.engine))
       .map(e => e.engine)
     setSelectedEngines(engines)
+    toast.success(`Selected all ${engines.length} available engines`)
   }
 
   const selectFreeOnly = () => {
@@ -116,6 +118,32 @@ export function EngineTesterDialog({ open, onOpenChange, settings, onSaveResults
       .filter(e => !e.requiresApiKey)
       .map(e => e.engine)
     setSelectedEngines(engines)
+    toast.success(`Selected ${engines.length} free engines`)
+  }
+
+  const batchTestPreset = async (category: EngineCategory) => {
+    const engines = ENGINE_CATALOG
+      .filter(e => e.category === category && (!e.requiresApiKey || hasApiKey(e.engine)))
+      .map(e => e.engine)
+    
+    if (engines.length === 0) {
+      toast.error(`No ${category} engines available. Check API keys in settings.`)
+      return
+    }
+
+    setSelectedEngines(engines)
+    
+    setTimeout(() => {
+      handleGenerate()
+    }, 100)
+  }
+
+  const getPresetCount = (category: EngineCategory): number => {
+    return ENGINE_CATALOG.filter(e => e.category === category && (!e.requiresApiKey || hasApiKey(e.engine))).length
+  }
+
+  const getFreeCount = (): number => {
+    return ENGINE_CATALOG.filter(e => !e.requiresApiKey).length
   }
 
   const hasApiKey = (engine: ImageEngine): boolean => {
@@ -264,7 +292,7 @@ export function EngineTesterDialog({ open, onOpenChange, settings, onSaveResults
             Engine Testing Lab
           </DialogTitle>
           <DialogDescription>
-            Test multiple AI engines simultaneously to compare quality, style, and performance
+            Use quick presets to batch test Free, Fast, Quality, or Premium engines. Compare quality, style, and performance across multiple AI engines.
           </DialogDescription>
         </DialogHeader>
 
@@ -279,6 +307,77 @@ export function EngineTesterDialog({ open, onOpenChange, settings, onSaveResults
                 className="h-24 resize-none"
                 disabled={isGenerating}
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Quick Batch Test</Label>
+              <Card className="p-3 bg-primary/5 border-primary/20">
+                <p className="text-xs text-muted-foreground">
+                  Instantly test all engines in a category with one click
+                </p>
+              </Card>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => batchTestPreset('free')}
+                  disabled={isGenerating}
+                  className="gap-2 hover:bg-green-500/10 border-green-500/30 hover:border-green-500/50 flex-col h-auto py-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <Globe size={16} weight="fill" />
+                    Free
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {getFreeCount()} engines
+                  </div>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => batchTestPreset('fast')}
+                  disabled={isGenerating}
+                  className="gap-2 hover:bg-blue-500/10 border-blue-500/30 hover:border-blue-500/50 flex-col h-auto py-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <Lightning size={16} weight="fill" />
+                    Fast
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {getPresetCount('fast')} engines
+                  </div>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => batchTestPreset('quality')}
+                  disabled={isGenerating}
+                  className="gap-2 hover:bg-purple-500/10 border-purple-500/30 hover:border-purple-500/50 flex-col h-auto py-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <Sparkle size={16} weight="fill" />
+                    Quality
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {getPresetCount('quality')} engines
+                  </div>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => batchTestPreset('premium')}
+                  disabled={isGenerating}
+                  className="gap-2 hover:bg-amber-500/10 border-amber-500/30 hover:border-amber-500/50 flex-col h-auto py-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <CurrencyDollar size={16} weight="fill" />
+                    Premium
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {getPresetCount('premium')} engines
+                  </div>
+                </Button>
+              </div>
             </div>
 
             <div className="flex gap-2">
@@ -314,7 +413,7 @@ export function EngineTesterDialog({ open, onOpenChange, settings, onSaveResults
             )}
 
             <div className="space-y-2">
-              <Label>Quick Presets</Label>
+              <Label>Selection Presets</Label>
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   variant="outline"
@@ -324,7 +423,7 @@ export function EngineTesterDialog({ open, onOpenChange, settings, onSaveResults
                   className="gap-2"
                 >
                   <Globe size={16} />
-                  Free Only
+                  Free
                 </Button>
                 <Button
                   variant="outline"
