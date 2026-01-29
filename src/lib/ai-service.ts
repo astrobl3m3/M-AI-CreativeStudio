@@ -180,6 +180,9 @@ async function generateWithEngine(
       case 'artbreeder-composer':
         return await generateWithArtbreederComposer(prompt, seed, settings)
       
+      case 'local-model':
+        return await generateWithLocalModel(prompt, seed, settings)
+      
       default:
         return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&nofeed=true&cache=${cacheBust}`
     }
@@ -1414,6 +1417,109 @@ async function generateWithArtbreederComposer(prompt: string, seed: number, sett
   } catch (error) {
     console.error('Artbreeder Composer error:', error)
     return generatePlaceholderImage('Artbreeder Composer', prompt, seed, 1024, 1024, 'Free Service - API may require authentication')
+  }
+}
+
+async function generateWithLocalModel(prompt: string, seed: number, settings: AISettings): Promise<string> {
+  if (!settings.localModelEndpoint) {
+    return generatePlaceholderImage('Local Model', prompt, seed, 1024, 1024, 'Configure local model endpoint in Settings → Local Model Setup')
+  }
+  
+  try {
+    const modelType = settings.localModelType || 'stable-diffusion'
+    
+    let requestBody: any = {
+      prompt: prompt,
+      seed: seed,
+      width: 1024,
+      height: 1024
+    }
+    
+    switch (modelType) {
+      case 'stable-diffusion':
+        requestBody = {
+          ...requestBody,
+          steps: 30,
+          cfg_scale: 7.5,
+          sampler_name: 'DPM++ 2M Karras'
+        }
+        break
+      
+      case 'flux':
+        requestBody = {
+          ...requestBody,
+          num_inference_steps: 28,
+          guidance_scale: 3.5
+        }
+        break
+      
+      case 'sdxl':
+        requestBody = {
+          ...requestBody,
+          steps: 40,
+          cfg_scale: 7.5,
+          refiner_steps: 10
+        }
+        break
+      
+      case 'custom':
+        break
+    }
+    
+    const response = await fetch(settings.localModelEndpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(requestBody)
+    })
+    
+    if (!response.ok) {
+      throw new Error(`Local model API failed: ${response.statusText}`)
+    }
+    
+    const contentType = response.headers.get('content-type')
+    
+    if (contentType?.includes('application/json')) {
+      const result = await response.json()
+      
+      if (result.images && Array.isArray(result.images) && result.images[0]) {
+        const imageData = result.images[0]
+        if (imageData.startsWith('data:image')) {
+          return imageData
+        } else if (imageData.startsWith('http')) {
+          return imageData
+        } else {
+          return `data:image/png;base64,${imageData}`
+        }
+      }
+      
+      if (result.image) {
+        if (result.image.startsWith('data:image') || result.image.startsWith('http')) {
+          return result.image
+        } else {
+          return `data:image/png;base64,${result.image}`
+        }
+      }
+      
+      if (result.url) {
+        return result.url
+      }
+      
+      if (result.data) {
+        return `data:image/png;base64,${result.data}`
+      }
+      
+      throw new Error('No image data found in response')
+    } else if (contentType?.includes('image/')) {
+      const blob = await response.blob()
+      return URL.createObjectURL(blob)
+    } else {
+      throw new Error('Unexpected response type from local model')
+    }
+  } catch (error) {
+    console.error('Local model error:', error)
+    return generatePlaceholderImage('Local Model', prompt, seed, 1024, 1024, `Error: ${error instanceof Error ? error.message : 'Connection failed'}`)
   }
 }
 
@@ -2749,6 +2855,7 @@ export function getEngineDisplayName(engine: ImageEngine, customConnectors?: Arr
     'grok-imagen': 'Grok Imagen',
     'wombo-dream': 'Wombo Dream',
     'artbreeder-composer': 'Artbreeder Composer',
+    'local-model': 'Local Model',
   }
   
   return engineNames[engine] || engine

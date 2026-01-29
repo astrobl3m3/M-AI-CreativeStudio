@@ -63,6 +63,16 @@ const FRONTIER_ENGINES: ImageEngine[] = [
   'krea-ai',
   'freepik-mystic',
   'black-forest-flux-pro',
+  'google-imagen-3',
+  'google-gemini-imagen',
+  'meta-emu',
+  'grok-imagen',
+  'wombo-dream',
+  'artbreeder-composer',
+]
+
+const LOCAL_ENGINES: ImageEngine[] = [
+  'local-model',
 ]
 
 export function EngineSelector({ selectedEngines, onEnginesChange, customConnectors }: EngineSelectorProps) {
@@ -70,7 +80,7 @@ export function EngineSelector({ selectedEngines, onEnginesChange, customConnect
   const [isClearing, setIsClearing] = useState(false)
 
   const imageConnectors = (customConnectors || []).filter(c => c.type === 'image')
-  const allEngines = [...AVAILABLE_ENGINES, ...PREMIUM_ENGINES, ...FRONTIER_ENGINES, ...imageConnectors.map(c => c.id)]
+  const allEngines = [...AVAILABLE_ENGINES, ...PREMIUM_ENGINES, ...FRONTIER_ENGINES, ...LOCAL_ENGINES, ...imageConnectors.map(c => c.id)]
 
   const handleToggleEngine = (engine: ImageEngine) => {
     if (selectedEngines.includes(engine)) {
@@ -225,6 +235,35 @@ export function EngineSelector({ selectedEngines, onEnginesChange, customConnect
                 {getDisplayName(engine)}
               </Label>
               <Sparkle size={14} weight="fill" className="text-primary" />
+            </div>
+          ))}
+          
+          <Separator className="my-2" />
+          <div className="px-3 py-1 mb-1">
+            <div className="flex items-center gap-1.5">
+              <Engine size={14} weight="fill" className="text-secondary-foreground" />
+              <p className="text-xs font-medium text-secondary-foreground">Local Models</p>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-0.5">Run models locally using your GPU</p>
+          </div>
+          {LOCAL_ENGINES.map((engine) => (
+            <div
+              key={engine}
+              className="flex items-center space-x-3 rounded-md px-3 py-2.5 hover:bg-secondary transition-colors cursor-pointer bg-secondary/50 border border-secondary"
+              onClick={() => handleToggleEngine(engine)}
+            >
+              <Checkbox
+                id={engine}
+                checked={selectedEngines.includes(engine)}
+                onCheckedChange={() => handleToggleEngine(engine)}
+              />
+              <Label
+                htmlFor={engine}
+                className="flex-1 text-sm cursor-pointer font-medium"
+              >
+                {getDisplayName(engine)}
+              </Label>
+              <Engine size={14} weight="fill" className="text-secondary-foreground" />
             </div>
           ))}
           

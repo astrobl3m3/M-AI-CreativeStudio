@@ -167,6 +167,7 @@ export type ImageEngine =
   | 'grok-imagen'
   | 'wombo-dream'
   | 'artbreeder-composer'
+  | 'local-model'
   | string
 
 export type VideoEngine = 
@@ -262,4 +263,13 @@ export interface AISettings {
   klingApiKey?: string
   minimaxApiKey?: string
   womboApiKey?: string
+  localModelEndpoint?: string
+  localModelType?: 'stable-diffusion' | 'flux' | 'sdxl' | 'custom'
+}
+
+export interface LocalModelConfig {
+  endpoint: string
+  type: 'stable-diffusion' | 'flux' | 'sdxl' | 'custom'
+  authToken?: string
+  params?: Record<string, any>
 }

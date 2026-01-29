@@ -70,6 +70,9 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
       localSettings.blackForestApiKey,
       localSettings.klingApiKey,
       localSettings.minimaxApiKey,
+      localSettings.googleAiApiKey,
+      localSettings.metaAiApiKey,
+      localSettings.womboApiKey,
     ]
     return keys.filter(k => k && k.length > 0).length
   }
@@ -111,7 +114,7 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="models" className="gap-2">
               <Gear size={16} weight="fill" />
               Models
@@ -122,6 +125,15 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
               {getApiKeyCount() > 0 && (
                 <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">
                   {getApiKeyCount()}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="local" className="gap-2">
+              <Gear size={16} weight="fill" />
+              Local
+              {localSettings.localModelEndpoint && (
+                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">
+                  ✓
                 </Badge>
               )}
             </TabsTrigger>
@@ -444,6 +456,61 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   isTesting={testingKeys['BlackForest']}
                   isFrontier
                 />
+
+                <ApiKeyInput
+                  label="Google AI (Imagen 3)"
+                  description="Google's Imagen 3 text-to-image model"
+                  placeholder="Enter Google AI API key"
+                  value={localSettings.googleAiApiKey || ''}
+                  onChange={(v) => updateSetting('googleAiApiKey', v)}
+                  helpUrl="https://ai.google.dev/"
+                  isTesting={testingKeys['GoogleAI']}
+                  isFrontier
+                />
+
+                <ApiKeyInput
+                  label="Gemini (Google)"
+                  description="Gemini Vision for image generation"
+                  placeholder="Enter Gemini API key"
+                  value={localSettings.geminiApiKey || ''}
+                  onChange={(v) => updateSetting('geminiApiKey', v)}
+                  helpUrl="https://makersuite.google.com/app/apikey"
+                  isTesting={testingKeys['Gemini']}
+                  isFrontier
+                />
+
+                <ApiKeyInput
+                  label="Meta AI (Emu)"
+                  description="Meta's Emu image generation model"
+                  placeholder="Enter Meta AI API key"
+                  value={localSettings.metaAiApiKey || ''}
+                  onChange={(v) => updateSetting('metaAiApiKey', v)}
+                  helpUrl="https://developers.facebook.com/"
+                  isTesting={testingKeys['MetaAI']}
+                  isFrontier
+                />
+
+                <ApiKeyInput
+                  label="Grok (xAI)"
+                  description="xAI's Grok image generation"
+                  placeholder="Enter Grok API key"
+                  value={localSettings.grokApiKey || ''}
+                  onChange={(v) => updateSetting('grokApiKey', v)}
+                  helpUrl="https://x.ai/api"
+                  isTesting={testingKeys['Grok']}
+                  isFrontier
+                />
+
+                <ApiKeyInput
+                  label="Wombo Dream"
+                  description="Wombo AI Dream art generator"
+                  placeholder="Enter Wombo API key"
+                  value={localSettings.womboApiKey || ''}
+                  onChange={(v) => updateSetting('womboApiKey', v)}
+                  helpUrl="https://www.wombo.ai/developers"
+                  isTesting={testingKeys['Wombo']}
+                  isFrontier
+                />
               </div>
 
               <Separator className="my-6" />
@@ -675,6 +742,128 @@ export function SettingsDialog({ open, onOpenChange, settings, onSave }: Setting
                   isTesting={testingKeys['Minimax']}
                   isFrontier
                 />
+              </div>
+            </TabsContent>
+
+            <TabsContent value="local" className="space-y-6 mt-0">
+              <Card className="p-4 bg-secondary/10 border-secondary">
+                <h3 className="font-medium mb-2 flex items-center gap-2">
+                  <Gear size={20} className="text-secondary-foreground" weight="fill" />
+                  Local Model Configuration
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Run AI models locally on your machine using your own GPU/CPU resources. Compatible with Stable Diffusion WebUI, ComfyUI, Automatic1111, and other local inference servers.
+                </p>
+              </Card>
+
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="local-endpoint">Local Model Endpoint</Label>
+                  <Input
+                    id="local-endpoint"
+                    type="text"
+                    placeholder="http://127.0.0.1:7860/api/generate"
+                    value={localSettings.localModelEndpoint || ''}
+                    onChange={(e) => updateSetting('localModelEndpoint', e.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    URL of your local inference server API endpoint
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="local-model-type">Model Type</Label>
+                  <Select
+                    value={localSettings.localModelType || 'stable-diffusion'}
+                    onValueChange={(value: 'stable-diffusion' | 'flux' | 'sdxl' | 'custom') => 
+                      updateSetting('localModelType', value)
+                    }
+                  >
+                    <SelectTrigger id="local-model-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="stable-diffusion">Stable Diffusion 1.5</SelectItem>
+                      <SelectItem value="sdxl">Stable Diffusion XL</SelectItem>
+                      <SelectItem value="flux">Flux (Schnell/Dev)</SelectItem>
+                      <SelectItem value="custom">Custom Model</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Select the type of model running on your local server
+                  </p>
+                </div>
+
+                <Card className="p-4 bg-muted/30">
+                  <h4 className="font-medium text-sm mb-3">Setup Examples</h4>
+                  <div className="space-y-3 text-xs">
+                    <div>
+                      <p className="font-semibold mb-1">Automatic1111 / SD WebUI:</p>
+                      <code className="block bg-background p-2 rounded">
+                        http://127.0.0.1:7860/sdapi/v1/txt2img
+                      </code>
+                    </div>
+                    <div>
+                      <p className="font-semibold mb-1">ComfyUI:</p>
+                      <code className="block bg-background p-2 rounded">
+                        http://127.0.0.1:8188/prompt
+                      </code>
+                    </div>
+                    <div>
+                      <p className="font-semibold mb-1">Local Ollama + SDXL:</p>
+                      <code className="block bg-background p-2 rounded">
+                        http://localhost:11434/api/generate
+                      </code>
+                    </div>
+                  </div>
+                </Card>
+
+                <Card className="p-4 bg-accent/5 border-accent/20">
+                  <h4 className="font-medium text-sm mb-2 flex items-center gap-2">
+                    <Sparkle size={16} className="text-accent" weight="fill" />
+                    Benefits of Local Models
+                  </h4>
+                  <ul className="text-xs space-y-1.5 text-muted-foreground">
+                    <li>• Complete privacy - images never leave your machine</li>
+                    <li>• No API costs or rate limits</li>
+                    <li>• Full control over model selection and parameters</li>
+                    <li>• Works offline without internet connection</li>
+                    <li>• Customize and fine-tune your own models</li>
+                  </ul>
+                </Card>
+
+                {localSettings.localModelEndpoint && (
+                  <Button
+                    onClick={async () => {
+                      setTestingKeys(prev => ({ ...prev, 'LocalModel': true }))
+                      try {
+                        const response = await fetch(localSettings.localModelEndpoint || '', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            prompt: 'test',
+                            steps: 1,
+                            width: 512,
+                            height: 512
+                          })
+                        })
+                        if (response.ok) {
+                          toast.success('Local model connection successful!')
+                        } else {
+                          toast.error('Local model connection failed - check endpoint')
+                        }
+                      } catch (error) {
+                        toast.error('Cannot reach local model server')
+                      } finally {
+                        setTestingKeys(prev => ({ ...prev, 'LocalModel': false }))
+                      }
+                    }}
+                    disabled={testingKeys['LocalModel']}
+                    className="w-full"
+                  >
+                    {testingKeys['LocalModel'] ? 'Testing...' : 'Test Connection'}
+                  </Button>
+                )}
               </div>
             </TabsContent>
 
