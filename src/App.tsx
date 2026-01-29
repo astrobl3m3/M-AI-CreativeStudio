@@ -12,7 +12,8 @@ import {
   SpeechParameters,
   AISettings,
   EngineAnalytics,
-  BatchGenerationProgress
+  BatchGenerationProgress,
+  ImageEngine
 } from '@/lib/types'
 import { generateImage, generateVideo, generateMusic, generateSpeech, animateImage, upscaleImage, enhanceImage, generateBatch } from '@/lib/ai-service'
 import { CharacterLibrary } from '@/components/character/CharacterLibrary'
@@ -27,8 +28,9 @@ import { UpscaleDialog } from '@/components/UpscaleDialog'
 import { BatchProgressDialog } from '@/components/BatchProgressDialog'
 import { AnalyticsDashboard } from '@/components/AnalyticsDashboard'
 import { ApiKeyOnboarding } from '@/components/ApiKeyOnboarding'
+import { EngineTesterDialog } from '@/components/EngineTesterDialog'
 import { Button } from '@/components/ui/button'
-import { Gear, Sparkle, Stack, ArrowsOut, ChartBar } from '@phosphor-icons/react'
+import { Gear, Sparkle, Stack, ArrowsOut, ChartBar, Flask } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -62,6 +64,7 @@ function App() {
   const [batchProgress, setBatchProgress] = useState<BatchGenerationProgress[]>([])
   const [showAnalytics, setShowAnalytics] = useState(false)
   const [analytics, setAnalytics] = useKV<EngineAnalytics[]>('engine-analytics', [])
+  const [showEngineTester, setShowEngineTester] = useState(false)
 
   const selectedCharacter = (characters || []).find(c => c.id === selectedCharacterId)
 
@@ -499,6 +502,25 @@ function App() {
     setShowUpscale(true)
   }
 
+  const handleSaveTestResults = (testImages: Array<{ url: string; engine: ImageEngine; prompt: string }>) => {
+    const newImages: GeneratedImage[] = testImages.map((result, index) => ({
+      id: `test-${Date.now()}-${index}`,
+      url: result.url,
+      prompt: result.prompt,
+      characterId: selectedCharacterId,
+      parameters: {
+        seed: Math.floor(Math.random() * 1000000),
+        steps: 30,
+        guidanceScale: 7.5
+      },
+      createdAt: Date.now() + index,
+      engine: result.engine,
+    }))
+    
+    setImages(current => [...(current || []), ...newImages])
+    toast.success(`${newImages.length} test results saved to gallery`)
+  }
+
   return (
     <div className="h-screen flex bg-background overflow-hidden" style={{ fontFamily: 'Inter, sans-serif' }}>
       <div className="w-80 border-r border-border/50 bg-card/50 backdrop-blur-sm flex-shrink-0 flex flex-col">
@@ -544,6 +566,15 @@ function App() {
             )}
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowEngineTester(true)}
+              className="gap-2 hover:bg-primary/10 border-primary/30"
+            >
+              <Flask size={18} weight="fill" />
+              Test Engines
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -731,6 +762,21 @@ function App() {
         onOpenChange={setShowAnalytics}
         analytics={analytics || []}
         onClearAnalytics={() => setAnalytics([])}
+      />
+
+      <EngineTesterDialog
+        open={showEngineTester}
+        onOpenChange={setShowEngineTester}
+        settings={settings || {
+          imageModel: 'imagen-3',
+          videoModel: 'veo-2',
+          musicModel: 'lyria',
+          speechModel: 'chirp-3-hd',
+          animationModel: 'grok-animation',
+          activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
+          useVertexAI: false,
+        }}
+        onSaveResults={handleSaveTestResults}
       />
 
       <GenerationLoader 

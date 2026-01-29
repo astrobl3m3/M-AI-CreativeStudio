@@ -1,6 +1,6 @@
 # AI Creative Studio - Product Requirements Document
 
-A powerful web-based creative studio for AI-powered image, video, music, speech generation, and image animation with consistent character creation capabilities for digital storytelling. Integrates 51+ generative AI image engines (including 7 Pollinations variants, Craiyon, Dezgo, Imagine AI, Stable Diffusion Web with real API implementations, plus premium engines: DALL-E 3, Midjourney, Leonardo AI, Google Imagen 3, Meta Emu, Grok Imagen) and 22+ video engines. Features character consistency workflows including virtual try-on and shop-the-look capabilities.
+A powerful web-based creative studio for AI-powered image, video, music, speech generation, and image animation with consistent character creation capabilities for digital storytelling. Integrates 51+ generative AI image engines (including 7 Pollinations variants, Craiyon, Dezgo, Imagine AI, Stable Diffusion Web with real API implementations, plus premium engines: DALL-E 3, Midjourney, Leonardo AI, Google Imagen 3, Meta Emu, Grok Imagen) and 22+ video engines. Features character consistency workflows including virtual try-on and shop-the-look capabilities. Now includes Engine Testing Lab for comprehensive multi-engine comparison and benchmarking.
 
 **Experience Qualities**:
 1. **Professional** - Feels like a production-grade creative tool with organized workflows, dark theme, and clear visual hierarchy
@@ -11,6 +11,13 @@ A powerful web-based creative studio for AI-powered image, video, music, speech 
   - Manages persistent character libraries, generation history across multiple modalities (image, video, music, speech), AI model configurations, and character consistency workflows with sophisticated state management
 
 ## Essential Features
+
+### Engine Testing Lab (NEW - Iteration 27)
+- **Functionality**: Test and compare up to 25+ AI image generation engines simultaneously with the same prompt. View results side-by-side with performance metrics, download individual results, or save all test results to gallery.
+- **Purpose**: Enable users to discover optimal engines for their needs by comparing quality, speed, artistic style, and reliability across free and premium services
+- **Trigger**: User clicks "Test Engines" button in top toolbar
+- **Progression**: Click Test Engines → Enter test prompt → Select engines individually or via presets (Free Only, Fast, Quality, Premium, All Available) → Click "Test X Engines" → Monitor real-time generation status → Review results grid with response times → Download favorites or save all to gallery
+- **Success criteria**: Multiple engines generate simultaneously, results display with performance metrics, users can identify best engines for their use cases, test results integrate with gallery and analytics
 
 ### Character Library Management with Deselection
 - **Functionality**: Create, save, edit, delete, clone, and manage consistent character profiles with reference images and descriptions. Characters can be selected or deselected (click to toggle).
