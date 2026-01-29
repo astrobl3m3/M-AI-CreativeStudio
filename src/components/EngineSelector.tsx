@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { ImageEngine, CustomConnector } from '@/lib/types'
 import { getEngineDisplayName } from '@/lib/ai-service'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import { CaretDown, Engine, Trash, Sparkle } from '@phosphor-icons/react'
+import { CaretDown, Engine, Trash, Sparkle, ListChecks } from '@phosphor-icons/react'
 import { toast } from 'sonner'
+import { EnginePresets } from './EnginePresets'
 
 interface EngineSelectorProps {
   selectedEngines: ImageEngine[]
@@ -123,6 +125,13 @@ export function EngineSelector({ selectedEngines, onEnginesChange, customConnect
     return getEngineDisplayName(engine, imageConnectors)
   }
 
+  const handleApplyPreset = (engines: ImageEngine[]) => {
+    onEnginesChange(engines)
+    toast.success('Preset applied!', {
+      description: `${engines.length} engines selected`
+    })
+  }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -144,19 +153,29 @@ export function EngineSelector({ selectedEngines, onEnginesChange, customConnect
           <CaretDown size={14} />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0" align="start">
-        <div className="p-3 border-b border-border">
-          <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold">Active AI Engines</h4>
-            <Badge variant="secondary" className="text-xs">
-              {selectedEngines.length} selected
-            </Badge>
+      <PopoverContent className="w-[500px] p-0" align="start">
+        <Tabs defaultValue="engines" className="w-full">
+          <div className="p-3 border-b border-border">
+            <div className="flex items-center justify-between mb-2">
+              <h4 className="text-sm font-semibold">AI Engine Configuration</h4>
+              <Badge variant="secondary" className="text-xs">
+                {selectedEngines.length} selected
+              </Badge>
+            </div>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="engines" className="text-xs gap-2">
+                <ListChecks size={14} />
+                Select Engines
+              </TabsTrigger>
+              <TabsTrigger value="presets" className="text-xs gap-2">
+                <Sparkle size={14} weight="fill" />
+                Quick Presets
+              </TabsTrigger>
+            </TabsList>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">
-            Each selected engine will generate an image
-          </p>
-        </div>
-        <div className="p-2 max-h-[400px] overflow-y-auto">
+          
+          <TabsContent value="engines" className="m-0">
+            <div className="p-2 max-h-[450px] overflow-y-auto">
           <div className="px-3 py-1 mb-1">
             <p className="text-xs font-medium text-primary">Free & Open Source</p>
           </div>
@@ -295,7 +314,7 @@ export function EngineSelector({ selectedEngines, onEnginesChange, customConnect
             </>
           )}
         </div>
-        <div className="p-3 border-t border-border bg-muted/30">
+            <div className="p-3 border-t border-border bg-muted/30">
           <div className="flex gap-2 mb-2">
             <Button
               variant="outline"
@@ -332,6 +351,15 @@ export function EngineSelector({ selectedEngines, onEnginesChange, customConnect
             Use this if you get "Queue full" errors
           </p>
         </div>
+          </TabsContent>
+
+          <TabsContent value="presets" className="m-0 p-4">
+            <EnginePresets
+              onSelectPreset={handleApplyPreset}
+              currentEngines={selectedEngines}
+            />
+          </TabsContent>
+        </Tabs>
       </PopoverContent>
     </Popover>
   )

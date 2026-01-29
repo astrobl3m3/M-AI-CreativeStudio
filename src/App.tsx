@@ -10,7 +10,9 @@ import {
   GenerationParameters, 
   MusicParameters,
   SpeechParameters,
-  AISettings 
+  AISettings,
+  EngineAnalytics,
+  BatchGenerationProgress
 } from '@/lib/types'
 import { generateImage, generateVideo, generateMusic, generateSpeech, animateImage, upscaleImage, enhanceImage, generateBatch } from '@/lib/ai-service'
 import { CharacterLibrary } from '@/components/character/CharacterLibrary'
@@ -22,8 +24,10 @@ import { SettingsDialog } from '@/components/SettingsDialog'
 import { ComparisonDialog } from '@/components/ComparisonDialog'
 import { BatchGenerationDialog } from '@/components/BatchGenerationDialog'
 import { UpscaleDialog } from '@/components/UpscaleDialog'
+import { BatchProgressDialog } from '@/components/BatchProgressDialog'
+import { AnalyticsDashboard } from '@/components/AnalyticsDashboard'
 import { Button } from '@/components/ui/button'
-import { Gear, Sparkle, Stack, ArrowsOut } from '@phosphor-icons/react'
+import { Gear, Sparkle, Stack, ArrowsOut, ChartBar } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -53,8 +57,50 @@ function App() {
   const [showBatchGeneration, setShowBatchGeneration] = useState(false)
   const [showUpscale, setShowUpscale] = useState(false)
   const [upscalingImage, setUpscalingImage] = useState<GeneratedImage | null>(null)
+  const [showBatchProgress, setShowBatchProgress] = useState(false)
+  const [batchProgress, setBatchProgress] = useState<BatchGenerationProgress[]>([])
+  const [showAnalytics, setShowAnalytics] = useState(false)
+  const [analytics, setAnalytics] = useKV<EngineAnalytics[]>('engine-analytics', [])
 
   const selectedCharacter = (characters || []).find(c => c.id === selectedCharacterId)
+
+  const updateAnalytics = (engine: string, success: boolean, responseTime: number) => {
+    setAnalytics((current) => {
+      const existing = (current || []).find(a => a.engine === engine)
+      
+      if (existing) {
+        const totalRequests = existing.totalRequests + 1
+        const successfulRequests = existing.successfulRequests + (success ? 1 : 0)
+        const failedRequests = existing.failedRequests + (success ? 0 : 1)
+        const avgResponseTime = ((existing.averageResponseTime * existing.totalRequests) + responseTime) / totalRequests
+        
+        return (current || []).map(a => 
+          a.engine === engine 
+            ? {
+                ...a,
+                totalRequests,
+                successfulRequests,
+                failedRequests,
+                averageResponseTime: avgResponseTime,
+                successRate: (successfulRequests / totalRequests) * 100,
+                lastUsed: Date.now()
+              }
+            : a
+        )
+      } else {
+        const newAnalytic: EngineAnalytics = {
+          engine,
+          totalRequests: 1,
+          successfulRequests: success ? 1 : 0,
+          failedRequests: success ? 0 : 1,
+          averageResponseTime: responseTime,
+          successRate: success ? 100 : 0,
+          lastUsed: Date.now()
+        }
+        return [...(current || []), newAnalytic]
+      }
+    })
+  }
 
   const handleCreateCharacter = (characterData: Omit<Character, 'id' | 'createdAt' | 'updatedAt'>, characterId?: string) => {
     if (characterId) {
@@ -123,6 +169,7 @@ function App() {
     
     try {
       if (generationMode === 'image') {
+        const startTime = Date.now()
         const imageResults = await generateImage(prompt, parameters, settings || {
           imageModel: 'imagen-3',
           videoModel: 'veo-2',
@@ -131,6 +178,11 @@ function App() {
           animationModel: 'grok-animation',
           activeEngines: ['pollinations-flux', 'imagine-ai', 'dezgo-sdxl', 'craiyon'],
           useVertexAI: false,
+        })
+        
+        imageResults.forEach((result) => {
+          const responseTime = Date.now() - startTime
+          updateAnalytics(result.engine, true, responseTime)
         })
         
         const newImages: GeneratedImage[] = imageResults.map((result, index) => ({
@@ -497,6 +549,15 @@ function App() {
               Compare Engines
             </Button>
             <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowAnalytics(true)}
+              className="gap-2 hover:bg-accent/50"
+            >
+              <ChartBar size={18} weight="fill" />
+              Analytics
+            </Button>
+            <Button
               variant="ghost"
               size="sm"
               onClick={() => setShowSettings(true)}
@@ -635,6 +696,19 @@ function App() {
         image={upscalingImage}
         onUpscale={handleUpscaleImage}
         isProcessing={isGenerating}
+      />
+
+      <BatchProgressDialog
+        open={showBatchProgress}
+        onOpenChange={setShowBatchProgress}
+        batches={batchProgress}
+      />
+
+      <AnalyticsDashboard
+        open={showAnalytics}
+        onOpenChange={setShowAnalytics}
+        analytics={analytics || []}
+        onClearAnalytics={() => setAnalytics([])}
       />
 
       <GenerationLoader 

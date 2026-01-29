@@ -273,3 +273,39 @@ export interface LocalModelConfig {
   authToken?: string
   params?: Record<string, any>
 }
+
+export interface EngineProgress {
+  engine: ImageEngine | VideoEngine
+  status: 'pending' | 'processing' | 'success' | 'error'
+  progress: number
+  startTime?: number
+  endTime?: number
+  error?: string
+}
+
+export interface BatchGenerationProgress {
+  promptId: string
+  prompt: string
+  engines: EngineProgress[]
+  totalEngines: number
+  completedEngines: number
+}
+
+export interface EngineAnalytics {
+  engine: ImageEngine | VideoEngine
+  totalRequests: number
+  successfulRequests: number
+  failedRequests: number
+  averageResponseTime: number
+  lastUsed?: number
+  successRate: number
+}
+
+export interface EnginePreset {
+  id: string
+  name: string
+  description: string
+  engines: ImageEngine[]
+  icon?: string
+  isPremium?: boolean
+}

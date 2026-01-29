@@ -133,11 +133,25 @@ A powerful web-based creative studio for AI-powered image, video, music, speech 
 - **Success criteria**: Upscaled images maintain quality, processing completes in reasonable time (10-30s), enhanced images clearly labeled, original images preserved, requires API key (Replicate/Stability AI/Clipdrop)
 
 ### Batch Generation with Multiple Prompts
-- **Functionality**: Generate images from multiple prompts simultaneously, with bulk paste support for quick setup and individual prompt management
-- **Purpose**: Enable efficient bulk content creation for projects requiring multiple variations, testing prompt sets, or generating diverse content libraries
+- **Functionality**: Generate images from multiple prompts simultaneously, with bulk paste support for quick setup and individual prompt management. Real-time progress tracking shows status of each prompt and engine combination.
+- **Purpose**: Enable efficient bulk content creation for projects requiring multiple variations, testing prompt sets, or generating diverse content libraries with live feedback
 - **Trigger**: User clicks "Batch Generate" button in top toolbar
-- **Progression**: Click Batch Generate → Enter prompts individually or paste bulk (one per line) → Enable/disable individual prompts → System shows count of active prompts → Click Generate → All prompts processed with all selected engines → Results appear in gallery
-- **Success criteria**: Multiple prompts can be entered efficiently, bulk paste parses line-by-line, prompts can be toggled on/off, count shows active prompts, all enabled prompts generate with all selected engines, results tagged with source prompts, batch generation can be cancelled
+- **Progression**: Click Batch Generate → Enter prompts individually or paste bulk (one per line) → Enable/disable individual prompts → System shows count of active prompts → Click Generate → Progress dialog opens showing real-time status → Each prompt processes with all selected engines → Engine-by-engine progress displayed with timing → Results appear in gallery
+- **Success criteria**: Multiple prompts can be entered efficiently, bulk paste parses line-by-line, prompts can be toggled on/off, count shows active prompts, all enabled prompts generate with all selected engines, results tagged with source prompts, batch generation can be cancelled, real-time progress visible for each engine and prompt combination with success/failure indicators
+
+### Performance Analytics Dashboard
+- **Functionality**: Track and analyze engine performance metrics including success rates, average response times, total requests, and reliability scores. Visual dashboard with charts and statistics.
+- **Purpose**: Help users identify the fastest, most reliable, and best-performing engines for their specific needs, optimize engine selection for quality and speed
+- **Trigger**: User clicks "Analytics" button in top toolbar
+- **Progression**: Click Analytics → View overview metrics (total requests, success rate, avg response time, failures) → See highlighted "most used", "most reliable", and "fastest" engines → Browse detailed per-engine breakdown → Review success rates and response times → Clear analytics data if needed
+- **Success criteria**: Accurate tracking of all generation attempts, clear visualization of metrics, easy comparison between engines, persistent storage of analytics data, ability to clear/reset data, helpful insights about engine performance
+
+### Engine Preset System
+- **Functionality**: Quick-select predefined combinations of engines optimized for specific use cases (Premium Frontier, Speed Demons, Quality Mix, Free Powerhouse, Artistic Variety, Local + SDXL, Experimental, All Free Engines)
+- **Purpose**: Simplify engine selection for common workflows, provide curated combinations that work well together, enable quick switching between quality/speed/cost tradeoffs
+- **Trigger**: User opens engine selector and switches to "Quick Presets" tab
+- **Progression**: Open engine selector → Click "Quick Presets" tab → Browse 8 preset options → Read descriptions and engine counts → Click preset to apply → Engines automatically selected → Generate with optimal configuration
+- **Success criteria**: 8 well-designed presets covering major use cases, clear descriptions of each preset's purpose, one-click application, visual indication of currently active preset, preset selection persists, mix of free and premium options
 
 ## Edge Case Handling
 - **Empty States**: Welcoming onboarding for first-time users with guided character creation flow
