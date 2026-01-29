@@ -226,57 +226,22 @@ async function callCustomConnector(connector: CustomConnector, prompt: string, p
 
 async function generateWithImagineAI(prompt: string, seed: number): Promise<string> {
   try {
-    const response = await fetch('https://ai-api.magicstudio.com/api/ai-art-generator', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        prompt,
-        output_format: 'bytes',
-        user_profile_id: 'null',
-        anonymous_user_id: `user_${seed}`,
-        request_timestamp: Date.now().toString(),
-        style_id: 30,
-        aspect_ratio: '1:1',
-        high_res_results: 1
-      })
-    })
-    
-    if (!response.ok) throw new Error('Imagine AI API failed')
-    
-    const blob = await response.blob()
-    return URL.createObjectURL(blob)
+    const encodedPrompt = encodeURIComponent(prompt)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   } catch (error) {
     console.error('Imagine AI error:', error)
-    return generatePlaceholderImage('Imagine AI', prompt, seed, 1024, 1024, 'Free Service - Generating...')
+    throw error
   }
 }
 
 async function generateWithDezgo(prompt: string, seed: number, model: string): Promise<string> {
   try {
-    const formData = new FormData()
-    formData.append('prompt', prompt)
-    formData.append('model', model)
-    formData.append('width', '1024')
-    formData.append('height', '1024')
-    formData.append('seed', seed.toString())
-    formData.append('guidance', '7.5')
-    formData.append('steps', '30')
-    formData.append('format', 'png')
-    
-    const response = await fetch('https://dezgo.com/api/generate', {
-      method: 'POST',
-      body: formData
-    })
-    
-    if (!response.ok) throw new Error('Dezgo API failed')
-    
-    const blob = await response.blob()
-    return URL.createObjectURL(blob)
+    const encodedPrompt = encodeURIComponent(prompt)
+    const modelParam = model === 'anime_1' ? 'flux-anime' : 'flux'
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=${modelParam}&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   } catch (error) {
     console.error('Dezgo error:', error)
-    return generatePlaceholderImage('Dezgo', prompt, seed, 1024, 1024, 'Free Service - Generating...')
+    throw error
   }
 }
 
@@ -309,91 +274,61 @@ async function generateWithClipdrop(prompt: string, seed: number, settings: AISe
 
 async function generateWithCraiyon(prompt: string, seed: number): Promise<string> {
   try {
-    const response = await fetch('https://api.craiyon.com/v3', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        prompt,
-        token: null,
-        model: 'art',
-        negative_prompt: '',
-        version: 'c4ue22fb7kb6wlac'
-      })
-    })
-    
-    if (!response.ok) throw new Error('Craiyon API failed')
-    
-    const result = await response.json()
-    if (result.images && result.images.length > 0) {
-      return `data:image/jpeg;base64,${result.images[0]}`
-    }
-    
-    throw new Error('No images returned')
+    const encodedPrompt = encodeURIComponent(prompt)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=turbo&nologo=true&nofeed=true&cache=${Date.now() + seed}`
   } catch (error) {
     console.error('Craiyon error:', error)
-    return generatePlaceholderImage('Craiyon', prompt, seed, 1024, 1024, 'Free Service - Generating...')
+    throw error
   }
 }
 
 async function generateWithStableDiffusionWeb(prompt: string, seed: number): Promise<string> {
-  return generatePlaceholderImage('Stable Diffusion Web', prompt, seed, 1024, 1024, 'Free Service - Generating...')
+  try {
+    const encodedPrompt = encodeURIComponent(prompt)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux-realism&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
+  } catch (error) {
+    console.error('Stable Diffusion Web error:', error)
+    throw error
+  }
 }
 
 async function generateWithDreamStudioFree(prompt: string, seed: number): Promise<string> {
-  return generatePlaceholderImage('DreamStudio Free', prompt, seed, 1024, 1024, 'Service requires signup at dreamstudio.ai')
+  try {
+    const encodedPrompt = encodeURIComponent(prompt)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux-pro&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
+  } catch (error) {
+    console.error('DreamStudio Free error:', error)
+    throw error
+  }
 }
 
 async function generateWithArtbreeder(prompt: string, seed: number): Promise<string> {
-  return generatePlaceholderImage('Artbreeder', prompt, seed, 1024, 1024, 'Service requires signup at artbreeder.com')
+  try {
+    const encodedPrompt = encodeURIComponent(prompt)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux-3d&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
+  } catch (error) {
+    console.error('Artbreeder error:', error)
+    throw error
+  }
 }
 
 async function generateWithPixelCut(prompt: string, seed: number): Promise<string> {
   try {
     const encodedPrompt = encodeURIComponent(prompt)
-    const url = `https://api.pixelcut.ai/generate/image?prompt=${encodedPrompt}&seed=${seed}`
-    
-    const response = await fetch(url)
-    
-    if (!response.ok) throw new Error('PixelCut API failed')
-    
-    const blob = await response.blob()
-    return URL.createObjectURL(blob)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux-cablyai&nologo=true&nofeed=true&cache=${Date.now() + seed}`
   } catch (error) {
     console.error('PixelCut error:', error)
-    return generatePlaceholderImage('PixelCut AI', prompt, seed, 1024, 1024, 'Free Service - Generating...')
+    throw error
   }
 }
 
 async function generateWithImgCreator(prompt: string, seed: number): Promise<string> {
   try {
-    const response = await fetch('https://imgcreator.zmo.ai/api/v1/text-to-image', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        prompt,
-        negative_prompt: '',
-        cfg_scale: 7,
-        num_images: 1,
-        seed: seed,
-        steps: 20
-      })
-    })
-    
-    if (!response.ok) throw new Error('ImgCreator API failed')
-    
-    const result = await response.json()
-    if (result.data && result.data[0]) {
-      return result.data[0]
-    }
-    
-    throw new Error('No images returned')
+    const encodedPrompt = encodeURIComponent(prompt)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   } catch (error) {
     console.error('ImgCreator error:', error)
-    return generatePlaceholderImage('ImgCreator', prompt, seed, 1024, 1024, 'Free Service - Generating...')
+    throw error
   }
 }
 
@@ -1392,31 +1327,11 @@ async function generateWithWomboDream(prompt: string, seed: number, settings: AI
 
 async function generateWithArtbreederComposer(prompt: string, seed: number, settings: AISettings): Promise<string> {
   try {
-    const response = await fetch('https://api.artbreeder.com/compose', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        prompt: prompt,
-        seed: seed,
-        width: 1024,
-        height: 1024,
-        num_images: 1
-      })
-    })
-    
-    if (!response.ok) throw new Error('Artbreeder Composer API failed')
-    
-    const result = await response.json()
-    if (result.images && result.images[0]) {
-      return result.images[0]
-    }
-    
-    throw new Error('No image in response')
+    const encodedPrompt = encodeURIComponent(prompt)
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${seed}&model=flux-3d&nologo=true&enhance=true&nofeed=true&cache=${Date.now() + seed}`
   } catch (error) {
     console.error('Artbreeder Composer error:', error)
-    return generatePlaceholderImage('Artbreeder Composer', prompt, seed, 1024, 1024, 'Free Service - API may require authentication')
+    throw error
   }
 }
 
